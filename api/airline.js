@@ -39,7 +39,11 @@ async function handle(req,res){
     if(action==='guide'){payload={ok:true,guide:A.GUIDE,airports:A.AIRPORTS,demo:true};return finish();}
     if(action==='rates'){payload={ok:true,base:'SGD',rates:A.RATES,demo:true,note:'Demo exchange rates'};return finish();}
     if(action==='extras_catalog'){payload={ok:true,hotels:A.HOTELS,cars:A.CARS,insurance:A.INSURANCE,
-      transfers:A.TRANSFERS,stopovers:A.STOPOVERS,addonPrices:A.ADDON_PRICES,nationalities:A.NATIONALITIES,demo:true};return finish();}
+      transfers:A.TRANSFERS,stopovers:A.STOPOVERS,addonPrices:A.ADDON_PRICES,nationalities:A.NATIONALITIES,dutyFree:A.DUTY_FREE,lounges:A.LOUNGES,tripInterests:A.TRIP_INTERESTS,demo:true};return finish();}
+
+    if(action==='trip_plan'){payload={ok:true,plan:A.tripPlan(input)};return finish();}
+    if(action==='duty_free'){payload={ok:true,...A.dutyFreeList(input.category,input.q)};return finish();}
+    if(action==='lounges'){payload={ok:true,lounges:A.LOUNGES,demo:true,note:'Demo lounge catalogue — standalone booking is demo only.'};return finish();}
     if(action==='visa'){payload={ok:true,visa:A.visaInfo(input.nationality,input.dest||input.destination)};return finish();}
     if(action==='entertainment'){payload={ok:true,...A.entertainmentList(input.type,input.q)};return finish();}
     if(action==='weather'){payload={ok:true,weather:await A.weatherFor(input.dest||input.destination||'SIN')};return finish();}
@@ -404,6 +408,67 @@ async function handle(req,res){
         await A.notify(p,{email:first.rows[0].email,type:'support_reply',title:'Support reply (demo)',
           body:'Changi Air demo support replied to your chat.'});
         payload={ok:true,threadId,messages:await chatMessages(p,threadId)};break;}
+
+      case 'duty_free_order':{
+        const email=str(input.email,120).toLowerCase(),name=str(input.name,80);
+        if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))throw A.err('Valid email required',400);
+        const wanted=Array.isArray(input.items)?input.items:[];
+        if(!wanted.length||wanted.length>20)throw A.err('1-20 duty-free items required',400);
+        const items=wanted.map(w=>{const item=A.DUTY_FREE.find(x=>x.id===w.id);
+          if(!item)throw A.err('Unknown duty-free item '+(w&&w.id),400);
+          const qty=Math.max(1,Math.min(10,Number(w.qty)||1));
+          return {id:item.id,name:item.name,category:item.category,priceSGD:item.priceSGD,qty,lineTotalSGD:item.priceSGD*qty};});
+        const total=items.reduce((sum,x)=>sum+x.lineTotalSGD,0);
+        let ref='DF-'+A.bookingRef();
+        for(let i=0;i<5;i++){const c=await p.query('SELECT 1 FROM duty_free_orders WHERE ref=$1',[ref]);if(!c.rows[0])break;ref='DF-'+A.bookingRef();}
+        await p.query('INSERT INTO duty_free_orders(ref,email,name,items,total_sgd) VALUES($1,$2,$3,$4,$5)',
+          [ref,email,name||null,JSON.stringify(items),total]);
+        await A.notify(p,{userId:user?user.id:null,email,type:'duty_free_order',
+          title:'Duty-free order (demo) '+ref,body:'Demo duty-free order '+ref+' total S$'+total+'. Collect on board/at gate in this demo — no real goods or payment.'});
+        payload={ok:true,order:{ref,email,name,items,totalSGD:total,status:'confirmed'},demo:true,
+          note:'Demo duty-free order — no real payment, goods or customs declaration.'};break;}
+      case 'duty_free_orders':{
+        const email=(user?user.email:str(input.email,120)).toLowerCase();
+        if(!email)throw A.err('Login or email required',401);
+        const r=await p.query('SELECT * FROM duty_free_orders WHERE email=$1 ORDER BY created_at DESC LIMIT 50',[email]);
+        payload={ok:true,orders:r.rows.map(x=>({ref:x.ref,email:x.email,name:x.name,items:x.items,
+          totalSGD:Number(x.total_sgd),status:x.status,createdAt:x.created_at}))};break;}
+      case 'lounge_book':{
+        const lounge=A.LOUNGES.find(x=>x.id===input.loungeId);
+        if(!lounge)throw A.err('Unknown lounge',400);
+        const email=str(input.email,120).toLowerCase(),name=str(input.name,80);
+        if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))throw A.err('Valid email required',400);
+        if(!A.validDate(input.date))throw A.err('Valid visit date required',400);
+        const guests=Math.max(1,Math.min(10,Number(input.guests)||1));
+        const total=lounge.priceSGD*guests;
+        let ref='LG-'+A.bookingRef();
+        for(let i=0;i<5;i++){const c=await p.query('SELECT 1 FROM lounge_bookings WHERE ref=$1',[ref]);if(!c.rows[0])break;ref='LG-'+A.bookingRef();}
+        await p.query(`INSERT INTO lounge_bookings(ref,lounge_id,email,name,visit_date,visit_time,guests,total_sgd)
+          VALUES($1,$2,$3,$4,$5,$6,$7,$8)`,
+          [ref,lounge.id,email,name||null,input.date,str(input.time,5)||'10:00',guests,total]);
+        await A.notify(p,{userId:user?user.id:null,email,type:'lounge_booking',
+          title:'Lounge booking (demo) '+ref,body:lounge.name+' on '+input.date+' for '+guests+' guest(s), S$'+total+' (demo). No real payment.'});
+        payload={ok:true,booking:{ref,lounge,email,name,date:input.date,time:str(input.time,5)||'10:00',guests,totalSGD:total,status:'confirmed'},
+          demo:true,note:'Demo lounge booking — no real payment or access.'};break;}
+      case 'lounge_bookings':{
+        const email=(user?user.email:str(input.email,120)).toLowerCase();
+        if(!email)throw A.err('Login or email required',401);
+        const r=await p.query('SELECT * FROM lounge_bookings WHERE email=$1 ORDER BY created_at DESC LIMIT 50',[email]);
+        payload={ok:true,bookings:r.rows.map(x=>({ref:x.ref,loungeId:x.lounge_id,
+          lounge:A.LOUNGES.find(l=>l.id===x.lounge_id)||null,email:x.email,name:x.name,
+          date:x.visit_date,time:x.visit_time,guests:x.guests,totalSGD:Number(x.total_sgd),
+          status:x.status,createdAt:x.created_at}))};break;}
+      case 'admin_crew':{
+        requireAdmin(req);
+        payload={ok:true,...A.crewRoster(input.date,await A.allFlights(p))};break;}
+      case 'admin_maintenance':{
+        requireAdmin(req);
+        payload={ok:true,...A.maintenanceList(await A.allFlights(p))};break;}
+      case 'admin_revenue':{
+        requireAdmin(req);
+        const r=await p.query('SELECT ref FROM bookings ORDER BY created_at DESC LIMIT 200');
+        const bookings=[];for(const row of r.rows)bookings.push(await A.getBookingFull(p,row.ref));
+        payload={ok:true,revenue:A.revenueManagement(await A.allFlights(p),bookings)};break;}
       /* ---------- Admin ---------- */
       case 'admin_flights':{
         requireAdmin(req);payload={ok:true,flights:await A.allFlights(p)};break;}

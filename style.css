@@ -173,3 +173,6 @@ html[data-theme="dark"] .log-entry pre{background:rgba(255,255,255,.06)}
 .chat-msg.mine{align-self:flex-end;background:rgba(201,162,39,.12)}
 .chat-msg.theirs{align-self:flex-start}
 .chat-msg p{margin:3px 0}
+
+.sim-canvas{width:100%;max-width:640px;height:auto;border-radius:14px;border:1px solid rgba(6,42,94,.18);display:block;margin:10px 0;background:#bfe3ff;touch-action:none}
+.sim-canvas:focus{outline:3px solid #c9a227;outline-offset:2px}

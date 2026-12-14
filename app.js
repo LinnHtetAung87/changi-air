@@ -60,7 +60,7 @@ invalidCard:'Please check the demo card number, expiry and CVV.',fillRequired:'P
 loginFirst:'Log in to see account bookings and miles.',registered:'Account created — welcome aboard (demo).',
 loggedIn:'Logged in.',loggedOut:'Logged out.',reviewAdded:'Review added. Thank you!',searchFirst:'Search and select a flight for every leg first.',
 navExtras:'Extras',extrasTitle:'Extras & services (demo)',
-extrasHint:'Live flight map, upgrade bidding, bundles, insurance, visa checker, weather, group booking, gift cards, price alerts, chat support, entertainment, carbon, transfers and more — all demo.',
+extrasHint:'AI trip planner, duty-free, lounge booking, flight simulator, live flight map, upgrade bidding, bundles, insurance, visa checker, weather, group booking, gift cards, price alerts, chat support, entertainment, carbon, transfers and more — all demo.',
 liveMap:'Live flight map (simulated)',upgradeBidding:'Upgrade bidding',bidAmount:'Bid amount (SGD)',placeBid:'Place bid',myBids:'My bids',
 hotelCar:'Hotel + car bundles',insurance:'Travel insurance',visaChecker:'Visa checker (demo)',nationality:'Nationality',checkVisa:'Check visa',
 destWeather:'Weather at destination',groupBooking:'Group booking (10+)',groupNote:'10+ passengers: 10% group discount · 20+: 15% (demo).',
@@ -74,7 +74,16 @@ hotel:'Hotel',nights:'Nights',car:'Rental car',days:'Days',none:'None',giftCardC
 groupDiscount:'Group discount',giftCardUsed:'Gift card',accept:'Accept',reject:'Reject',reply:'Reply',
 adminBids:'Upgrade bids (admin)',adminChats:'Support chats (admin)',assistanceNotes:'Assistance notes',
 wheelchair:'Wheelchair assistance',visual:'Visual assistance',hearing:'Hearing assistance',medical:'Medical assistance',
-searchEntertainment:'Search entertainment…',allTypes:'All types',},
+searchEntertainment:'Search entertainment…',allTypes:'All types',
+tripPlanner:'AI trip planner (rule-based demo)',tripDays:'Days',tripBudget:'Budget (SGD, optional)',interests:'Interests',
+planTrip:'Plan my trip',estimatedTotal:'Estimated total',emptySeat:'Empty seat beside you',emptySeatNote:'Subject to availability — demo, refunded if unavailable.',
+dutyFree:'Duty-free shopping (demo)',dutyCategory:'Category',addToCart:'Add to cart',cart:'Cart',checkoutDemo:'Checkout (demo)',
+loungeBooking:'Lounge booking (standalone demo)',bookLounge:'Book lounge',guests:'Guests',visitTime:'Visit time',
+simulator:'Flight simulator mini-game',simHint:'Land the plane: use ↑/↓ or W/S (or touch buttons) to control descent. Touch down gently on the runway!',
+simStart:'Start landing',simScore:'Score',crewView:'Crew / pilot view (admin)',maintenance:'Maintenance tracking (admin)',
+revenueMgmt:'Revenue management (admin)',priceByDate:'Avg economy price by date (next 14 days)',priceByRoute:'Price by route',
+loadFactorSim:'Simulated load factor',checksDue:'Checks due',roster:'Roster',duty:'Duty',rest:'Rest before',
+myDutyFreeOrders:'My duty-free orders',myLoungeBookings:'My lounge bookings',},
 my:{demoAirline:'DEMO လေကြောင်းလိုင်း',account:'အကောင့်',
 demoBanner:'DEMO သာဖြစ်သည် — Changi Air သည် စိတ်ကူးယဉ် demo လေကြောင်းလိုင်းဖြစ်ပြီး Changi Airport သို့မဟုတ် Singapore Airlines နှင့် မသက်ဆိုင်ပါ။ Demo ငွေပေးချေမှု၊ သရုပ်ပြ flight status များ၊ demo ငွေလဲနှုန်းများသာ ဖြစ်သည်။ လက်မှတ်အစစ် မထုတ်ပေးပါ။',
 offlineBanner:'Offline demo mode: database မသတ်မှတ်ထားပါ/မရပါ၊ ထို့ကြောင့် ပါဝင်သော demo data နှင့် ဤ browser ၏ local storage ကို သုံးပါသည်။ Booking များကို ဤစက်တွင်သာ သိမ်းပါသည်။',
@@ -144,7 +153,16 @@ hotel:'Hotel',nights:'ညများ',car:'ကားငှား',days:'ရက�
 groupDiscount:'Group လျှော့စျေး',giftCardUsed:'Gift card',accept:'လက်ခံရန်',reject:'ငြင်းပယ်ရန်',reply:'Reply ပြန်ရန်',
 adminBids:'Upgrade bid များ (admin)',adminChats:'Support chat များ (admin)',assistanceNotes:'အကူအညီ မှတ်ချက်',
 wheelchair:'Wheelchair အကူအညီ',visual:'အမြင် အကူအညီ',hearing:'အကြား အကူအညီ',medical:'ဆေးဘက် အကူအညီ',
-searchEntertainment:'Entertainment ရှာရန်…',allTypes:'အမျိုးအစားအားလုံး',}
+searchEntertainment:'Entertainment ရှာရန်…',allTypes:'အမျိုးအစားအားလုံး',
+tripPlanner:'AI ခရီးစဉ် စီစဉ်မှု (rule-based demo)',tripDays:'ရက်များ',tripBudget:'ဘတ်ဂျက် (SGD, ရွေးချယ်နိုင်)',interests:'စိတ်ဝင်စားမှုများ',
+planTrip:'ခရီးစဉ် စီစဉ်ရန်',estimatedTotal:'ခန့်မှန်း စုစုပေါင်း',emptySeat:'ဘေးခုံအလွတ် ဝယ်ရန်',emptySeatNote:'ရနိုင်မှသာ — demo၊ မရရင် ပြန်အမ်းမည်။',
+dutyFree:'Duty-free ဈေးဝယ် (demo)',dutyCategory:'အမျိုးအစား',addToCart:'Cart ထဲ ထည့်ရန်',cart:'Cart',checkoutDemo:'Checkout (demo)',
+loungeBooking:'Lounge booking (သီးသန့် demo)',bookLounge:'Lounge မှာယူရန်',guests:'ဧည့်သည်များ',visitTime:'လာရောက်ချိန်',
+simulator:'လေယာဉ်မောင်း mini-game',simHint:'လေယာဉ်ဆင်းပါ: ↑/↓ သို့မဟုတ် W/S (သို့ touch ခလုတ်) ဖြင့် အဆင်းကို ထိန်းပါ။ Runway ပေါ် ညင်သာစွာ ဆင်းပါ!',
+simStart:'ဆင်းသက်မှု စတင်ရန်',simScore:'အမှတ်',crewView:'Crew / pilot မြင်ကွင်း (admin)',maintenance:'Maintenance စောင့်ကြည့်မှု (admin)',
+revenueMgmt:'Revenue management (admin)',priceByDate:'ရက်အလိုက် ပျမ်းမျှ economy စျေး (နောက် 14 ရက်)',priceByRoute:'Route အလိုက် စျေး',
+loadFactorSim:'သရုပ်ပြ load factor',checksDue:'စစ်ဆေးရန် ကျန်များ',roster:'Roster',duty:'Duty',rest:'မတိုင်မီ အနားယူချိန်',
+myDutyFreeOrders:'ကျွန်ုပ်၏ duty-free order များ',myLoungeBookings:'ကျွန်ုပ်၏ lounge booking များ',}
 };
 
 /* ================= Demo data (mirrors api/_airline.js for offline fallback) ================= */
@@ -163,7 +181,112 @@ const CARS=[{id:'compact',name:'Compact car (demo)',pricePerDay:55},{id:'suv',na
 const INSURANCE=[{id:'basic',name:'Basic travel insurance (demo)',price:18},{id:'plus',name:'Plus travel insurance (demo)',price:35},{id:'premium-ins',name:'Premium travel insurance (demo)',price:59}];
 const TRANSFERS=[{id:'shared-shuttle',name:'Shared airport shuttle (demo)',price:15},{id:'private-sedan',name:'Private sedan transfer (demo)',price:45},{id:'private-van',name:'Private van transfer (demo)',price:70}];
 const STOPOVERS=[{id:'singapore-1d',name:'Singapore stopover 1 day (demo)',price:99},{id:'singapore-2d',name:'Singapore stopover 2 days (demo)',price:179},{id:'singapore-3d',name:'Singapore stopover 3 days (demo)',price:259}];
-const ADDON_PRICES={fastTrack:25,pet:120,unaccompaniedMinor:80};
+const ADDON_PRICES={fastTrack:25,pet:120,unaccompaniedMinor:80,emptySeat:60};
+const DUTY_FREE=[
+{id:'df1',name:'Orchid Garden Perfume 50ml (demo)',category:'beauty',priceSGD:68,desc:'Demo duty-free fragrance.'},
+{id:'df2',name:'Jewel Skincare Set (demo)',category:'beauty',priceSGD:92,desc:'Demo skincare gift set.'},
+{id:'df3',name:'Merlion Chocolate Box (demo)',category:'food',priceSGD:18,desc:'Demo souvenir chocolates.'},
+{id:'df4',name:'Kaya & Pandan Gift Set (demo)',category:'food',priceSGD:24,desc:'Demo Singapore flavours.'},
+{id:'df5',name:'Single Malt Whisky 1L (demo)',category:'spirits',priceSGD:118,desc:'Demo duty-free spirits. Age rules apply.'},
+{id:'df6',name:'Singapore Sling Kit (demo)',category:'spirits',priceSGD:46,desc:'Demo cocktail kit. Age rules apply.'},
+{id:'df7',name:'Noise-Cancel Headphones (demo)',category:'electronics',priceSGD:249,desc:'Demo travel electronics.'},
+{id:'df8',name:'Travel Power Adapter (demo)',category:'electronics',priceSGD:29,desc:'Demo universal adapter.'},
+{id:'df9',name:'Silk Scarf — Orchid Print (demo)',category:'fashion',priceSGD:74,desc:'Demo fashion accessory.'},
+{id:'df10',name:'Leather Card Wallet (demo)',category:'fashion',priceSGD:88,desc:'Demo leather goods.'},
+{id:'df11',name:'Kids Pilot Plush (demo)',category:'kids',priceSGD:22,desc:'Demo plush toy.'},
+{id:'df12',name:'Changi Air Model A350 (demo)',category:'kids',priceSGD:39,desc:'Demo model aircraft.'}];
+const LOUNGES=[
+{id:'jewel-lounge',name:'Jewel Lounge (demo)',terminal:'Jewel',priceSGD:45,desc:'Demo lounge: showers, nap pods, light bites.',amenities:['Showers','Nap pods','Wi-Fi','Light bites']},
+{id:'t3-orchid',name:'Orchid Lounge T3 (demo)',terminal:'T3',priceSGD:55,desc:'Demo business lounge near demo hub gates.',amenities:['Hot food','Bar (demo)','Showers','Quiet zone']},
+{id:'t1-cactus',name:'Cactus Lounge T1 (demo)',terminal:'T1',priceSGD:40,desc:'Demo pay-per-use lounge.',amenities:['Snacks','Wi-Fi','Work pods']},
+{id:'t2-sunflower',name:'Sunflower Lounge T2 (demo)',terminal:'T2',priceSGD:42,desc:'Demo garden-view lounge.',amenities:['Garden view','Coffee','Showers']},
+{id:'t4-petal',name:'Petal Lounge T4 (demo)',terminal:'T4',priceSGD:38,desc:'Demo automated-terminal lounge.',amenities:['Snacks','Wi-Fi','Family corner']},
+{id:'first-suite',name:'First Suite (demo)',terminal:'T3',priceSGD:120,desc:'Demo premium suite with private rooms.',amenities:['Private rooms','À la carte (demo)','Spa (demo)','Chauffeur desk']}];
+const TRIP_INTERESTS=['food','culture','nature','family','shopping','romantic'];
+const TRIP_SPOTS={
+SIN:[['Jewel Rain Vortex & Canopy Park','family',25],['Gardens by the Bay','nature',28],['National Gallery Singapore','culture',20],['Maxwell Food Centre hawker lunch','food',12],['Sentosa beach & cable car','family',35],['Chinatown heritage walk','culture',0],['Singapore Zoo','family',48],['Marina Bay evening light show','romantic',0],['Little India food trail','food',15],['Botanic Gardens','nature',0],['Orchard Road shopping','shopping',0],['Night Safari','nature',55]],
+LHR:[['British Museum','culture',0],['Tower of London','culture',35],['Borough Market food crawl','food',20],['Hyde Park picnic','nature',0],['West End theatre (demo seats)','culture',60],['Camden Market','shopping',10],['Kew Gardens','nature',22],['Thames evening walk','romantic',0],['Natural History Museum','family',0],['Notting Hill stroll','shopping',0]],
+RGN:[['Shwedagon Pagoda at sunset','culture',10],['Bogyoke Aung San Market','shopping',5],['Mohinga breakfast trail','food',4],['Kandawgyi Lake boardwalk','nature',3],['Yangon circular train','culture',1],['Chinatown street food','food',6],['National Museum','culture',5],['Inya Lake sunset','romantic',0],['Chaukhtatgyi reclining Buddha','culture',2],['Downtown colonial walk','culture',0]],
+BKK:[['Grand Palace & Wat Pho','culture',18],['Chatuchak Weekend Market','shopping',5],['Yaowarat street food','food',12],['Chao Phraya boat ride','family',8],['Jim Thompson House','culture',10],['Lumpini Park','nature',0],['Floating market day trip','food',30],['Rooftop sunset (demo)','romantic',25],['MBK & Siam shopping','shopping',0],['Wat Arun at dusk','culture',4]],
+KUL:[['Petronas Towers & KLCC Park','family',20],['Batu Caves','culture',5],['Jalan Alor food street','food',10],['Islamic Arts Museum','culture',6],['Bukit Bintang shopping','shopping',0],['Perdana Botanical Gardens','nature',0],['Chinatown Petaling Street','food',8],['KL Tower sky deck','romantic',25],['Central Market crafts','shopping',0],['Aquaria KLCC','family',18]],
+HKG:[['Victoria Peak tram','family',12],['Star Ferry & Tsim Sha Tsui','romantic',2],['Dim sum breakfast','food',15],['Big Buddha & Ngong Ping','culture',25],['Temple Street night market','shopping',5],['Hong Kong Museum of History','culture',0],["Dragon's Back hike",'nature',0],['Mong Kok street food','food',10],['Sky100 observation deck','romantic',20],['Ocean Park (demo day)','family',55]],
+NRT:[['Senso-ji Temple, Asakusa','culture',0],['Tsukiji outer market sushi','food',25],['Meiji Shrine & Harajuku','culture',0],['Shibuya crossing & shopping','shopping',0],['Digital art museum (demo)','family',30],['Ueno museums','culture',12],['Akihabara arcades','shopping',15],['Shinjuku Gyoen picnic','nature',1],['Ramen street dinner','food',14],['Tokyo Skytree','romantic',22]],
+SYD:[['Sydney Opera House tour','culture',30],['Harbour Bridge walk','family',0],['Bondi to Coogee coastal walk','nature',0],['The Rocks markets','shopping',5],['Taronga Zoo ferry day','family',45],['Fish Market lunch','food',20],['Royal Botanic Garden','nature',0],['Darling Harbour evening','romantic',0],['Blue Mountains day trip','nature',60],['Newtown food & vintage','food',15]],
+DXB:[['Burj Khalifa At The Top','family',45],['Dubai Mall & fountain show','shopping',0],['Old Dubai abra & souks','culture',5],['Desert safari (demo)','nature',70],['Al Fahidi heritage district','culture',3],['Jumeirah beach','nature',0],['Global Village (seasonal demo)','family',8],['Marina evening cruise','romantic',40],['Spice & gold souks','shopping',0],['Arabic breakfast trail','food',12]]};
+function tripPlanLocal(input){
+  const dest=String(input.dest||'SIN').toUpperCase();
+  if(!AIRPORTS[dest])throw errWith('Unknown destination code',400);
+  const days=Math.max(1,Math.min(14,Number(input.days)||3));
+  const budget=Math.max(0,Number(input.budgetSGD||input.budget)||0);
+  let interests=input.interests||[];
+  if(typeof interests==='string')interests=interests.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);
+  interests=(Array.isArray(interests)?interests:[]).map(x=>String(x).toLowerCase()).filter(x=>TRIP_INTERESTS.includes(x));
+  const spots=TRIP_SPOTS[dest].map(([name,interest,costSGD])=>({name,interest,costSGD}));
+  const preferred=spots.filter(x=>interests.includes(x.interest));
+  const pool=(preferred.length?preferred:spots).concat(spots.filter(x=>!preferred.includes(x)));
+  const dailyFood=budget&&budget/days<80?25:budget&&budget/days>250?90:50;
+  const dailyStay=budget&&budget/days<80?45:budget&&budget/days>250?220:120;
+  const itinerary=[];let actTotal=0;
+  for(let d=0;d<days;d++){const picks=[0,1,2].map(k=>pool[(d*3+k)%pool.length]);
+    const actCost=picks.reduce((sum,x)=>sum+x.costSGD,0);actTotal+=actCost;
+    itinerary.push({day:d+1,theme:picks[0].interest,activities:[
+      {time:'09:00',name:picks[0].name,interest:picks[0].interest,costSGD:picks[0].costSGD},
+      {time:'13:00',name:picks[1].name,interest:picks[1].interest,costSGD:picks[1].costSGD},
+      {time:'18:30',name:picks[2].name,interest:picks[2].interest,costSGD:picks[2].costSGD}],
+      estimatedCostSGD:actCost+dailyFood+dailyStay});}
+  const estimatedTotalSGD=actTotal+(dailyFood+dailyStay)*days;
+  return{destination:dest,city:AIRPORTS[dest],days,budgetSGD:budget||null,interests,itinerary,
+    estimatedTotalSGD,withinBudget:budget?estimatedTotalSGD<=budget:null,
+    budgetNote:budget?(estimatedTotalSGD<=budget?'Within your demo budget.':'Over your demo budget — trim paid activities or stay options.'):'No budget given — mid-range demo estimate.',
+    tips:['Rule-based demo planner — check opening hours, weather and official sources before travel.','Demo costs in SGD, excluding flights.'],
+    demo:true,note:'AI trip planner (rule-based demo, not a live AI model).'};}
+const CREW_NAMES=['Capt. Aisha Rahman','FO Daniel Tan','Capt. Mei Ling Koh','FO Arjun Nair','Capt. Sarah Lim','FO Min Thu Aung','Capt. Grace Ong','FO Ken Watanabe','CSM Priya Devi','CSM Lucas Meyer','Crew Nurul Huda','Crew Thiri Nanda','Crew Emily Chen','Crew Raj Kumar','Crew Sofia Rossi','Crew Htet Myat'];
+function crewRosterLocal(dateStr,flights){
+  const date=/^\d{4}-\d{2}-\d{2}$/.test(dateStr||'')?dateStr:new Date().toISOString().slice(0,10);
+  const roster=flights.filter(f=>f.active!==false).slice(0,12).map((f,i)=>{
+    const h=hashStr(f.flight_no+'|'+date+'|crew');
+    return{flightNo:f.flight_no,origin:f.origin,dest:f.dest,date,depTime:f.dep_time,arrTime:f.arr_time,
+      aircraft:f.aircraft,reportTime:addMin(f.dep_time,-90),dutyEndTime:addMin(f.arr_time,45),
+      restHoursBefore:12+(h%10),status:['confirmed','confirmed','standby'][h%3],
+      crew:[{name:CREW_NAMES[(h+i)%CREW_NAMES.length],role:'Captain'},
+        {name:CREW_NAMES[(h+i+5)%CREW_NAMES.length],role:'First Officer'},
+        {name:CREW_NAMES[(h+i+9)%CREW_NAMES.length],role:'Cabin Service Manager'},
+        {name:CREW_NAMES[(h+i+12)%CREW_NAMES.length],role:'Cabin Crew'}],demo:true};});
+  return{date,roster,demo:true,note:'Demo crew roster — fictional crew, simulated duty times.'};}
+function maintenanceLocal(flights){
+  const types=[...new Set(flights.map(f=>f.aircraft).filter(Boolean))];
+  const tails=['9V-CAA','9V-CAB','9V-CAC','9V-CAD','9V-CAE','9V-CAF','9V-CAG','9V-CAH'];
+  const today=new Date(new Date().toISOString().slice(0,10)+'T00:00:00Z');
+  const aircraft=tails.map((tail,i)=>{const h=hashStr(tail+'|maint');
+    const mk=(label,maxDays)=>{const inDays=(h%(maxDays*2))-Math.floor(maxDays/3);
+      return{check:label,dueDate:new Date(today.getTime()+inDays*86400000).toISOString().slice(0,10),
+        dueInDays:inDays,status:inDays<0?'overdue':inDays<=7?'due-soon':'ok'};};
+    const checks=[mk('A-check',60),mk('B-check',180),mk('C-check',540)];
+    const worst=checks.some(c=>c.status==='overdue')?'overdue':checks.some(c=>c.status==='due-soon')?'due-soon':'ok';
+    return{tail,aircraft:types[i%types.length]||'Airbus A350-900',status:worst,
+      hoursFlown:12000+(h%28000),cycles:1800+(h%4200),checks,
+      nextCheck:checks.slice().sort((a,b)=>a.dueInDays-b.dueInDays)[0],demo:true};});
+  return{aircraft,demo:true,note:'Demo maintenance tracking — fictional tails/checks, not airworthiness data.'};}
+function revenueLocal(flights,bookings){
+  const list=flights.filter(f=>f.active!==false);const priceByDate=[];
+  for(let d=0;d<14;d++){const date=new Date(Date.now()+d*86400000).toISOString().slice(0,10);
+    const econ=list.map(f=>priceFor(f,date,'economy'));const biz=list.map(f=>priceFor(f,date,'business'));
+    const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):0;
+    priceByDate.push({date,avgEconSGD:avg(econ),minEconSGD:econ.length?Math.min(...econ):0,
+      maxEconSGD:econ.length?Math.max(...econ):0,avgBizSGD:avg(biz),
+      simulatedLoadFactorPct:Math.round((55+(hashStr(date+'|load')%38))*10)/10});}
+  const routes={};list.forEach(f=>{const key=f.origin+'-'+f.dest;
+    routes[key]=routes[key]||{route:key,flights:0,baseEconSGD:0};routes[key].flights++;routes[key].baseEconSGD+=Number(f.base_econ||0);});
+  const priceByRoute=Object.values(routes).map(r=>({...r,avgBaseEconSGD:Math.round(r.baseEconSGD/Math.max(1,r.flights)),
+    next7AvgEconSGD:Math.round(list.filter(f=>f.origin+'-'+f.dest===r.route)
+      .reduce((s,f)=>s+priceByDate.slice(0,7).reduce((x,p)=>x+priceFor(f,p.date,'economy'),0)/7,0)/Math.max(1,r.flights))}))
+    .sort((a,b)=>b.next7AvgEconSGD-a.next7AvgEconSGD);
+  const bk=bookings||[];const pax=bk.reduce((s,b)=>s+((b.passengers||[]).length||1),0);
+  return{priceByDate,priceByRoute,bookings:bk.length,
+    revenueSGD:bk.reduce((s,b)=>s+Number(b.totalSGD||0),0),
+    actualLoadFactorPct:Math.min(100,Math.round(pax/Math.max(1,list.length*172)*1000)/10),
+    simulatedAvgLoadFactorPct:Math.round(priceByDate.reduce((s,x)=>s+x.simulatedLoadFactorPct,0)/priceByDate.length*10)/10,
+    demo:true,note:'Demo revenue management — deterministic demo pricing, simulated load factors.'};}
 const NATIONALITIES=['Myanmar','Singapore','United Kingdom','Thailand','Malaysia','Hong Kong','Japan','Australia','UAE','United States','India','China'];
 function carbonLocal(legs,cls,pax){const km=legs.reduce((x,l)=>x+Number(l.distanceKm||0),0);
   const per=Math.round(km*(cls==='business'?0.21:0.115));
@@ -244,6 +367,8 @@ function computeQuoteLocal(input,flights){
   if(petCount)addAddon('pet','Pet travel',ADDON_PRICES.pet*petCount);
   const umCount=Math.max(0,Number(addons.unaccompaniedMinorCount)||0);
   if(umCount)addAddon('unaccompaniedMinor','Unaccompanied minor',ADDON_PRICES.unaccompaniedMinor*umCount);
+  const emptySeatCount=Math.max(0,Math.min(paxCount,Number(addons.emptySeatCount)||0));
+  if(emptySeatCount)addAddon('emptySeat','Empty seat beside you × '+emptySeatCount+' (subject to availability, demo)',ADDON_PRICES.emptySeat*emptySeatCount);
   const carbon=carbonLocal(legs,cls,paxCount);
   if(addons.carbonOffset)addAddon('carbonOffset','Carbon offset',carbon.offsetSGD);
   const groupDiscountPct=paxCount>=20?15:paxCount>=10?10:0;
@@ -259,7 +384,7 @@ function computeQuoteLocal(input,flights){
   const subtotal=Math.max(0,fare+taxes+seatFees+extrasTotal+addonsTotal-promoDiscount-groupDiscount-milesDiscount);
   const giftCardUsed=Math.min(subtotal,Math.max(0,Math.floor(Number(input.giftCardBalance)||0)));
   return{legs,class:cls,passengerCount:paxCount,farePerPax,fare,taxes,seatFees,seatDetail,extrasTotal,extrasDetail,
-    addonsTotal,addonDetail,addons,groupDiscountPct,groupDiscount,carbon,giftCardUsed,
+    addonsTotal,addonDetail,addons:{...addons,emptySeatCount},groupDiscountPct,groupDiscount,carbon,giftCardUsed,
     promo,promoDiscount,milesUsed,milesDiscount,totalSGD:subtotal-giftCardUsed,
     milesEarned,currency:'SGD',demo:true};}
 function refundLocal(booking){const first=(booking.legs||[])[0];if(!first)return{refundSGD:0,percent:0,reason:''};
@@ -529,7 +654,7 @@ async function localApi(action,input){
         byRoute:Object.values(byRouteMap).sort((a,b)=>b.n-a.n),
         byDay:Object.values(byDayMap).sort((a,b)=>a.day.localeCompare(b.day))}};}
 
-    case 'extras_catalog':return{ok:true,hotels:HOTELS,cars:CARS,insurance:INSURANCE,transfers:TRANSFERS,stopovers:STOPOVERS,nationalities:NATIONALITIES,demo:true};
+    case 'extras_catalog':return{ok:true,hotels:HOTELS,cars:CARS,insurance:INSURANCE,transfers:TRANSFERS,stopovers:STOPOVERS,nationalities:NATIONALITIES,dutyFree:DUTY_FREE,lounges:LOUNGES,tripInterests:TRIP_INTERESTS,demo:true};
     case 'visa':{const rules={'Myanmar|SIN':['visa-free',30],'Myanmar|LHR':['visa-required',0],'Myanmar|BKK':['visa-free',14],'Myanmar|KUL':['evisa',30],'Myanmar|RGN':['citizen',0],'Singapore|LHR':['visa-free',180],'United Kingdom|SIN':['visa-free',90],'United Kingdom|RGN':['evisa',28]};
       const r=rules[input.nationality+'|'+input.dest]||['check-official',0];
       return{ok:true,visa:{nationality:input.nationality,destination:input.dest,status:r[0],days:r[1],
@@ -636,6 +761,52 @@ async function localApi(action,input){
       store.set('ca_chats',threads);
       localNotify({type:'support_reply',email:msgs[0].email,title:'Support reply (demo)',body:'Changi Air demo support replied to your chat.'});
       return{ok:true,threadId:input.threadId,messages:msgs};}
+
+    case 'trip_plan':return{ok:true,plan:tripPlanLocal(input)};
+    case 'duty_free':{let items=DUTY_FREE.slice();
+      if(input.category)items=items.filter(x=>x.category===String(input.category).toLowerCase());
+      if(input.q){const q=String(input.q).toLowerCase();items=items.filter(x=>(x.name+' '+x.category+' '+x.desc).toLowerCase().includes(q));}
+      return{ok:true,items,count:items.length,categories:[...new Set(DUTY_FREE.map(x=>x.category))],demo:true,
+        note:'Demo duty-free catalogue — no real goods or payment. Customs/age rules apply in real life.'};}
+    case 'lounges':return{ok:true,lounges:LOUNGES,demo:true,note:'Demo lounge catalogue — standalone booking is demo only.'};
+    case 'duty_free_order':{const email=String(input.email||'').toLowerCase();
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))throw errWith('Valid email required',400);
+      const wanted=Array.isArray(input.items)?input.items:[];
+      if(!wanted.length||wanted.length>20)throw errWith('1-20 duty-free items required',400);
+      const items=wanted.map(w=>{const item=DUTY_FREE.find(x=>x.id===w.id);
+        if(!item)throw errWith('Unknown duty-free item '+(w&&w.id),400);
+        const qty=Math.max(1,Math.min(10,Number(w.qty)||1));
+        return{id:item.id,name:item.name,category:item.category,priceSGD:item.priceSGD,qty,lineTotalSGD:item.priceSGD*qty};});
+      const total=items.reduce((sum,x)=>sum+x.lineTotalSGD,0);
+      const ref='DF-'+Math.random().toString(36).slice(2,8).toUpperCase();
+      const order={ref,email,name:input.name||null,items,totalSGD:total,status:'confirmed',createdAt:new Date().toISOString()};
+      const all=store.get('ca_dutyfree_orders',[]);all.unshift(order);store.set('ca_dutyfree_orders',all);
+      localNotify({type:'duty_free_order',email,title:'Duty-free order (demo) '+ref,
+        body:'Demo duty-free order '+ref+' total '+money(total)+'. No real goods or payment.'});
+      return{ok:true,order,demo:true,note:'Demo duty-free order — no real payment, goods or customs declaration.'};}
+    case 'duty_free_orders':{const email=(localUserFromToken()||{}).email||String(input.email||state.lastEmail||'').toLowerCase();
+      if(!email)throw errWith('Login or email required',401);
+      return{ok:true,orders:store.get('ca_dutyfree_orders',[]).filter(o=>o.email===email)};}
+    case 'lounge_book':{const lounge=LOUNGES.find(x=>x.id===input.loungeId);
+      if(!lounge)throw errWith('Unknown lounge',400);
+      const email=String(input.email||'').toLowerCase();
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))throw errWith('Valid email required',400);
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(String(input.date||'')))throw errWith('Valid visit date required',400);
+      const guests=Math.max(1,Math.min(10,Number(input.guests)||1));
+      const total=lounge.priceSGD*guests;
+      const ref='LG-'+Math.random().toString(36).slice(2,8).toUpperCase();
+      const booking={ref,lounge,email,name:input.name||null,date:input.date,time:input.time||'10:00',
+        guests,totalSGD:total,status:'confirmed',createdAt:new Date().toISOString()};
+      const all=store.get('ca_lounge_bookings',[]);all.unshift(booking);store.set('ca_lounge_bookings',all);
+      localNotify({type:'lounge_booking',email,title:'Lounge booking (demo) '+ref,
+        body:lounge.name+' on '+input.date+' for '+guests+' guest(s), '+money(total)+' (demo). No real payment.'});
+      return{ok:true,booking,demo:true,note:'Demo lounge booking — no real payment or access.'};}
+    case 'lounge_bookings':{const email=(localUserFromToken()||{}).email||String(input.email||state.lastEmail||'').toLowerCase();
+      if(!email)throw errWith('Login or email required',401);
+      return{ok:true,bookings:store.get('ca_lounge_bookings',[]).filter(b=>b.email===email)};}
+    case 'admin_crew':return{ok:true,...crewRosterLocal(input.date,flights)};
+    case 'admin_maintenance':return{ok:true,...maintenanceLocal(flights)};
+    case 'admin_revenue':return{ok:true,revenue:revenueLocal(flights,localBookings())};
     case 'api_log':throw errWith('Server log unavailable in offline demo mode',503);
     case 'api_log_clear':throw errWith('Server log unavailable in offline demo mode',503);
     default:throw errWith('Unknown action '+action,400);
@@ -900,13 +1071,15 @@ function renderDetailsStep(){
   const petCount=inputEl('number',0);petCount.min=0;petCount.max=4;
   const umCount=inputEl('number',0);umCount.min=0;umCount.max=10;
   const fastTrack=inputEl('checkbox');const carbonOffset=inputEl('checkbox');
+  const emptySeatCount=inputEl('number',0);emptySeatCount.min=0;emptySeatCount.max=paxCount;
   const addGrid=h('div','form-grid');
   addGrid.append(field(t('hotelCar')+' · '+t('hotel'),hotelSel),field(t('nights'),hotelNights),
     field(t('car'),carSel),field(t('days'),carDays),field(t('insurance'),insSel),
     field(t('airportTransfer'),transferSel),field(t('stopoverTours'),stopoverSel),
     field(t('specialAssistance')+' ('+t('free')+')',assistSel),field(t('assistanceNotes'),assistNotes),
     field(t('petTravel')+' (+'+money(ADDON_PRICES.pet)+')',petCount),
-    field(t('unaccompaniedMinor')+' (+'+money(ADDON_PRICES.unaccompaniedMinor)+')',umCount));
+    field(t('unaccompaniedMinor')+' (+'+money(ADDON_PRICES.unaccompaniedMinor)+')',umCount),
+    field(t('emptySeat')+' (+'+money(ADDON_PRICES.emptySeat)+') — '+t('emptySeatNote'),emptySeatCount));
   const addChecks=h('div','row-gap');
   const ftL=h('label');ftL.append(fastTrack,h('span',null,' '+t('fastTrack')+' (+'+money(ADDON_PRICES.fastTrack)+' '+t('perPassenger')+')'));
   const coL=h('label');coL.append(carbonOffset,h('span',null,' '+t('carbonOffset')));
@@ -918,8 +1091,8 @@ function renderDetailsStep(){
     transferId:transferSel.value||null,stopoverId:stopoverSel.value||null,
     specialAssistance:assistSel.value||null,assistanceNotes:assistNotes.value.trim()||null,
     petCount:Number(petCount.value)||0,unaccompaniedMinorCount:Number(umCount.value)||0,
-    fastTrack:fastTrack.checked,carbonOffset:carbonOffset.checked});
-  [hotelSel,hotelNights,carSel,carDays,insSel,transferSel,stopoverSel,petCount,umCount,fastTrack,carbonOffset]
+    fastTrack:fastTrack.checked,carbonOffset:carbonOffset.checked,emptySeatCount:Number(emptySeatCount.value)||0});
+  [hotelSel,hotelNights,carSel,carDays,insSel,transferSel,stopoverSel,petCount,umCount,fastTrack,carbonOffset,emptySeatCount]
     .forEach(el=>el.addEventListener('change',refreshQuote));
 
   const pay=h('div','card');pay.append(h('h2',null,t('contact')+' & '+t('payDemo')));
@@ -1287,13 +1460,17 @@ async function loadAdmin(){
   const box=$('adminBox');box.replaceChildren(h('p','muted',t('loading')));
   if(state.offline&&state.adminPass!=='demo-admin'){box.replaceChildren(h('p','muted',t('adminHint')));return;}
   try{
-    const [analyticsRes,flightsRes,bookingsRes,bidsRes,chatsRes]=await Promise.all([
+    const [analyticsRes,flightsRes,bookingsRes,bidsRes,chatsRes,crewRes,maintRes,revenueRes]=await Promise.all([
       api('admin_analytics',{body:{},admin:true}),
       api('admin_flights',{body:{},admin:true}),
       api('admin_bookings',{body:{},admin:true}),
       api('admin_bids',{body:{},admin:true}).catch(()=>({bids:[]})),
-      api('admin_chats',{body:{},admin:true}).catch(()=>({threads:[]}))]);
-    renderAdmin(box,analyticsRes.analytics,flightsRes.flights,bookingsRes.bookings,bidsRes.bids,chatsRes.threads);
+      api('admin_chats',{body:{},admin:true}).catch(()=>({threads:[]})),
+      api('admin_crew',{body:{},admin:true}).catch(()=>({roster:[]})),
+      api('admin_maintenance',{body:{},admin:true}).catch(()=>({aircraft:[]})),
+      api('admin_revenue',{body:{},admin:true}).catch(()=>({revenue:null}))]);
+    renderAdmin(box,analyticsRes.analytics,flightsRes.flights,bookingsRes.bookings,bidsRes.bids,chatsRes.threads,
+      crewRes,maintRes,revenueRes.revenue);
   }catch(e){box.replaceChildren(h('p','muted',e.message));}
 }
 function barChart(title,rows,labelKey,valueKey,fmt){
@@ -1309,7 +1486,7 @@ function barChart(title,rows,labelKey,valueKey,fmt){
   if(!rows.length)wrap.append(h('p','muted','—'));
   return wrap;
 }
-function renderAdmin(box,a,flights,bookings,bids,threads){
+function renderAdmin(box,a,flights,bookings,bids,threads,crewData,maintData,revenueData){
   box.replaceChildren();
   if(state.offline)box.append(h('p','hint',t('offlineAdminNote')));
   box.append(h('h3',null,t('analytics')));
@@ -1442,6 +1619,48 @@ function renderAdmin(box,a,flights,bookings,bids,threads){
       threadBox);
     box.append(row);
   });
+
+  /* Crew / pilot view (admin, demo roster) */
+  box.append(h('h3',null,'👨‍✈️ '+t('crewView')));
+  if(crewData&&crewData.note)box.append(h('p','hint',crewData.note));
+  const roster=(crewData&&crewData.roster)||[];
+  if(!roster.length)box.append(h('p','muted','—'));
+  roster.forEach(r=>{
+    const row=h('div','flight-card');const main=h('div','flight-main');
+    main.append(h('strong',null,r.flightNo+' '+r.origin+'→'+r.dest+' · '+r.depTime+'–'+r.arrTime+' · '+r.status),
+      h('div','flight-meta',t('roster')+': '+r.crew.map(c=>c.name+' ('+c.role+')').join(' · ')),
+      h('div','flight-meta',t('duty')+': report '+r.reportTime+' → '+r.dutyEndTime+' · '+t('rest')+': '+r.restHoursBefore+'h · '+r.aircraft));
+    row.append(main);box.append(row);
+  });
+
+  /* Maintenance tracking (admin, demo) */
+  box.append(h('h3',null,'🔧 '+t('maintenance')));
+  if(maintData&&maintData.note)box.append(h('p','hint',maintData.note));
+  const fleet=(maintData&&maintData.aircraft)||[];
+  if(!fleet.length)box.append(h('p','muted','—'));
+  fleet.forEach(ac=>{
+    const row=h('div','flight-card');const main=h('div','flight-main');
+    main.append(h('strong',null,ac.tail+' · '+ac.aircraft+' · '+ac.status),
+      h('div','flight-meta',ac.hoursFlown.toLocaleString()+'h · '+ac.cycles.toLocaleString()+' cycles · '+
+        t('checksDue')+': '+ac.checks.map(c=>c.check+' '+c.dueDate+' ('+c.status+')').join(' · ')));
+    row.append(main);box.append(row);
+  });
+
+  /* Revenue management (admin, demo charts) */
+  box.append(h('h3',null,'📈 '+t('revenueMgmt')));
+  if(revenueData){
+    if(revenueData.note)box.append(h('p','hint',revenueData.note));
+    const rGrid=h('div','stat-grid');
+    rGrid.append(stat(money(revenueData.revenueSGD),t('revenue')),
+      stat(String(revenueData.bookings),t('bookingsAdmin')),
+      stat(revenueData.actualLoadFactorPct+'%',t('loadFactor')),
+      stat(revenueData.simulatedAvgLoadFactorPct+'%',t('loadFactorSim')));
+    box.append(rGrid,
+      barChart(t('priceByDate'),revenueData.priceByDate,'date','avgEconSGD',
+        r=>money(r.avgEconSGD)+' · '+r.simulatedLoadFactorPct+'%'),
+      barChart(t('priceByRoute'),revenueData.priceByRoute,'route','next7AvgEconSGD',
+        r=>money(r.next7AvgEconSGD)+' · '+r.flights+'✈'));
+  }else box.append(h('p','muted','—'));
 }
 
 /* ================= API log view ================= */
@@ -1751,6 +1970,198 @@ async function renderExtras(){
         t('carbonOffset')+' '+money(c.offsetSGD)+' (demo estimate)'));
     }catch(e){toast(e.message);}}),coOut);
   box.append(coCard);
+
+  /* 19 AI trip planner (rule-based demo) */
+  const tripCard=extraCard('🤖 '+t('tripPlanner'));
+  const tripDest=selectEl(airportOptions(),'SIN');
+  const tripDays=inputEl('number',3);tripDays.min=1;tripDays.max=14;
+  const tripBudget=inputEl('number','');tripBudget.min=0;tripBudget.placeholder='800';
+  const tripOut=h('div');
+  const interestBoxes=TRIP_INTERESTS.map(name=>{
+    const cb=inputEl('checkbox');cb.value=name;
+    const l=h('label');l.append(cb,h('span',null,' '+name));return{cb,label:l};});
+  const tripGrid=h('div','form-grid');
+  tripGrid.append(field(t('to'),tripDest),field(t('tripDays'),tripDays),field(t('tripBudget'),tripBudget));
+  const interestRow=h('div','row-gap');interestRow.append(h('span','muted',t('interests')+':'));
+  interestBoxes.forEach(x=>interestRow.append(x.label));
+  tripCard.append(tripGrid,interestRow,btn(t('planTrip'),'btn primary',async()=>{
+    try{const r=await api('trip_plan',{body:{dest:tripDest.value,days:Number(tripDays.value)||3,
+        budgetSGD:Number(tripBudget.value)||undefined,
+        interests:interestBoxes.filter(x=>x.cb.checked).map(x=>x.cb.value)}});
+      const plan=r.plan;tripOut.replaceChildren(
+        h('p',null,'🗓 '+plan.city+' · '+plan.days+' '+t('days')+' · '+t('estimatedTotal')+': '+money(plan.estimatedTotalSGD)+' (demo)'),
+        h('p','hint',plan.budgetNote+' '+plan.note));
+      plan.itinerary.forEach(d=>{
+        const dayBox=h('div','guide-card');
+        dayBox.append(h('strong',null,'Day '+d.day+' · '+d.theme+' · '+money(d.estimatedCostSGD)));
+        d.activities.forEach(a=>dayBox.append(h('p','muted',a.time+' · '+a.name+' · '+
+          (a.costSGD?money(a.costSGD):t('free')))));
+        tripOut.append(dayBox);});
+      plan.tips.forEach(tip=>tripOut.append(h('p','hint','• '+tip)));
+    }catch(e){toast(e.message);}}),tripOut);
+  box.append(tripCard);
+
+  /* 20 Duty-free shopping (demo catalogue + cart + order) */
+  const dfCard=extraCard('🛍 '+t('dutyFree'));
+  const dfCat=selectEl([{value:'',label:t('allTypes')}].concat(
+    ['beauty','food','spirits','electronics','fashion','kids'].map(c=>({value:c,label:c}))));
+  const dfQ=inputEl('text','',t('searchEntertainment'));
+  const dfOut=h('div','guide-grid');const dfCartOut=h('div');
+  const dfEmail=inputEl('email',state.user?state.user.email:state.lastEmail);
+  const dfName=inputEl('text',state.user?state.user.name:'');
+  const dfCart=new Map();
+  const renderDfCart=()=>{
+    dfCartOut.replaceChildren(h('h4',null,t('cart')+' (demo)'));
+    if(!dfCart.size){dfCartOut.append(h('p','muted','—'));return;}
+    let total=0;
+    dfCart.forEach((qty,id)=>{const item=DUTY_FREE.find(x=>x.id===id);if(!item)return;
+      total+=item.priceSGD*qty;
+      const row=h('div','row-gap');
+      row.append(h('span',null,item.name+' × '+qty+' · '+money(item.priceSGD*qty)),
+        btn('−','btn ghost',()=>{const n=qty-1;if(n<=0)dfCart.delete(id);else dfCart.set(id,n);renderDfCart();}),
+        btn('+','btn ghost',()=>{dfCart.set(id,Math.min(10,qty+1));renderDfCart();}));
+      dfCartOut.append(row);});
+    dfCartOut.append(h('p',null,t('total')+': '+money(total)+' (demo)'));
+  };
+  const loadDutyFree=async()=>{
+    try{const r=await api('duty_free',{body:{category:dfCat.value||undefined,q:dfQ.value.trim()||undefined}});
+      dfOut.replaceChildren();
+      r.items.forEach(x=>{const d=h('div','guide-card');
+        d.append(h('strong',null,x.name),h('p','muted',x.category+' · '+x.desc),
+          h('p',null,money(x.priceSGD)+' (demo)'),
+          btn(t('addToCart'),'btn ghost',()=>{dfCart.set(x.id,Math.min(10,(dfCart.get(x.id)||0)+1));renderDfCart();}));
+        dfOut.append(d);});
+      if(!r.items.length)dfOut.append(h('p','muted','—'));
+    }catch(e){dfOut.replaceChildren(h('p','muted',e.message));}};
+  const dfGrid=h('div','form-grid');
+  dfGrid.append(field(t('dutyCategory'),dfCat),field(t('searchEntertainment'),dfQ),
+    field(t('fullName'),dfName),field(t('email'),dfEmail));
+  dfCard.append(dfGrid,h('div','row-gap'));
+  dfCard.lastChild.append(btn(t('searchFlights'),'btn ghost',loadDutyFree),
+    btn(t('checkoutDemo'),'btn primary',async()=>{
+      if(!dfCart.size){toast(t('cart')+': —');return;}
+      try{const r=await api('duty_free_order',{body:{name:dfName.value.trim(),email:dfEmail.value.trim(),
+          items:[...dfCart.entries()].map(([id,qty])=>({id,qty}))}});
+        dfCart.clear();renderDfCart();
+        dfCartOut.append(h('p',null,'✓ '+r.order.ref+' · '+money(r.order.totalSGD)+' (demo) — '+r.note));
+        state.lastEmail=dfEmail.value.trim();store.set('ca_last_email',state.lastEmail);
+        loadNotifications(true);}catch(e){toast(e.message);}}),
+    btn(t('myDutyFreeOrders'),'btn ghost',async()=>{
+      try{const r=await api('duty_free_orders',{body:{email:dfEmail.value.trim()}});
+        dfCartOut.replaceChildren(h('h4',null,t('myDutyFreeOrders')));
+        if(!r.orders.length)dfCartOut.append(h('p','muted','—'));
+        r.orders.forEach(o=>dfCartOut.append(h('p',null,o.ref+' · '+money(o.totalSGD)+' · '+o.status+' · '+
+          o.items.map(i=>i.name+' ×'+i.qty).join(', '))));
+      }catch(e){toast(e.message);}}));
+  dfCard.append(dfOut,dfCartOut);box.append(dfCard);loadDutyFree();renderDfCart();
+
+  /* 21 Lounge booking (standalone demo) */
+  const loungeCard=extraCard('🛋 '+t('loungeBooking'));
+  const loungeSel=selectEl(LOUNGES.map(x=>({value:x.id,label:x.name+' · '+x.terminal+' · '+money(x.priceSGD)})));
+  const loungeDate=inputEl('date',todayPlus(7));const loungeTime=inputEl('time','10:00');
+  const loungeGuests=inputEl('number',1);loungeGuests.min=1;loungeGuests.max=10;
+  const loungeName=inputEl('text',state.user?state.user.name:'');
+  const loungeEmail=inputEl('email',state.user?state.user.email:state.lastEmail);
+  const loungeOut=h('div');
+  const loungeInfo=h('div','guide-grid');
+  LOUNGES.forEach(x=>{const d=h('div','guide-card');
+    d.append(h('strong',null,x.name),h('p','muted',x.terminal+' · '+x.desc),
+      h('p','muted',(x.amenities||[]).join(' · ')),h('p',null,money(x.priceSGD)+' / '+t('guests')+' (demo)'));
+    loungeInfo.append(d);});
+  const loungeGrid=h('div','form-grid');
+  loungeGrid.append(field(t('loungeBooking'),loungeSel),field(t('date'),loungeDate),
+    field(t('visitTime'),loungeTime),field(t('guests'),loungeGuests),
+    field(t('fullName'),loungeName),field(t('email'),loungeEmail));
+  loungeCard.append(loungeInfo,loungeGrid,h('div','row-gap'));
+  loungeCard.lastChild.append(
+    btn(t('bookLounge'),'btn primary',async()=>{
+      try{const r=await api('lounge_book',{body:{loungeId:loungeSel.value,date:loungeDate.value,
+          time:loungeTime.value,guests:Number(loungeGuests.value)||1,
+          name:loungeName.value.trim(),email:loungeEmail.value.trim()}});
+        loungeOut.replaceChildren(h('p',null,'✓ '+r.booking.ref+' · '+r.booking.lounge.name+' · '+
+          r.booking.date+' '+r.booking.time+' · '+r.booking.guests+' · '+money(r.booking.totalSGD)+' (demo)'));
+        state.lastEmail=loungeEmail.value.trim();store.set('ca_last_email',state.lastEmail);
+        loadNotifications(true);}catch(e){toast(e.message);}}),
+    btn(t('myLoungeBookings'),'btn ghost',async()=>{
+      try{const r=await api('lounge_bookings',{body:{email:loungeEmail.value.trim()}});
+        loungeOut.replaceChildren(h('h4',null,t('myLoungeBookings')));
+        if(!r.bookings.length)loungeOut.append(h('p','muted','—'));
+        r.bookings.forEach(b=>loungeOut.append(h('p',null,b.ref+' · '+(b.lounge?b.lounge.name:b.loungeId)+
+          ' · '+b.date+' '+b.time+' · '+money(b.totalSGD)+' · '+b.status)));
+      }catch(e){toast(e.message);}}));
+  loungeCard.append(loungeOut);box.append(loungeCard);
+
+  /* 22 Flight simulator mini-game (canvas landing) */
+  const simCard=extraCard('🕹 '+t('simulator'));
+  const simCanvas=document.createElement('canvas');
+  simCanvas.className='sim-canvas';simCanvas.width=640;simCanvas.height=320;
+  simCanvas.setAttribute('aria-label',t('simulator'));
+  const simOut=h('p','muted',t('simHint'));
+  const sim={running:false,x:40,y:50,vy:0,score:0,best:store.get('ca_sim_best',0),raf:null,keys:{}};
+  const drawSim=()=>{
+    const ctx=simCanvas.getContext('2d');const W=simCanvas.width,H=simCanvas.height;
+    const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#0b3b7a');sky.addColorStop(1,'#bfe3ff');
+    ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#f7c948';ctx.beginPath();ctx.arc(W-70,48,24,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.85)';
+    [[90,60],[240,42],[430,74]].forEach(([cx,cy])=>{ctx.beginPath();
+      ctx.ellipse(cx,cy,42,13,0,0,Math.PI*2);ctx.fill();});
+    ctx.fillStyle='#2e7d32';ctx.fillRect(0,H-42,W,42);
+    ctx.fillStyle='#374151';ctx.fillRect(W-260,H-34,240,18);
+    ctx.strokeStyle='#facc15';ctx.setLineDash([16,12]);ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(W-255,H-25);ctx.lineTo(W-25,H-25);ctx.stroke();ctx.setLineDash([]);
+    ctx.save();ctx.translate(sim.x,sim.y);ctx.rotate(Math.max(-0.25,Math.min(0.35,sim.vy*0.04)));
+    ctx.font='34px serif';ctx.textAlign='center';ctx.fillText('✈️',0,10);ctx.restore();
+    ctx.fillStyle='#062a5e';ctx.font='bold 15px sans-serif';ctx.textAlign='left';
+    ctx.fillText(t('simScore')+': '+sim.score+' · Best: '+sim.best,12,22);
+  };
+  const endSim=(ok,msg)=>{
+    sim.running=false;if(sim.raf)cancelAnimationFrame(sim.raf);
+    if(ok){sim.score=Math.max(0,1000-Math.round(Math.abs(sim.vy)*120)-Math.round(Math.abs((simCanvas.width-140)-sim.x)));
+      if(sim.score>sim.best){sim.best=sim.score;store.set('ca_sim_best',sim.best);}}
+    simOut.textContent=msg+' '+t('simScore')+': '+sim.score+' · Best: '+sim.best+' (demo game)';
+    drawSim();
+  };
+  const stepSim=()=>{
+    if(!sim.running)return;
+    if(sim.keys.up)sim.vy-=0.14;
+    if(sim.keys.down)sim.vy+=0.14;
+    sim.vy+=0.045;sim.vy=Math.max(-3.2,Math.min(4.2,sim.vy));
+    sim.x+=2.4;sim.y+=sim.vy;
+    const groundY=simCanvas.height-58;
+    if(sim.y>=groundY){
+      sim.y=groundY;
+      const onRunway=sim.x>simCanvas.width-270&&sim.x<simCanvas.width-20;
+      if(onRunway&&sim.vy<2.1)endSim(true,'🛬 Smooth landing!');
+      else if(onRunway)endSim(false,'💥 Too hard — flare earlier (↑).');
+      else endSim(false,'🌿 Landed off the runway — aim for the grey strip.');
+      return;
+    }
+    if(sim.y<24){sim.y=24;sim.vy=Math.max(sim.vy,0);}
+    if(sim.x>simCanvas.width-10){endSim(false,'🛫 Overshot the runway — descend earlier (↓).');return;}
+    drawSim();sim.raf=requestAnimationFrame(stepSim);
+  };
+  const startSim=()=>{sim.x=40;sim.y=50;sim.vy=0.4;sim.score=0;sim.running=true;
+    simOut.textContent=t('simHint');drawSim();stepSim();};
+  const holdBtn=(label,key)=>{
+    const b=btn(label,'btn ghost');
+    const on=e=>{e.preventDefault();sim.keys[key]=true;};
+    const off=()=>{sim.keys[key]=false;};
+    b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);
+    b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off);
+    return b;};
+  simCanvas.tabIndex=0;
+  simCanvas.addEventListener('keydown',e=>{
+    if(e.key==='ArrowUp'||e.key==='w'||e.key==='W'){sim.keys.up=true;e.preventDefault();}
+    if(e.key==='ArrowDown'||e.key==='s'||e.key==='S'){sim.keys.down=true;e.preventDefault();}});
+  simCanvas.addEventListener('keyup',e=>{
+    if(e.key==='ArrowUp'||e.key==='w'||e.key==='W')sim.keys.up=false;
+    if(e.key==='ArrowDown'||e.key==='s'||e.key==='S')sim.keys.down=false;});
+  const simRow=h('div','row-gap');
+  simRow.append(btn('▶ '+t('simStart'),'btn primary',()=>{startSim();simCanvas.focus();}),
+    holdBtn('⬆','up'),holdBtn('⬇','down'));
+  simCard.append(h('p','hint',t('simHint')),simCanvas,simRow,simOut);
+  box.append(simCard);drawSim();
 }
 
 /* ================= Init ================= */
