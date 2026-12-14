@@ -29,10 +29,11 @@ async function refundGift(p,row){
 async function queueOrSendEmail(p,opts){
   const email=await A.sendBookingEmail(opts);
   const status=email.sent?'sent':'queued';
+  const content=A.bookingEmailContent(opts); // stored so retry_email_queue can resend verbatim
   try{
-    await p.query(`INSERT INTO email_queue(booking_ref,to_email,subject,status,detail,provider_id,sent_at)
-      VALUES($1,$2,$3,$4,$5,$6,CASE WHEN $4='sent' THEN now() ELSE NULL END)`,
-      [(opts.booking||{}).ref,(opts.booking||{}).email,email.subject,status,email.note,email.providerId||null]);
+    await p.query(`INSERT INTO email_queue(booking_ref,to_email,subject,status,detail,provider_id,sent_at,body_text,body_html)
+      VALUES($1,$2,$3,$4,$5,$6,CASE WHEN $4='sent' THEN now() ELSE NULL END,$7,$8)`,
+      [(opts.booking||{}).ref,(opts.booking||{}).email,email.subject,status,email.note,email.providerId||null,content.text,content.html]);
     await p.query('UPDATE bookings SET email_status=$1 WHERE ref=$2',[status,(opts.booking||{}).ref]);
   }catch(e){/* email bookkeeping is best-effort; booking already confirmed */}
   return email;
@@ -673,6 +674,9 @@ async function handle(req,res){
         payload={ok:true,flights:await A.allFlights(p)};break;}
       case 'admin_analytics':{
         requireAdmin(req);payload={ok:true,analytics:await A.analytics(p)};break;}
+      case 'retry_email_queue':{
+        requireAdmin(req);
+        payload={ok:true,...await A.retryEmailQueue(p,{limit:input.limit})};break;}
       case 'api_log':{
         requireAdmin(req);
         const r=await p.query('SELECT * FROM api_logs ORDER BY id DESC LIMIT 200');
@@ -694,3 +698,4 @@ async function handle(req,res){
 }
 module.exports=handle;
 module.exports.default=handle;
+module.exports.queueOrSendEmail=queueOrSendEmail; // shared with api/stripe-webhook.js
