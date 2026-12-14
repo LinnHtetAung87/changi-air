@@ -1930,7 +1930,7 @@ function catalogueList(items,priceFn){
     d.append(h('strong',null,x.name),h('p','muted',x.desc||''),h('p',null,priceFn(x)));wrap.append(d);});
   return wrap;
 }
-let leafletMap=null,leafletMarkers=[];
+let leafletMap=null,leafletMarkers=[],leafletMapEl=null,leafletTileLayer=null,leafletLoadPromise=null;
 async function renderExtras(){
   const box=$('extrasBox');if(!box)return;box.replaceChildren(h('p','muted',t('loading')));
   let catalog={hotels:HOTELS,cars:CARS,insurance:INSURANCE,transfers:TRANSFERS,stopovers:STOPOVERS,nationalities:NATIONALITIES};
@@ -1941,8 +1941,13 @@ async function renderExtras(){
   const mapCard=extraCard('🗺 '+t('liveMap'));
   const mapFlight=inputEl('text','','CA100 / SQ322 (optional)');
   const mapDate=inputEl('date',new Date().toISOString().slice(0,10));
+  const mapWrap=h('div','flight-map-wrap');
   const mapDiv=h('div','flight-map');mapDiv.id='flightMap';
+  const mapOverlay=h('div','flight-map-overlay',t('loading'));
+  mapWrap.append(mapDiv,mapOverlay);
   const mapInfo=h('div','muted');
+  const mapList=h('div','flight-list');mapList.setAttribute('aria-live','polite');
+  mapList.append(h('p','muted',t('loading')));
   let mapMode=['simulated','opensky','aviationstack','airlabs'].includes(state.mapMode)?state.mapMode:'simulated';
   let lastOpenskyLoad=0;
   const sourceBtns={};
@@ -1953,30 +1958,110 @@ async function renderExtras(){
   sourceBtns.opensky=btn(t('mapReal'),'btn',()=>setMapMode('opensky'));
   sourceBtns.aviationstack=btn(providerLabel('Aviationstack',state.aviationstackConfigured),'btn',()=>setMapMode('aviationstack'));
   sourceBtns.airlabs=btn(providerLabel('AirLabs',state.airlabsConfigured),'btn',()=>setMapMode('airlabs'));
+  /* Leaflet must be (re)created for THIS render's container: renderExtras()
+     builds a fresh #flightMap div every time, so a map bound to a previous
+     render's detached div leaves the new one grey/blank. Also only init once
+     the container has real layout size (Extras visible), retrying via
+     timers + Intersection/ResizeObserver until it does. */
+  const mapHasLayout=()=>mapDiv.isConnected&&mapDiv.clientWidth>0&&mapDiv.clientHeight>0&&
+    getComputedStyle(mapDiv).display!=='none'&&getComputedStyle(mapDiv).visibility!=='hidden';
+  const destroyStaleLeaflet=()=>{
+    if(leafletMap&&leafletMapEl!==mapDiv){
+      try{leafletMap.remove();}catch(e){}
+      leafletMap=null;leafletMapEl=null;leafletMarkers=[];leafletTileLayer=null;}};
+  const invalidateLeafletSoon=()=>{
+    const fix=()=>{if(leafletMap&&leafletMapEl===mapDiv&&mapHasLayout()){
+      try{leafletMap.invalidateSize({pan:false});}catch(e){}}};
+    requestAnimationFrame(fix);[60,200,500].forEach(ms=>setTimeout(fix,ms));};
+  const addTileLayer=()=>{
+    let tileErrors=0,usedFallback=false;
+    const showOverlay=(msg)=>{mapOverlay.textContent=msg;mapOverlay.classList.remove('hidden');};
+    const hideOverlay=()=>mapOverlay.classList.add('hidden');
+    const makeLayer=(url,attribution)=>L.tileLayer(url,{attribution,maxZoom:12});
+    leafletTileLayer=makeLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+      '© OpenStreetMap contributors');
+    leafletTileLayer.on('tileload',hideOverlay);
+    leafletTileLayer.on('tileerror',()=>{
+      tileErrors++;
+      if(!usedFallback&&tileErrors>=3&&leafletMap){
+        usedFallback=true;tileErrors=0;
+        try{leafletMap.removeLayer(leafletTileLayer);}catch(e){}
+        leafletTileLayer=makeLayer(
+          'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+          '© OpenStreetMap contributors © CARTO');
+        leafletTileLayer.on('tileload',hideOverlay);
+        leafletTileLayer.on('tileerror',()=>{
+          if(++tileErrors>=3)showOverlay('Map tiles could not load — flights are listed below.');});
+        leafletTileLayer.addTo(leafletMap);invalidateLeafletSoon();
+      }});
+    leafletTileLayer.addTo(leafletMap);};
   const ensureLeaflet=(center,zoom)=>{
-    if(!window.L)return false;
-    if(!leafletMap){leafletMap=L.map(mapDiv).setView(center,zoom);
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-        {attribution:'© OpenStreetMap contributors',maxZoom:12}).addTo(leafletMap);}
-    leafletMarkers.forEach(m=>m.remove());leafletMarkers=[];
-    setTimeout(()=>leafletMap.invalidateSize(),100);
+    destroyStaleLeaflet();
+    if(!window.L||!mapHasLayout())return false;
+    if(!leafletMap){
+      mapOverlay.textContent=t('loading');mapOverlay.classList.remove('hidden');
+      leafletMap=L.map(mapDiv,{scrollWheelZoom:true}).setView(center,zoom);
+      leafletMapEl=mapDiv;addTileLayer();
+    }else leafletMap.setView(center,zoom);
+    leafletMarkers.forEach(m=>{try{m.remove();}catch(e){}});leafletMarkers=[];
+    invalidateLeafletSoon();
     return true;};
+  const loadLeafletFallback=()=>{
+    if(window.L)return Promise.resolve(true);
+    if(leafletLoadPromise)return leafletLoadPromise;
+    leafletLoadPromise=new Promise(resolve=>{
+      const css=document.createElement('link');css.rel='stylesheet';
+      css.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';
+      document.head.append(css);
+      const js=document.createElement('script');
+      js.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
+      js.onload=()=>resolve(!!window.L);js.onerror=()=>resolve(false);
+      document.head.append(js);});
+    return leafletLoadPromise;};
+  let mapDrawSeq=0;
+  const scheduleMapDraw=(draw)=>{
+    const seq=++mapDrawSeq;let done=false;
+    const attempt=()=>{
+      if(done||seq!==mapDrawSeq||!mapDiv.isConnected)return;
+      if(state.view!=='extras')return; // observer retries when Extras is shown again
+      if(!window.L){loadLeafletFallback().then(ok=>{
+        if(seq!==mapDrawSeq||done)return;
+        if(!ok){done=true;
+          mapOverlay.textContent='Map library unavailable — flights are listed below.';
+          mapOverlay.classList.remove('hidden');return;}
+        attempt();});return;}
+      if(draw()){done=true;invalidateLeafletSoon();}};
+    requestAnimationFrame(attempt);
+    [50,150,400,1000,2000].forEach(ms=>setTimeout(attempt,ms));
+    if(window.IntersectionObserver){
+      const io=new IntersectionObserver(entries=>{
+        if(entries.some(e=>e.isIntersecting)){attempt();if(done)io.disconnect();}},
+        {threshold:0.01});
+      io.observe(mapDiv);setTimeout(()=>io.disconnect(),30000);}
+    if(window.ResizeObserver){
+      const ro=new ResizeObserver(()=>{attempt();invalidateLeafletSoon();
+        if(done&&mapHasLayout())ro.disconnect();});
+      ro.observe(mapDiv);setTimeout(()=>ro.disconnect(),30000);}};
   const loadSimulated=async()=>{
     const res=await api('live_map',{body:{flightNo:mapFlight.value.trim().toUpperCase()||undefined,date:mapDate.value}});
-    const flights=res.flights;
-    mapInfo.replaceChildren();
-    flights.slice(0,12).forEach(f=>mapInfo.append(h('p',null,
+    const flights=res.flights||[];
+    mapInfo.replaceChildren(h('p','hint','🛰 Simulated positions · '+flights.length+' flights'));
+    mapList.replaceChildren();
+    if(!flights.length)mapList.append(h('p','muted',t('openskyEmpty')));
+    flights.slice(0,12).forEach(f=>mapList.append(h('div','flight-list-item',
       '✈ '+f.flightNo+' '+f.origin+'→'+f.dest+' · '+f.status+' · '+f.progressPct+'% · '+
       f.altitudeFt.toLocaleString()+' ft · '+f.speedKmh+' km/h (simulated)')));
-    if(ensureLeaflet([20,95],3)){
-      leafletMap.setView([20,95],3);
+    scheduleMapDraw(()=>{
+      if(!ensureLeaflet([20,95],3))return false;
       flights.forEach(f=>{
         leafletMarkers.push(L.polyline([[f.originLat,f.originLng],[f.lat,f.lng],[f.destLat,f.destLng]],
           {color:'#c9a227',dashArray:'6 6'}).addTo(leafletMap));
+        const icon=L.divIcon({className:'plane-icon',html:'<span>✈</span>',
+          iconSize:[20,20],iconAnchor:[10,10]});
         const pop=h('div',null,f.flightNo+' '+f.origin+'→'+f.dest+' · '+f.progressPct+'% (simulated)');
-        leafletMarkers.push(L.marker([f.lat,f.lng]).addTo(leafletMap).bindPopup(pop));
+        leafletMarkers.push(L.marker([f.lat,f.lng],{icon}).addTo(leafletMap).bindPopup(pop));
       });
-    }else mapInfo.prepend(h('p','hint','Map library unavailable — simulated positions listed below.'));
+      return true;});
   };
   const renderLive=(res,attribution)=>{
     const flights=res.flights||[];
@@ -1984,16 +2069,16 @@ async function renderExtras(){
     mapInfo.replaceChildren(
       h('p','hint','🛰 '+t('providerNote')+' '+attribution+(res.cached?' · '+t('cachedNote'):'')),
       h('p',null,'✈ '+flights.length+' '+t('liveAircraft')));
-    if(!flights.length)mapInfo.append(h('p','muted',t('openskyEmpty')));
-    flights.slice(0,12).forEach(f=>mapInfo.append(h('p',null,
+    mapList.replaceChildren();
+    if(!flights.length)mapList.append(h('p','muted',t('openskyEmpty')));
+    flights.slice(0,12).forEach(f=>mapList.append(h('div','flight-list-item',
       '✈ '+(f.callsign||f.icao24||'—')+' · '+(f.airline||f.origin_country||'')+
       (f.dep?' · '+f.dep+'→'+(f.arr||''):'')+(f.status?' · '+f.status:'')+' · '+
       (f.altitudeFt!=null?f.altitudeFt.toLocaleString()+' ft':'—')+' · '+
       (f.velocityKmh!=null?f.velocityKmh+' km/h':'—')+' · '+
       (f.heading!=null?Math.round(f.heading)+'°':'—'))));
-    if(ensureLeaflet([1.35,103.99],7)){
-      leafletMap.setView([1.35,103.99],7);
-      if(leafletMap.attributionControl)leafletMap.attributionControl.addAttribution('Live data: '+attribution);
+    scheduleMapDraw(()=>{
+      if(!ensureLeaflet([1.35,103.99],6))return false;
       positioned.forEach(f=>{
         const icon=L.divIcon({className:'plane-icon',
           html:'<span style="display:inline-block;transform:rotate('+((f.heading||0)-90)+'deg)">✈</span>',
@@ -2007,7 +2092,7 @@ async function renderExtras(){
           h('p','muted',attribution));
         leafletMarkers.push(L.marker([f.lat,f.lng],{icon}).addTo(leafletMap).bindPopup(pop));
       });
-    }else mapInfo.prepend(h('p','hint','Map library unavailable — live flights listed below. '+attribution+'.'));
+      return true;});
   };
   const loadProvider=async(mode)=>{
     if(mode==='opensky'){lastOpenskyLoad=Date.now();
@@ -2024,7 +2109,7 @@ async function renderExtras(){
   const loadMap=async()=>{
     if(mapMode==='simulated'){
       try{await loadSimulated();}
-      catch(e){mapInfo.replaceChildren(h('p','muted',e.message));}
+      catch(e){mapInfo.replaceChildren(h('p','muted',e.message));mapList.replaceChildren(h('p','muted',e.message));}
       return;
     }
     try{await loadProvider(mapMode);}
@@ -2041,7 +2126,7 @@ async function renderExtras(){
   const toggleRow=h('div','row-gap');
   toggleRow.append(sourceBtns.simulated,sourceBtns.opensky,sourceBtns.aviationstack,sourceBtns.airlabs,
     btn(t('refresh'),'btn ghost',loadMap));
-  mapCard.append(toggleRow,mapGrid,mapDiv,mapInfo);
+  mapCard.append(toggleRow,mapGrid,mapWrap,mapInfo,mapList);
   box.append(mapCard);loadMap();
   if(state.mapTimer)clearInterval(state.mapTimer);
   state.mapTimer=setInterval(()=>{if(state.view!=='extras')return;
