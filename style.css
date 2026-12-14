@@ -176,3 +176,5 @@ html[data-theme="dark"] .log-entry pre{background:rgba(255,255,255,.06)}
 
 .sim-canvas{width:100%;max-width:640px;height:auto;border-radius:14px;border:1px solid rgba(6,42,94,.18);display:block;margin:10px 0;background:#bfe3ff;touch-action:none}
 .sim-canvas:focus{outline:3px solid #c9a227;outline-offset:2px}
+
+.plane-icon{background:none;border:none;font-size:18px;color:#0b3d91;text-shadow:0 0 3px #fff}

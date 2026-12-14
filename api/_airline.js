@@ -274,6 +274,170 @@ async function weatherFor(dest){
       source:'open-meteo',demo:false,note:'Live weather via Open-Meteo free API.'};
   }catch(e){return demoWeather();}
 }
+
+/* ---- OpenSky Network live flight data (anonymous, Singapore bbox, 60s cache) ---- */
+const OPENSKY_BBOX={lamin:0,lomin:100,lamax:5,lomax:108};
+const OPENSKY_URL='https://opensky-network.org/api/states/all?lamin=0&lomin=100&lamax=5&lomax=108';
+let openskyCache=null; // {at: epochMs, payload}
+function parseOpenSkyStates(data,limit){
+  const states=(data&&Array.isArray(data.states))?data.states:[];
+  const out=[];
+  for(const v of states){
+    if(!Array.isArray(v))continue;
+    const lng=v[5],lat=v[6],onGround=v[8]===true;
+    if(onGround)continue;
+    if(typeof lat!=='number'||typeof lng!=='number'||!isFinite(lat)||!isFinite(lng))continue;
+    const altitude=(typeof v[13]==='number')?v[13]:(typeof v[7]==='number'?v[7]:null); // metres (geo, else baro)
+    const velocity=(typeof v[9]==='number')?v[9]:null; // m/s
+    out.push({
+      icao24:v[0]||null,
+      callsign:typeof v[1]==='string'?v[1].trim()||null:null,
+      origin_country:v[2]||null,
+      lat,lng,altitude,velocity,
+      heading:(typeof v[10]==='number')?v[10]:null,
+      on_ground:false,
+      altitudeFt:altitude==null?null:Math.round(altitude*3.28084),
+      velocityKmh:velocity==null?null:Math.round(velocity*3.6),
+      verticalRate:(typeof v[11]==='number')?v[11]:null,
+      lastContact:(typeof v[4]==='number')?v[4]:null,
+    });
+  }
+  // Callsigned aircraft first, then highest — most useful top slice.
+  out.sort((a,b)=>((b.callsign?1:0)-(a.callsign?1:0))||((b.altitude||0)-(a.altitude||0)));
+  return out.slice(0,limit||100);
+}
+async function fetchOpenSkyLive(opts){
+  opts=opts||{};
+  const now=opts.now||Date.now();
+  if(openskyCache&&now-openskyCache.at<60000&&!opts.force){
+    return {...openskyCache.payload,cached:true,cacheAgeSec:Math.round((now-openskyCache.at)/1000)};
+  }
+  const doFetch=opts.fetchImpl||fetch;
+  let res;
+  try{
+    const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),10000);
+    try{res=await doFetch(OPENSKY_URL,{signal:ctrl.signal,headers:{'User-Agent':'ChangiAirDemo/1.3 (personal demo project)'}});}
+    finally{clearTimeout(timer);}
+  }catch(e){throw err('OpenSky Network unreachable: '+(e&&e.name==='AbortError'?'timed out':(e&&e.message)||'network error'),502);}
+  if(res.status===429)throw err('OpenSky Network rate limit reached (429) — anonymous access is limited; try again in a minute.',429);
+  if(!res.ok)throw err('OpenSky Network error (HTTP '+res.status+')',502);
+  let data;
+  try{data=await res.json();}catch(e){throw err('OpenSky Network returned invalid JSON',502);}
+  const flights=parseOpenSkyStates(data,100);
+  const payload={ok:true,source:'opensky-network',attribution:'OpenSky Network',
+    bbox:OPENSKY_BBOX,time:(data&&data.time)||Math.floor(now/1000),
+    fetchedAt:new Date(now).toISOString(),count:flights.length,flights,
+    cached:false,simulated:false,demo:false,
+    note:'Real live ADS-B positions near Singapore via OpenSky Network (anonymous, cached 60s). Personal/research use.'};
+  openskyCache={at:now,payload};
+  return payload;
+}
+function _resetOpenSkyCache(){openskyCache=null;}
+
+
+/* ---- Aviationstack + AirLabs (free-key ready; keys only in env, never returned) ---- */
+const providerCaches={aviationstack:new Map(),airlabs:new Map()}; // queryKey -> {at,payload}
+function providerConfigured(name){
+  return name==='aviationstack'?!!process.env.AVIATIONSTACK_API_KEY
+    :name==='airlabs'?!!process.env.AIRLABS_API_KEY:false;}
+function notConfiguredPayload(name){
+  const info=name==='aviationstack'
+    ?{signupUrl:'https://aviationstack.com/signup/free',freeQuota:'100 requests/month (free plan)',
+      hint:'Aviationstack not configured. Get a free API key (100 requests/month) at aviationstack.com, then set AVIATIONSTACK_API_KEY in the server environment.'}
+    :{signupUrl:'https://airlabs.co/signup',freeQuota:'1,000 requests/month (free plan)',
+      hint:'AirLabs not configured. Get a free API key (1,000 requests/month) at airlabs.co, then set AIRLABS_API_KEY in the server environment.'};
+  return {ok:true,configured:false,source:name,flights:[],count:0,...info};
+}
+function stripKey(text,key){return key?String(text).split(key).join('[redacted]'):String(text);}
+function parseAviationstack(data,limit){
+  const rows=(data&&Array.isArray(data.data))?data.data:[];
+  return rows.slice(0,limit||100).map(r=>{
+    const live=r.live||{};
+    const altitude=(typeof live.altitude==='number')?live.altitude:null; // metres
+    const speedKmh=(typeof live.speed_horizontal==='number')?Math.round(live.speed_horizontal):null;
+    return {
+      callsign:(r.flight&&r.flight.iata)||null,
+      flightIata:(r.flight&&r.flight.iata)||null,
+      airline:(r.airline&&r.airline.name)||null,
+      status:r.flight_status||null,
+      dep:(r.departure&&r.departure.iata)||null,arr:(r.arrival&&r.arrival.iata)||null,
+      depScheduled:(r.departure&&r.departure.scheduled)||null,
+      arrScheduled:(r.arrival&&r.arrival.scheduled)||null,
+      delayMin:(r.departure&&typeof r.departure.delay==='number')?r.departure.delay:null,
+      lat:(typeof live.latitude==='number')?live.latitude:null,
+      lng:(typeof live.longitude==='number')?live.longitude:null,
+      altitude,altitudeFt:altitude==null?null:Math.round(altitude*3.28084),
+      velocity:speedKmh==null?null:Math.round(speedKmh/3.6*100)/100,velocityKmh:speedKmh,
+      heading:(typeof live.direction==='number')?live.direction:null,
+      on_ground:live.is_ground===true,
+      icao24:(r.aircraft&&r.aircraft.icao24)||null,
+    };});
+}
+function parseAirLabs(data,limit){
+  const rows=(data&&Array.isArray(data.response))?data.response:[];
+  return rows.slice(0,limit||100).map(r=>{
+    const altitude=(typeof r.alt==='number')?r.alt:null; // metres
+    const speedKmh=(typeof r.speed==='number')?Math.round(r.speed):null; // km/h
+    return {
+      callsign:r.flight_iata||r.flight_icao||null,
+      flightIata:r.flight_iata||null,
+      airline:r.airline_iata||null,
+      status:r.status||null,
+      dep:r.dep_iata||null,arr:r.arr_iata||null,
+      lat:(typeof r.lat==='number')?r.lat:null,
+      lng:(typeof r.lng==='number')?r.lng:null,
+      altitude,altitudeFt:altitude==null?null:Math.round(altitude*3.28084),
+      velocity:speedKmh==null?null:Math.round(speedKmh/3.6*100)/100,velocityKmh:speedKmh,
+      heading:(typeof r.dir==='number')?r.dir:null,
+      on_ground:r.status==='landed',
+      icao24:r.hex||null,registration:r.reg_number||null,
+      origin_country:r.flag||null,
+    };});
+}
+async function fetchProviderLive(name,opts){
+  opts=opts||{};
+  if(!providerConfigured(name))return notConfiguredPayload(name);
+  const key=name==='aviationstack'?process.env.AVIATIONSTACK_API_KEY:process.env.AIRLABS_API_KEY;
+  const flightNo=opts.flightNo?String(opts.flightNo).trim().toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,10):'';
+  const cacheMs=name==='aviationstack'?6*3600*1000:3600*1000; // free quotas: 100/mo -> 6h, 1000/mo -> 1h
+  const cache=providerCaches[name];const cacheKey=flightNo||'SIN';
+  const now=opts.now||Date.now();
+  const hit=cache.get(cacheKey);
+  if(hit&&now-hit.at<cacheMs&&!opts.force)
+    return {...hit.payload,cached:true,cacheAgeSec:Math.round((now-hit.at)/1000)};
+  const url=name==='aviationstack'
+    ?'https://api.aviationstack.com/v1/flights?access_key='+encodeURIComponent(key)+
+      (flightNo?'&flight_iata='+flightNo:'&dep_iata=SIN&flight_status=active')+'&limit=100'
+    :'https://airlabs.co/api/v9/flights?api_key='+encodeURIComponent(key)+
+      (flightNo?'&flight_iata='+flightNo:'&dep_iata=SIN');
+  const label=name==='aviationstack'?'Aviationstack':'AirLabs';
+  let res;
+  try{
+    const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),12000);
+    try{res=await (opts.fetchImpl||fetch)(url,{signal:ctrl.signal});}
+    finally{clearTimeout(timer);}
+  }catch(e){throw err(label+' unreachable: '+(e&&e.name==='AbortError'?'timed out':'network error'),502);}
+  let data=null;try{data=await res.json();}catch(e){}
+  const apiError=data&&(data.error||(data.response&&data.response.error));
+  if(!res.ok||apiError){
+    const detail=apiError?(apiError.info||apiError.message||apiError.code||''):'';
+    const status=res.status===429?429:502;
+    throw err(stripKey(label+' error (HTTP '+res.status+')'+(detail?': '+detail:''),key),status);
+  }
+  const flights=name==='aviationstack'?parseAviationstack(data,100):parseAirLabs(data,100);
+  const payload={ok:true,configured:true,source:name,
+    attribution:name==='aviationstack'?'Aviationstack':'AirLabs',
+    query:flightNo?{flightNo}:{dep_iata:'SIN'},
+    fetchedAt:new Date(now).toISOString(),count:flights.length,flights,
+    cached:false,cacheHours:cacheMs/3600000,simulated:false,demo:false,
+    note:'Real flight data via '+label+' free plan (cached '+cacheMs/3600000+'h to respect free quota).'};
+  cache.set(cacheKey,{at:now,payload});
+  return payload;
+}
+const fetchAviationstackLive=(opts)=>fetchProviderLive('aviationstack',opts);
+const fetchAirLabsLive=(opts)=>fetchProviderLive('airlabs',opts);
+function _resetProviderCaches(){providerCaches.aviationstack.clear();providerCaches.airlabs.clear();}
+
 function giftCardCode(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const b=crypto.randomBytes(12);
   let s='';for(let i=0;i<12;i++){if(i&&i%4===0)s+='-';s+=chars[b[i]%chars.length];}return 'CA-GIFT-'+s;}
 
@@ -456,7 +620,7 @@ function isAdmin(req){
   const a=Buffer.from(String(given)),b=Buffer.from(String(expected));
   return a.length===b.length&&crypto.timingSafeEqual(a,b);
 }
-const SECRET_KEYS=/pass(word)?|token|card|cvv|cvc|authorization|secret|session|passport|admin/i;
+const SECRET_KEYS=/pass(word)?|token|card|cvv|cvc|authorization|secret|session|passport|admin|api_?key|access_?key/i;
 function redact(v,depth){
   depth=depth||0;if(depth>6)return '[truncated]';
   if(Array.isArray(v))return v.slice(0,50).map(x=>redact(x,depth+1));
@@ -666,7 +830,7 @@ async function analytics(p){
     byRoute:byRoute.rows,byDay:byDay.rows.reverse(),demo:true};
 }
 
-module.exports={AIRPORTS,ROUTE_DATA,PROMOS,RATES,MEALS,EXTRAS,GUIDE,SEED,HOTELS,CARS,INSURANCE,TRANSFERS,STOPOVERS,ENTERTAINMENT,NATIONALITIES,ADDON_PRICES,TRIP_SPOTS,TRIP_INTERESTS,tripPlan,DUTY_FREE,dutyFreeList,LOUNGES,crewRoster,maintenanceList,revenueManagement,visaInfo,entertainmentList,carbonForLegs,flightPosition,weatherFor,giftCardCode,hashStr,validDate,priceFor,
+module.exports={AIRPORTS,ROUTE_DATA,PROMOS,RATES,MEALS,EXTRAS,GUIDE,SEED,HOTELS,CARS,INSURANCE,TRANSFERS,STOPOVERS,ENTERTAINMENT,NATIONALITIES,ADDON_PRICES,TRIP_SPOTS,TRIP_INTERESTS,tripPlan,DUTY_FREE,dutyFreeList,LOUNGES,crewRoster,maintenanceList,revenueManagement,visaInfo,entertainmentList,carbonForLegs,flightPosition,weatherFor,OPENSKY_BBOX,parseOpenSkyStates,fetchOpenSkyLive,_resetOpenSkyCache,providerConfigured,notConfiguredPayload,parseAviationstack,parseAirLabs,fetchAviationstackLive,fetchAirLabsLive,_resetProviderCaches,giftCardCode,hashStr,validDate,priceFor,
   seatFee,seatMap,enrichFlight,milesForLegs,tierFor,computeQuote,refundCalc,bookingRef,baggageTag,
   hashPassword,verifyPassword,newSessionToken,hashToken,isAdmin,redact,err,simulatedStatus,baggageTimeline,
   dbConfigured,getPool,ensureDb,allFlights,bookedSeats,notify,logApi,sessionUser,publicUser,

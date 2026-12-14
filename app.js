@@ -61,7 +61,7 @@ loginFirst:'Log in to see account bookings and miles.',registered:'Account creat
 loggedIn:'Logged in.',loggedOut:'Logged out.',reviewAdded:'Review added. Thank you!',searchFirst:'Search and select a flight for every leg first.',
 navExtras:'Extras',extrasTitle:'Extras & services (demo)',
 extrasHint:'AI trip planner, duty-free, lounge booking, flight simulator, live flight map, upgrade bidding, bundles, insurance, visa checker, weather, group booking, gift cards, price alerts, chat support, entertainment, carbon, transfers and more — all demo.',
-liveMap:'Live flight map (simulated)',upgradeBidding:'Upgrade bidding',bidAmount:'Bid amount (SGD)',placeBid:'Place bid',myBids:'My bids',
+liveMap:'Live flight map',mapSimulated:'Simulated',mapReal:'OpenSky (free)',keyNeeded:'free key needed',keyReady:'key ready',sourceNotConfigured:'is not configured yet — get a free API key at',providerFallback:'live data unavailable — showing simulated flights instead.',providerNote:'Real flight data · Source:',cachedNote:'cached to respect free quota',openskyNote:'Real live ADS-B data near Singapore · Source: OpenSky Network · refreshes every 60s',openskyFallback:'OpenSky live data unavailable — showing simulated flights instead.',openskyEmpty:'No airborne flights reported near Singapore right now (OpenSky Network).',liveAircraft:'aircraft airborne near Singapore',upgradeBidding:'Upgrade bidding',bidAmount:'Bid amount (SGD)',placeBid:'Place bid',myBids:'My bids',
 hotelCar:'Hotel + car bundles',insurance:'Travel insurance',visaChecker:'Visa checker (demo)',nationality:'Nationality',checkVisa:'Check visa',
 destWeather:'Weather at destination',groupBooking:'Group booking (10+)',groupNote:'10+ passengers: 10% group discount · 20+: 15% (demo).',
 giftCards:'Gift cards (demo)',buyGiftCard:'Buy gift card',giftAmount:'Amount (SGD)',recipientEmail:'Recipient email',checkBalance:'Check balance',
@@ -140,7 +140,7 @@ loginFirst:'အကောင့် booking နှင့် miles ကြည့်�
 loggedIn:'Log in ဝင်ပြီး။',loggedOut:'Log out ထွက်ပြီး။',reviewAdded:'Review ထည့်ပြီး။ ကျေးဇူးတင်ပါသည်!',searchFirst:'Leg တိုင်းအတွက် flight ရှာပြီး ရွေးပါ။',
 navExtras:'အပိုဝန်ဆောင်မှု',extrasTitle:'အပိုဝန်ဆောင်မှုများ (demo)',
 extrasHint:'Live flight map၊ upgrade bidding၊ bundle များ၊ အာမခံ၊ visa စစ်ဆေးမှု၊ ရာသီဥတု၊ group booking၊ gift card၊ price alert၊ chat support၊ entertainment၊ carbon၊ transfer နှင့် အခြားများ — အားလုံး demo။',
-liveMap:'Live flight map (သရုပ်ပြ)',upgradeBidding:'Upgrade bidding',bidAmount:'Bid ပမာဏ (SGD)',placeBid:'Bid တင်ရန်',myBids:'ကျွန်ုပ်၏ bid များ',
+liveMap:'Live flight map',mapSimulated:'သရုပ်ပြ',mapReal:'OpenSky (free)',keyNeeded:'free key လိုသည်',keyReady:'key အဆင်သင့်',sourceNotConfigured:'မသတ်မှတ်ရသေးပါ — free API key ရယူရန်',providerFallback:'live data မရပါ — သရုပ်ပြ flight များ ပြထားပါသည်။',providerNote:'Flight data အစစ် · အရင်းအမြစ်:',cachedNote:'free quota အတွက် cache သိမ်းထား',openskyNote:'Singapore အနီး လေယာဉ်အစစ် live data · အရင်းအမြစ်: OpenSky Network · စက္ကန့် ၆၀ တိုင်း refresh',openskyFallback:'OpenSky live data မရပါ — သရုပ်ပြ flight များ ပြထားပါသည်။',openskyEmpty:'ယခု Singapore အနီးတွင် ပျံသန်းနေသော လေယာဉ် မတွေ့ပါ (OpenSky Network)။',liveAircraft:'စီး Singapore အနီး ပျံသန်းနေသည်',upgradeBidding:'Upgrade bidding',bidAmount:'Bid ပမာဏ (SGD)',placeBid:'Bid တင်ရန်',myBids:'ကျွန်ုပ်၏ bid များ',
 hotelCar:'Hotel + car bundle များ',insurance:'ခရီးသွားအာမခံ',visaChecker:'Visa စစ်ဆေးမှု (demo)',nationality:'နိုင်ငံသား',checkVisa:'Visa စစ်ရန်',
 destWeather:'ရောက်မည့်နေရာ ရာသီဥတု',groupBooking:'Group booking (10+)',groupNote:'ခရီးသည် 10+ : group လျှော့စျေး 10% · 20+: 15% (demo)။',
 giftCards:'Gift card များ (demo)',buyGiftCard:'Gift card ဝယ်ရန်',giftAmount:'ပမာဏ (SGD)',recipientEmail:'လက်ခံသူ email',checkBalance:'လက်ကျန် စစ်ရန်',
@@ -440,7 +440,7 @@ function airportOptions(sel){return Object.keys(AIRPORTS).map(c=>({value:c,label
 function todayPlus(days){const d=new Date();d.setDate(d.getDate()+days);return d.toISOString().slice(0,10);}
 
 /* ================= API layer + frontend log ================= */
-const SECRET_RE=/pass(word)?|token|card|cvv|cvc|authorization|secret|session|passport|admin/i;
+const SECRET_RE=/pass(word)?|token|card|cvv|cvc|authorization|secret|session|passport|admin|api_?key|access_?key/i;
 function redact(v,depth){depth=depth||0;if(depth>6)return'[truncated]';
   if(Array.isArray(v))return v.slice(0,50).map(x=>redact(x,depth+1));
   if(v&&typeof v==='object'){const o={};for(const k of Object.keys(v))o[k]=SECRET_RE.test(k)?'[redacted]':redact(v[k],depth+1);return o;}
@@ -679,6 +679,8 @@ async function localApi(action,input){
             progressPct:Math.round(progress*100),altitudeFt:progress>0&&progress<1?35000:0,
             speedKmh:progress>0&&progress<1?850:0,simulated:true};});
       return{ok:true,date,flights:list,simulated:true,demo:true};}
+    case 'live_aviationstack':case 'live_airlabs':throw errWith('Live provider data needs the online server (offline demo mode).',502);
+    case 'live_opensky':throw errWith('OpenSky live data needs the online server (offline demo mode).',502);
     case 'carbon':return{ok:true,carbon:carbonLocal((input.legs||[]).map(l=>{const f=flights.find(x=>x.flight_no===l.flightNo);
       return{distanceKm:f?f.distance_km:Number(l.distanceKm)||0};}),input.class,Number(input.passengerCount)||1)};
     case 'upgrade_bid_create':{const b=findLocalBooking(input.ref,input.lastName);
@@ -1721,41 +1723,117 @@ async function renderExtras(){
   try{catalog=await api('extras_catalog',{body:{}});}catch(e){}
   box.replaceChildren();
 
-  /* 1 Live flight map */
+  /* 1 Live flight map — Simulated / OpenSky (free) / Aviationstack / AirLabs */
   const mapCard=extraCard('🗺 '+t('liveMap'));
-  const mapFlight=inputEl('text','','CA100 (optional)');
+  const mapFlight=inputEl('text','','CA100 / SQ322 (optional)');
   const mapDate=inputEl('date',new Date().toISOString().slice(0,10));
   const mapDiv=h('div','flight-map');mapDiv.id='flightMap';
   const mapInfo=h('div','muted');
-  const loadMap=async()=>{
-    try{
-      const res=await api('live_map',{body:{flightNo:mapFlight.value.trim().toUpperCase()||undefined,date:mapDate.value}});
-      const flights=res.flights;
-      mapInfo.replaceChildren();
-      flights.slice(0,12).forEach(f=>mapInfo.append(h('p',null,
-        '✈ '+f.flightNo+' '+f.origin+'→'+f.dest+' · '+f.status+' · '+f.progressPct+'% · '+
-        f.altitudeFt.toLocaleString()+' ft · '+f.speedKmh+' km/h (simulated)')));
-      if(window.L){
-        if(!leafletMap){leafletMap=L.map(mapDiv).setView([20,95],3);
-          L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-            {attribution:'© OpenStreetMap contributors',maxZoom:10}).addTo(leafletMap);}
-        leafletMarkers.forEach(m=>m.remove());leafletMarkers=[];
-        flights.forEach(f=>{
-          leafletMarkers.push(L.polyline([[f.originLat,f.originLng],[f.lat,f.lng],[f.destLat,f.destLng]],
-            {color:'#c9a227',dashArray:'6 6'}).addTo(leafletMap));
-          leafletMarkers.push(L.marker([f.lat,f.lng]).addTo(leafletMap)
-            .bindPopup(f.flightNo+' '+f.origin+'→'+f.dest+' · '+f.progressPct+'% (simulated)'));
-        });
-        setTimeout(()=>leafletMap.invalidateSize(),100);
-      }else mapInfo.prepend(h('p','hint','Map library unavailable — simulated positions listed below.'));
-    }catch(e){mapInfo.replaceChildren(h('p','muted',e.message));}
+  let mapMode=['simulated','opensky','aviationstack','airlabs'].includes(state.mapMode)?state.mapMode:'simulated';
+  let lastOpenskyLoad=0;
+  const sourceBtns={};
+  const paintToggle=()=>{for(const k of Object.keys(sourceBtns))
+    sourceBtns[k].className='btn '+(mapMode===k?'primary':'ghost');};
+  const providerLabel=(name,configured)=>name+' · '+(configured?'✓ '+t('keyReady'):t('keyNeeded'));
+  sourceBtns.simulated=btn(t('mapSimulated'),'btn',()=>setMapMode('simulated'));
+  sourceBtns.opensky=btn(t('mapReal'),'btn',()=>setMapMode('opensky'));
+  sourceBtns.aviationstack=btn(providerLabel('Aviationstack',state.aviationstackConfigured),'btn',()=>setMapMode('aviationstack'));
+  sourceBtns.airlabs=btn(providerLabel('AirLabs',state.airlabsConfigured),'btn',()=>setMapMode('airlabs'));
+  const ensureLeaflet=(center,zoom)=>{
+    if(!window.L)return false;
+    if(!leafletMap){leafletMap=L.map(mapDiv).setView(center,zoom);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+        {attribution:'© OpenStreetMap contributors',maxZoom:12}).addTo(leafletMap);}
+    leafletMarkers.forEach(m=>m.remove());leafletMarkers=[];
+    setTimeout(()=>leafletMap.invalidateSize(),100);
+    return true;};
+  const loadSimulated=async()=>{
+    const res=await api('live_map',{body:{flightNo:mapFlight.value.trim().toUpperCase()||undefined,date:mapDate.value}});
+    const flights=res.flights;
+    mapInfo.replaceChildren();
+    flights.slice(0,12).forEach(f=>mapInfo.append(h('p',null,
+      '✈ '+f.flightNo+' '+f.origin+'→'+f.dest+' · '+f.status+' · '+f.progressPct+'% · '+
+      f.altitudeFt.toLocaleString()+' ft · '+f.speedKmh+' km/h (simulated)')));
+    if(ensureLeaflet([20,95],3)){
+      leafletMap.setView([20,95],3);
+      flights.forEach(f=>{
+        leafletMarkers.push(L.polyline([[f.originLat,f.originLng],[f.lat,f.lng],[f.destLat,f.destLng]],
+          {color:'#c9a227',dashArray:'6 6'}).addTo(leafletMap));
+        const pop=h('div',null,f.flightNo+' '+f.origin+'→'+f.dest+' · '+f.progressPct+'% (simulated)');
+        leafletMarkers.push(L.marker([f.lat,f.lng]).addTo(leafletMap).bindPopup(pop));
+      });
+    }else mapInfo.prepend(h('p','hint','Map library unavailable — simulated positions listed below.'));
   };
+  const renderLive=(res,attribution)=>{
+    const flights=res.flights||[];
+    const positioned=flights.filter(f=>typeof f.lat==='number'&&typeof f.lng==='number');
+    mapInfo.replaceChildren(
+      h('p','hint','🛰 '+t('providerNote')+' '+attribution+(res.cached?' · '+t('cachedNote'):'')),
+      h('p',null,'✈ '+flights.length+' '+t('liveAircraft')));
+    if(!flights.length)mapInfo.append(h('p','muted',t('openskyEmpty')));
+    flights.slice(0,12).forEach(f=>mapInfo.append(h('p',null,
+      '✈ '+(f.callsign||f.icao24||'—')+' · '+(f.airline||f.origin_country||'')+
+      (f.dep?' · '+f.dep+'→'+(f.arr||''):'')+(f.status?' · '+f.status:'')+' · '+
+      (f.altitudeFt!=null?f.altitudeFt.toLocaleString()+' ft':'—')+' · '+
+      (f.velocityKmh!=null?f.velocityKmh+' km/h':'—')+' · '+
+      (f.heading!=null?Math.round(f.heading)+'°':'—'))));
+    if(ensureLeaflet([1.35,103.99],7)){
+      leafletMap.setView([1.35,103.99],7);
+      if(leafletMap.attributionControl)leafletMap.attributionControl.addAttribution('Live data: '+attribution);
+      positioned.forEach(f=>{
+        const icon=L.divIcon({className:'plane-icon',
+          html:'<span style="display:inline-block;transform:rotate('+((f.heading||0)-90)+'deg)">✈</span>',
+          iconSize:[20,20],iconAnchor:[10,10]});
+        const pop=h('div');pop.append(
+          h('strong',null,f.callsign||f.icao24||'—'),
+          h('p',null,(f.airline||f.origin_country||'')+(f.dep?' · '+f.dep+'→'+(f.arr||''):'')+(f.status?' · '+f.status:'')),
+          h('p',null,(f.altitudeFt!=null?f.altitudeFt.toLocaleString()+' ft':'—')+' · '+
+            (f.velocityKmh!=null?f.velocityKmh+' km/h':'—')+' · '+
+            (f.heading!=null?Math.round(f.heading)+'°':'—')),
+          h('p','muted',attribution));
+        leafletMarkers.push(L.marker([f.lat,f.lng],{icon}).addTo(leafletMap).bindPopup(pop));
+      });
+    }else mapInfo.prepend(h('p','hint','Map library unavailable — live flights listed below. '+attribution+'.'));
+  };
+  const loadProvider=async(mode)=>{
+    if(mode==='opensky'){lastOpenskyLoad=Date.now();
+      renderLive(await api('live_opensky',{body:{}}),'OpenSky Network');return;}
+    const res=await api(mode==='aviationstack'?'live_aviationstack':'live_airlabs',
+      {body:{flightNo:mapFlight.value.trim().toUpperCase()||undefined}});
+    if(res.configured===false){
+      const label=mode==='aviationstack'?'Aviationstack':'AirLabs';
+      throw new Error(label+' '+t('sourceNotConfigured')+' '+res.signupUrl+' ('+res.freeQuota+')');
+    }
+    if(mode==='aviationstack')state.aviationstackConfigured=true;else state.airlabsConfigured=true;
+    renderLive(res,mode==='aviationstack'?'Aviationstack':'AirLabs');
+  };
+  const loadMap=async()=>{
+    if(mapMode==='simulated'){
+      try{await loadSimulated();}
+      catch(e){mapInfo.replaceChildren(h('p','muted',e.message));}
+      return;
+    }
+    try{await loadProvider(mapMode);}
+    catch(e){
+      const failed=mapMode;mapMode='simulated';state.mapMode='simulated';paintToggle();
+      try{await loadSimulated();}catch(e2){}
+      mapInfo.prepend(h('p','hint','⚠ '+(failed==='opensky'?t('openskyFallback'):t('providerFallback'))+' ('+e.message+')'));
+    }
+  };
+  const setMapMode=(mode)=>{mapMode=mode;state.mapMode=mode;paintToggle();loadMap();};
+  paintToggle();
   const mapGrid=h('div','form-grid');
   mapGrid.append(field(t('flight'),mapFlight),field(t('date'),mapDate));
-  mapCard.append(mapGrid,btn(t('refresh'),'btn primary',loadMap),mapDiv,mapInfo);
+  const toggleRow=h('div','row-gap');
+  toggleRow.append(sourceBtns.simulated,sourceBtns.opensky,sourceBtns.aviationstack,sourceBtns.airlabs,
+    btn(t('refresh'),'btn ghost',loadMap));
+  mapCard.append(toggleRow,mapGrid,mapDiv,mapInfo);
   box.append(mapCard);loadMap();
   if(state.mapTimer)clearInterval(state.mapTimer);
-  state.mapTimer=setInterval(()=>{if(state.view==='extras')loadMap();},30000);
+  state.mapTimer=setInterval(()=>{if(state.view!=='extras')return;
+    if(mapMode==='aviationstack'||mapMode==='airlabs')return; // free quotas: no auto-refresh
+    if(mapMode==='opensky'&&Date.now()-lastOpenskyLoad<60000)return; // OpenSky: every 60s
+    loadMap();},30000);
 
   /* 2 Upgrade bidding */
   const bidCard=extraCard('⬆ '+t('upgradeBidding'));
@@ -2239,7 +2317,7 @@ function init(){
   });
   showView('search');
   /* Detect DB configuration; fall back to offline demo data when unset/unreachable. */
-  api('status').then(res=>{setOffline(!res.configured);refreshMe();loadNotifications(true);})
+  api('status').then(res=>{state.aviationstackConfigured=!!res.aviationstackConfigured;state.airlabsConfigured=!!res.airlabsConfigured;setOffline(!res.configured);refreshMe();loadNotifications(true);})
     .catch(()=>{setOffline(true);refreshMe();loadNotifications(true);});
 }
 document.addEventListener('DOMContentLoaded',init);

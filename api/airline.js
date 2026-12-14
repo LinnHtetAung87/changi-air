@@ -32,7 +32,7 @@ async function handle(req,res){
 
     if(action==='status'){
       payload={ok:true,app:'Changi Air (DEMO)',demo:true,configured:A.dbConfigured(),
-        adminConfigured:!!process.env.ADMIN_PASSWORD,
+        adminConfigured:!!process.env.ADMIN_PASSWORD,aviationstackConfigured:A.providerConfigured('aviationstack'),airlabsConfigured:A.providerConfigured('airlabs'),
         note:'Demo airline — not affiliated with Changi Airport or Singapore Airlines. Demo payment, simulated statuses, demo rates.'};
       return finish();
     }
@@ -54,6 +54,9 @@ async function handle(req,res){
       const list=input.flightNo?flights.filter(f=>f.flight_no===String(input.flightNo).toUpperCase()):flights;
       payload={ok:true,date,flights:list.map(f=>A.flightPosition(f,date)),simulated:true,demo:true,
         note:'Simulated aircraft positions (demo), not live ADS-B.'};return finish();}
+    if(action==='live_opensky'){payload=await A.fetchOpenSkyLive();return finish();}
+    if(action==='live_aviationstack'){payload=await A.fetchAviationstackLive({flightNo:input.flightNo});return finish();}
+    if(action==='live_airlabs'){payload=await A.fetchAirLabsLive({flightNo:input.flightNo});return finish();}
     if(action==='carbon'){const legs=(input.legs||[]).map(l=>{const f=A.SEED.find(x=>x.flight_no===l.flightNo);
       return {distanceKm:f?f.distance_km:Number(l.distanceKm)||0};});
       payload={ok:true,carbon:A.carbonForLegs(legs,input.class==='business'?'business':'economy',Number(input.passengerCount)||1)};return finish();}

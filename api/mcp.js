@@ -28,7 +28,13 @@ const TOOLS=[
   {name:'get_trip_plan',description:'Rule-based demo AI trip planner: destination code, days 1-14, optional budgetSGD and interests (food,culture,nature,family,shopping,romantic).',
    inputSchema:{type:'object',properties:{dest:{type:'string'},days:{type:'number'},budgetSGD:{type:'number'},interests:{type:'array',items:{type:'string'}}},required:['dest']}},
   {name:'get_duty_free',description:'Demo duty-free catalogue; optional category beauty|food|spirits|electronics|fashion|kids and search q.',
-   inputSchema:{type:'object',properties:{category:{type:'string'},q:{type:'string'}}}}
+   inputSchema:{type:'object',properties:{category:{type:'string'},q:{type:'string'}}}},
+  {name:'get_live_flights_opensky',description:'REAL live flights near Singapore (bbox lat 0-5, lng 100-108) from OpenSky Network, anonymous, cached 60s. Top 100 airborne with callsign, position, altitude, velocity, heading.',
+   inputSchema:{type:'object',properties:{}}},
+  {name:'get_live_aviationstack',description:'Real flights departing SIN (or by flightNo e.g. SQ322) via Aviationstack. Needs AVIATIONSTACK_API_KEY env (free key: 100 req/month); returns configured:false + signup hint when missing. Cached 6h.',
+   inputSchema:{type:'object',properties:{flightNo:{type:'string'}}}},
+  {name:'get_live_airlabs',description:'Real flights departing SIN (or by flightNo e.g. SQ322) via AirLabs. Needs AIRLABS_API_KEY env (free key: 1,000 req/month); returns configured:false + signup hint when missing. Cached 1h.',
+   inputSchema:{type:'object',properties:{flightNo:{type:'string'}}}}
 ];
 function rpcError(res,id,code,message){
   res.statusCode=200;res.setHeader('Content-Type','application/json');
@@ -55,7 +61,7 @@ async function handle(req,res){
   const id=msg.id;
   if(msg.method==='tools/list')return rpcOk(res,id,{tools:TOOLS});
   if(msg.method==='initialize')return rpcOk(res,id,{protocolVersion:'2024-11-05',
-    serverInfo:{name:'changi-air-demo',version:'1.2.0'},capabilities:{tools:{}}});
+    serverInfo:{name:'changi-air-demo',version:'1.4.0'},capabilities:{tools:{}}});
   if(msg.method==='ping')return rpcOk(res,id,{});
   if(msg.method!=='tools/call')return rpcError(res,id,-32601,'Method not found: '+msg.method);
   const name=msg.params&&msg.params.name;const args=(msg.params&&msg.params.arguments)||{};
@@ -75,6 +81,13 @@ async function handle(req,res){
   if(name==='get_duty_free')return rpcOk(res,id,textResult(A.dutyFreeList(args.category,args.q)));
   if(name==='get_weather_destination'){try{return rpcOk(res,id,textResult({weather:await A.weatherFor(args.dest)}));}
     catch(e){return rpcError(res,id,-32602,e.message);}}
+  if(name==='get_live_flights_opensky'){try{return rpcOk(res,id,textResult(await A.fetchOpenSkyLive()));}
+    catch(e){return rpcError(res,id,-32000,e.message||'OpenSky Network unavailable');}}
+  if(name==='get_live_aviationstack'||name==='get_live_airlabs'){
+    try{return rpcOk(res,id,textResult(name==='get_live_aviationstack'
+      ?await A.fetchAviationstackLive({flightNo:args.flightNo})
+      :await A.fetchAirLabsLive({flightNo:args.flightNo})));}
+    catch(e){return rpcError(res,id,-32000,e.message||'Provider unavailable');}}
   if(!A.dbConfigured())return rpcError(res,id,-32002,'Database not configured (DATABASE_URL unset)');
   try{
     const p=await A.ensureDb();
