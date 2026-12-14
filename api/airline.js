@@ -32,7 +32,7 @@ async function handle(req,res){
 
     if(action==='status'){
       payload={ok:true,app:'Changi Air (DEMO)',demo:true,configured:A.dbConfigured(),
-        adminConfigured:!!process.env.ADMIN_PASSWORD,aviationstackConfigured:A.providerConfigured('aviationstack'),airlabsConfigured:A.providerConfigured('airlabs'),
+        adminConfigured:!!process.env.ADMIN_PASSWORD,aviationstackConfigured:A.providerConfigured('aviationstack'),airlabsConfigured:A.providerConfigured('airlabs'),openskyAuthConfigured:A.openskyAuthConfigured(),
         note:'Demo airline — not affiliated with Changi Airport or Singapore Airlines. Demo payment, simulated statuses, demo rates.'};
       return finish();
     }

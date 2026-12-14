@@ -275,10 +275,57 @@ async function weatherFor(dest){
   }catch(e){return demoWeather();}
 }
 
-/* ---- OpenSky Network live flight data (anonymous, Singapore bbox, 60s cache) ---- */
+/* ---- OpenSky Network live flight data (OAuth2 if env set, else anonymous; Singapore bbox, 60s cache) ---- */
 const OPENSKY_BBOX={lamin:0,lomin:100,lamax:5,lomax:108};
 const OPENSKY_URL='https://opensky-network.org/api/states/all?lamin=0&lomin=100&lamax=5&lomax=108';
-let openskyCache=null; // {at: epochMs, payload}
+const OPENSKY_TOKEN_URL='https://auth.opensky-network.org/auth/realms/opensky-network/protocol/openid-connect/token';
+let openskyCache=null; // {at: epochMs, auth, payload}
+let openskyTokenCache=null; // {accessToken, expiresAtMs, clientId} — server memory only, never returned
+let openskyTokenPromise=null;
+function openskyAuthConfigured(){
+  return !!(process.env.OPENSKY_CLIENT_ID&&String(process.env.OPENSKY_CLIENT_ID).trim()
+    &&process.env.OPENSKY_CLIENT_SECRET&&String(process.env.OPENSKY_CLIENT_SECRET).trim());
+}
+async function _getOpenSkyAccessToken(opts){
+  opts=opts||{};
+  if(!openskyAuthConfigured())return null;
+  const clientId=String(process.env.OPENSKY_CLIENT_ID).trim();
+  const now=opts.now||Date.now();
+  // Reuse until 60s before expiry.
+  if(openskyTokenCache&&openskyTokenCache.clientId===clientId
+    &&openskyTokenCache.expiresAtMs-60000>now)return openskyTokenCache.accessToken;
+  if(openskyTokenPromise&&!opts.forceToken)return openskyTokenPromise;
+  const doFetch=opts.fetchImpl||fetch;
+  const request=(async()=>{
+    let res;
+    try{
+      const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),10000);
+      try{
+        res=await doFetch(OPENSKY_TOKEN_URL,{method:'POST',signal:ctrl.signal,
+          headers:{'Content-Type':'application/x-www-form-urlencoded',Accept:'application/json',
+            'User-Agent':'ChangiAirDemo/1.3 (personal demo project)'},
+          body:new URLSearchParams({grant_type:'client_credentials',client_id:clientId,
+            client_secret:String(process.env.OPENSKY_CLIENT_SECRET).trim()}).toString()});
+      }finally{clearTimeout(timer);}
+    }catch(e){
+      // Sanitized: never include upstream body/message details that could echo credentials.
+      throw err('OpenSky Network authentication unreachable'+(e&&e.name==='AbortError'?' (timed out)':''),502);
+    }
+    let data=null;
+    try{data=await res.json();}catch(e){/* handled below without echoing body */}
+    if(!res.ok||!data||typeof data.access_token!=='string'||!data.access_token){
+      throw err('OpenSky Network authentication failed (HTTP '+(res&&res.status?res.status:'unknown')+')',502);
+    }
+    const expiresIn=(typeof data.expires_in==='number'&&isFinite(data.expires_in)&&data.expires_in>0)
+      ?data.expires_in:300;
+    openskyTokenCache={accessToken:data.access_token,clientId,
+      expiresAtMs:(opts.now||Date.now())+expiresIn*1000};
+    return data.access_token;
+  })();
+  openskyTokenPromise=request;
+  try{return await request;}
+  finally{if(openskyTokenPromise===request)openskyTokenPromise=null;}
+}
 function parseOpenSkyStates(data,limit){
   const states=(data&&Array.isArray(data.states))?data.states:[];
   const out=[];
@@ -309,17 +356,30 @@ function parseOpenSkyStates(data,limit){
 async function fetchOpenSkyLive(opts){
   opts=opts||{};
   const now=opts.now||Date.now();
-  if(openskyCache&&now-openskyCache.at<60000&&!opts.force){
+  const authenticated=openskyAuthConfigured();
+  const auth=authenticated?'oauth2':'anonymous';
+  if(openskyCache&&openskyCache.auth===auth&&now-openskyCache.at<60000&&!opts.force){
     return {...openskyCache.payload,cached:true,cacheAgeSec:Math.round((now-openskyCache.at)/1000)};
   }
   const doFetch=opts.fetchImpl||fetch;
-  let res;
-  try{
-    const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),10000);
-    try{res=await doFetch(OPENSKY_URL,{signal:ctrl.signal,headers:{'User-Agent':'ChangiAirDemo/1.3 (personal demo project)'}});}
-    finally{clearTimeout(timer);}
-  }catch(e){throw err('OpenSky Network unreachable: '+(e&&e.name==='AbortError'?'timed out':(e&&e.message)||'network error'),502);}
-  if(res.status===429)throw err('OpenSky Network rate limit reached (429) — anonymous access is limited; try again in a minute.',429);
+  let res=null;
+  // Authenticated: Bearer token; on 401 drop the cached token and retry once with a fresh one.
+  for(let attempt=0;attempt<2;attempt++){
+    const token=authenticated
+      ?await _getOpenSkyAccessToken({...opts,forceToken:attempt>0}):null;
+    const headers={'User-Agent':'ChangiAirDemo/1.3 (personal demo project)'};
+    if(token)headers.Authorization='Bearer '+token;
+    try{
+      const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),10000);
+      try{res=await doFetch(OPENSKY_URL,{signal:ctrl.signal,headers});}
+      finally{clearTimeout(timer);}
+    }catch(e){throw err('OpenSky Network unreachable: '+(e&&e.name==='AbortError'?'timed out':'network error'),502);}
+    if(authenticated&&res.status===401&&attempt===0){openskyTokenCache=null;continue;}
+    break;
+  }
+  if(res.status===429)throw err('OpenSky Network rate limit reached (429) — '
+    +(authenticated?'authenticated quota reached':'anonymous access is limited')
+    +'; try again in a minute.',429);
   if(!res.ok)throw err('OpenSky Network error (HTTP '+res.status+')',502);
   let data;
   try{data=await res.json();}catch(e){throw err('OpenSky Network returned invalid JSON',502);}
@@ -327,19 +387,21 @@ async function fetchOpenSkyLive(opts){
   const payload={ok:true,source:'opensky-network',attribution:'OpenSky Network',
     bbox:OPENSKY_BBOX,time:(data&&data.time)||Math.floor(now/1000),
     fetchedAt:new Date(now).toISOString(),count:flights.length,flights,
-    cached:false,simulated:false,demo:false,
-    note:'Real live ADS-B positions near Singapore via OpenSky Network (anonymous, cached 60s). Personal/research use.'};
-  openskyCache={at:now,payload};
+    cached:false,simulated:false,demo:false,authenticated,auth,
+    note:'Real live ADS-B positions near Singapore via OpenSky Network ('
+      +(authenticated?'OAuth2 authenticated':'anonymous')+', cached 60s). Personal/research use.'};
+  openskyCache={at:now,auth,payload};
   return payload;
 }
-function _resetOpenSkyCache(){openskyCache=null;}
+function _resetOpenSkyCache(){openskyCache=null;openskyTokenCache=null;openskyTokenPromise=null;}
 
 
 /* ---- Aviationstack + AirLabs (free-key ready; keys only in env, never returned) ---- */
 const providerCaches={aviationstack:new Map(),airlabs:new Map()}; // queryKey -> {at,payload}
 function providerConfigured(name){
   return name==='aviationstack'?!!process.env.AVIATIONSTACK_API_KEY
-    :name==='airlabs'?!!process.env.AIRLABS_API_KEY:false;}
+    :name==='airlabs'?!!process.env.AIRLABS_API_KEY
+    :name==='opensky'?openskyAuthConfigured():false;}
 function notConfiguredPayload(name){
   const info=name==='aviationstack'
     ?{signupUrl:'https://aviationstack.com/signup/free',freeQuota:'100 requests/month (free plan)',
@@ -620,7 +682,7 @@ function isAdmin(req){
   const a=Buffer.from(String(given)),b=Buffer.from(String(expected));
   return a.length===b.length&&crypto.timingSafeEqual(a,b);
 }
-const SECRET_KEYS=/pass(word)?|token|card|cvv|cvc|authorization|secret|session|passport|admin|api_?key|access_?key/i;
+const SECRET_KEYS=/pass(word)?|token|card|cvv|cvc|authorization|bearer|secret|client_?id|session|passport|admin|api_?key|access_?key/i;
 function redact(v,depth){
   depth=depth||0;if(depth>6)return '[truncated]';
   if(Array.isArray(v))return v.slice(0,50).map(x=>redact(x,depth+1));
@@ -830,7 +892,7 @@ async function analytics(p){
     byRoute:byRoute.rows,byDay:byDay.rows.reverse(),demo:true};
 }
 
-module.exports={AIRPORTS,ROUTE_DATA,PROMOS,RATES,MEALS,EXTRAS,GUIDE,SEED,HOTELS,CARS,INSURANCE,TRANSFERS,STOPOVERS,ENTERTAINMENT,NATIONALITIES,ADDON_PRICES,TRIP_SPOTS,TRIP_INTERESTS,tripPlan,DUTY_FREE,dutyFreeList,LOUNGES,crewRoster,maintenanceList,revenueManagement,visaInfo,entertainmentList,carbonForLegs,flightPosition,weatherFor,OPENSKY_BBOX,parseOpenSkyStates,fetchOpenSkyLive,_resetOpenSkyCache,providerConfigured,notConfiguredPayload,parseAviationstack,parseAirLabs,fetchAviationstackLive,fetchAirLabsLive,_resetProviderCaches,giftCardCode,hashStr,validDate,priceFor,
+module.exports={AIRPORTS,ROUTE_DATA,PROMOS,RATES,MEALS,EXTRAS,GUIDE,SEED,HOTELS,CARS,INSURANCE,TRANSFERS,STOPOVERS,ENTERTAINMENT,NATIONALITIES,ADDON_PRICES,TRIP_SPOTS,TRIP_INTERESTS,tripPlan,DUTY_FREE,dutyFreeList,LOUNGES,crewRoster,maintenanceList,revenueManagement,visaInfo,entertainmentList,carbonForLegs,flightPosition,weatherFor,OPENSKY_BBOX,OPENSKY_TOKEN_URL,openskyAuthConfigured,_getOpenSkyAccessToken,parseOpenSkyStates,fetchOpenSkyLive,_resetOpenSkyCache,providerConfigured,notConfiguredPayload,parseAviationstack,parseAirLabs,fetchAviationstackLive,fetchAirLabsLive,_resetProviderCaches,giftCardCode,hashStr,validDate,priceFor,
   seatFee,seatMap,enrichFlight,milesForLegs,tierFor,computeQuote,refundCalc,bookingRef,baggageTag,
   hashPassword,verifyPassword,newSessionToken,hashToken,isAdmin,redact,err,simulatedStatus,baggageTimeline,
   dbConfigured,getPool,ensureDb,allFlights,bookedSeats,notify,logApi,sessionUser,publicUser,

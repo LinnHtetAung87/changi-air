@@ -29,7 +29,7 @@ const TOOLS=[
    inputSchema:{type:'object',properties:{dest:{type:'string'},days:{type:'number'},budgetSGD:{type:'number'},interests:{type:'array',items:{type:'string'}}},required:['dest']}},
   {name:'get_duty_free',description:'Demo duty-free catalogue; optional category beauty|food|spirits|electronics|fashion|kids and search q.',
    inputSchema:{type:'object',properties:{category:{type:'string'},q:{type:'string'}}}},
-  {name:'get_live_flights_opensky',description:'REAL live flights near Singapore (bbox lat 0-5, lng 100-108) from OpenSky Network, anonymous, cached 60s. Top 100 airborne with callsign, position, altitude, velocity, heading.',
+  {name:'get_live_flights_opensky',description:'REAL live flights near Singapore (bbox lat 0-5, lng 100-108) from OpenSky Network (OAuth2 client credentials when OPENSKY_CLIENT_ID/OPENSKY_CLIENT_SECRET are set, otherwise anonymous), cached 60s. Top 100 airborne with callsign, position, altitude, velocity, heading.',
    inputSchema:{type:'object',properties:{}}},
   {name:'get_live_aviationstack',description:'Real flights departing SIN (or by flightNo e.g. SQ322) via Aviationstack. Needs AVIATIONSTACK_API_KEY env (free key: 100 req/month); returns configured:false + signup hint when missing. Cached 6h.',
    inputSchema:{type:'object',properties:{flightNo:{type:'string'}}}},
