@@ -58,7 +58,23 @@ offlineAdminNote:'Offline demo admin: data is this browser only.',changeSeatHint
 checkinDone:'Check-in complete (demo)',cancelConfirm:'Cancel this demo booking? Refund is calculated by demo fare rules.',
 invalidCard:'Please check the demo card number, expiry and CVV.',fillRequired:'Please fill the required fields.',
 loginFirst:'Log in to see account bookings and miles.',registered:'Account created — welcome aboard (demo).',
-loggedIn:'Logged in.',loggedOut:'Logged out.',reviewAdded:'Review added. Thank you!',searchFirst:'Search and select a flight for every leg first.'},
+loggedIn:'Logged in.',loggedOut:'Logged out.',reviewAdded:'Review added. Thank you!',searchFirst:'Search and select a flight for every leg first.',
+navExtras:'Extras',extrasTitle:'Extras & services (demo)',
+extrasHint:'Live flight map, upgrade bidding, bundles, insurance, visa checker, weather, group booking, gift cards, price alerts, chat support, entertainment, carbon, transfers and more — all demo.',
+liveMap:'Live flight map (simulated)',upgradeBidding:'Upgrade bidding',bidAmount:'Bid amount (SGD)',placeBid:'Place bid',myBids:'My bids',
+hotelCar:'Hotel + car bundles',insurance:'Travel insurance',visaChecker:'Visa checker (demo)',nationality:'Nationality',checkVisa:'Check visa',
+destWeather:'Weather at destination',groupBooking:'Group booking (10+)',groupNote:'10+ passengers: 10% group discount · 20+: 15% (demo).',
+giftCards:'Gift cards (demo)',buyGiftCard:'Buy gift card',giftAmount:'Amount (SGD)',recipientEmail:'Recipient email',checkBalance:'Check balance',
+priceAlerts:'Price alerts',targetPrice:'Target price (SGD)',createAlert:'Create alert',checkAlerts:'Check alerts now',
+chatSupport:'Chat support',startChat:'Start chat',send:'Send',entertainment:'In-flight entertainment',
+carbonCalc:'Carbon footprint calculator',carbonOffset:'Carbon offset',airportTransfer:'Airport transfer',
+fastTrack:'Fast track / priority boarding',specialAssistance:'Special assistance',petTravel:'Pet travel',
+unaccompaniedMinor:'Unaccompanied minor service',stopoverTours:'Stopover tours',addonsTitle:'Bundle & service add-ons (demo)',
+hotel:'Hotel',nights:'Nights',car:'Rental car',days:'Days',none:'None',giftCardCode:'Gift card code',
+groupDiscount:'Group discount',giftCardUsed:'Gift card',accept:'Accept',reject:'Reject',reply:'Reply',
+adminBids:'Upgrade bids (admin)',adminChats:'Support chats (admin)',assistanceNotes:'Assistance notes',
+wheelchair:'Wheelchair assistance',visual:'Visual assistance',hearing:'Hearing assistance',medical:'Medical assistance',
+searchEntertainment:'Search entertainment…',allTypes:'All types',},
 my:{demoAirline:'DEMO လေကြောင်းလိုင်း',account:'အကောင့်',
 demoBanner:'DEMO သာဖြစ်သည် — Changi Air သည် စိတ်ကူးယဉ် demo လေကြောင်းလိုင်းဖြစ်ပြီး Changi Airport သို့မဟုတ် Singapore Airlines နှင့် မသက်ဆိုင်ပါ။ Demo ငွေပေးချေမှု၊ သရုပ်ပြ flight status များ၊ demo ငွေလဲနှုန်းများသာ ဖြစ်သည်။ လက်မှတ်အစစ် မထုတ်ပေးပါ။',
 offlineBanner:'Offline demo mode: database မသတ်မှတ်ထားပါ/မရပါ၊ ထို့ကြောင့် ပါဝင်သော demo data နှင့် ဤ browser ၏ local storage ကို သုံးပါသည်။ Booking များကို ဤစက်တွင်သာ သိမ်းပါသည်။',
@@ -112,7 +128,23 @@ offlineAdminNote:'Offline demo admin: data သည် ဤ browser တွင်သ
 checkinDone:'Check-in ပြီးဆုံးပြီ (demo)',cancelConfirm:'ဤ demo booking ကို ပယ်ဖျက်မလား? ပြန်အမ်းငွေကို demo fare စည်းမျဉ်းဖြင့် တွက်ပါသည်။',
 invalidCard:'Demo ကတ်နံပါတ်၊ သက်တမ်းနှင့် CVV ကို စစ်ဆေးပါ။',fillRequired:'လိုအပ်သော အကွက်များကို ဖြည့်ပါ။',
 loginFirst:'အကောင့် booking နှင့် miles ကြည့်ရန် log in ဝင်ပါ။',registered:'အကောင့် ဖန်တီးပြီး — ကြိုဆိုပါသည် (demo)။',
-loggedIn:'Log in ဝင်ပြီး။',loggedOut:'Log out ထွက်ပြီး။',reviewAdded:'Review ထည့်ပြီး။ ကျေးဇူးတင်ပါသည်!',searchFirst:'Leg တိုင်းအတွက် flight ရှာပြီး ရွေးပါ။'}
+loggedIn:'Log in ဝင်ပြီး။',loggedOut:'Log out ထွက်ပြီး။',reviewAdded:'Review ထည့်ပြီး။ ကျေးဇူးတင်ပါသည်!',searchFirst:'Leg တိုင်းအတွက် flight ရှာပြီး ရွေးပါ။',
+navExtras:'အပိုဝန်ဆောင်မှု',extrasTitle:'အပိုဝန်ဆောင်မှုများ (demo)',
+extrasHint:'Live flight map၊ upgrade bidding၊ bundle များ၊ အာမခံ၊ visa စစ်ဆေးမှု၊ ရာသီဥတု၊ group booking၊ gift card၊ price alert၊ chat support၊ entertainment၊ carbon၊ transfer နှင့် အခြားများ — အားလုံး demo။',
+liveMap:'Live flight map (သရုပ်ပြ)',upgradeBidding:'Upgrade bidding',bidAmount:'Bid ပမာဏ (SGD)',placeBid:'Bid တင်ရန်',myBids:'ကျွန်ုပ်၏ bid များ',
+hotelCar:'Hotel + car bundle များ',insurance:'ခရီးသွားအာမခံ',visaChecker:'Visa စစ်ဆေးမှု (demo)',nationality:'နိုင်ငံသား',checkVisa:'Visa စစ်ရန်',
+destWeather:'ရောက်မည့်နေရာ ရာသီဥတု',groupBooking:'Group booking (10+)',groupNote:'ခရီးသည် 10+ : group လျှော့စျေး 10% · 20+: 15% (demo)။',
+giftCards:'Gift card များ (demo)',buyGiftCard:'Gift card ဝယ်ရန်',giftAmount:'ပမာဏ (SGD)',recipientEmail:'လက်ခံသူ email',checkBalance:'လက်ကျန် စစ်ရန်',
+priceAlerts:'Price alert များ',targetPrice:'ပစ်မှတ်စျေး (SGD)',createAlert:'Alert ဖန်တီးရန်',checkAlerts:'Alert များ ယခု စစ်ရန်',
+chatSupport:'Chat support',startChat:'Chat စတင်ရန်',send:'ပို့ရန်',entertainment:'လေယာဉ်ပေါ် entertainment',
+carbonCalc:'Carbon footprint တွက်ချက်မှု',carbonOffset:'Carbon offset',airportTransfer:'လေဆိပ် transfer',
+fastTrack:'Fast track / priority boarding',specialAssistance:'အထူးအကူအညီ',petTravel:'အိမ်မွေးတိရစ္ဆာန် ခရီး',
+unaccompaniedMinor:'အဖော်မပါ ကလေး ဝန်ဆောင်မှု',stopoverTours:'Stopover tour များ',addonsTitle:'Bundle နှင့် ဝန်ဆောင်မှု အပိုများ (demo)',
+hotel:'Hotel',nights:'ညများ',car:'ကားငှား',days:'ရက်များ',none:'မရှိ',giftCardCode:'Gift card code',
+groupDiscount:'Group လျှော့စျေး',giftCardUsed:'Gift card',accept:'လက်ခံရန်',reject:'ငြင်းပယ်ရန်',reply:'Reply ပြန်ရန်',
+adminBids:'Upgrade bid များ (admin)',adminChats:'Support chat များ (admin)',assistanceNotes:'အကူအညီ မှတ်ချက်',
+wheelchair:'Wheelchair အကူအညီ',visual:'အမြင် အကူအညီ',hearing:'အကြား အကူအညီ',medical:'ဆေးဘက် အကူအညီ',
+searchEntertainment:'Entertainment ရှာရန်…',allTypes:'အမျိုးအစားအားလုံး',}
 };
 
 /* ================= Demo data (mirrors api/_airline.js for offline fallback) ================= */
@@ -124,6 +156,18 @@ const PROMOS={CHANGI10:{type:'percent',value:10},MILES2X:{type:'miles',value:2},
 const RATES={SGD:1,USD:0.74,EUR:0.68,GBP:0.58,MMK:1550,JPY:115,AUD:1.13};
 const SYMBOLS={SGD:'S$',USD:'US$',EUR:'€',GBP:'£',MMK:'Ks ',JPY:'¥',AUD:'A$'};
 const EXTRAS={extraBag:35,lounge:45,premiumMeal:12};
+
+const AIRPORT_LL={SIN:[1.3644,103.9915],LHR:[51.47,-0.4543],RGN:[16.9073,96.1332],BKK:[13.69,100.7501],KUL:[2.7456,101.7099],HKG:[22.308,113.9185],NRT:[35.772,140.3929],SYD:[-33.9399,151.1753],DXB:[25.2532,55.3657]};
+const HOTELS=[{id:'jewel-suite',name:'Jewel View Suite (demo)',pricePerNight:220},{id:'city-boutique',name:'City Boutique Hotel (demo)',pricePerNight:140},{id:'budget-stay',name:'Budget Stay (demo)',pricePerNight:75}];
+const CARS=[{id:'compact',name:'Compact car (demo)',pricePerDay:55},{id:'suv',name:'Family SUV (demo)',pricePerDay:95},{id:'premium-car',name:'Premium car (demo)',pricePerDay:160}];
+const INSURANCE=[{id:'basic',name:'Basic travel insurance (demo)',price:18},{id:'plus',name:'Plus travel insurance (demo)',price:35},{id:'premium-ins',name:'Premium travel insurance (demo)',price:59}];
+const TRANSFERS=[{id:'shared-shuttle',name:'Shared airport shuttle (demo)',price:15},{id:'private-sedan',name:'Private sedan transfer (demo)',price:45},{id:'private-van',name:'Private van transfer (demo)',price:70}];
+const STOPOVERS=[{id:'singapore-1d',name:'Singapore stopover 1 day (demo)',price:99},{id:'singapore-2d',name:'Singapore stopover 2 days (demo)',price:179},{id:'singapore-3d',name:'Singapore stopover 3 days (demo)',price:259}];
+const ADDON_PRICES={fastTrack:25,pet:120,unaccompaniedMinor:80};
+const NATIONALITIES=['Myanmar','Singapore','United Kingdom','Thailand','Malaysia','Hong Kong','Japan','Australia','UAE','United States','India','China'];
+function carbonLocal(legs,cls,pax){const km=legs.reduce((x,l)=>x+Number(l.distanceKm||0),0);
+  const per=Math.round(km*(cls==='business'?0.21:0.115));
+  return{distanceKm:km,kgPerPassenger:per,totalKg:per*pax,offsetSGD:Math.round(per*pax*0.02)};}
 const GUIDE=[
 {id:'t1',name:'Terminal 1',desc:'General info (demo guide): gardens, cinema, pool, transit hotel. Check official sources before travel.',items:['Cactus Garden','Cinema','Swimming pool (paid)','Transit hotel']},
 {id:'t2',name:'Terminal 2',desc:'General info (demo guide): sunflower garden, entertainment deck, orchid garden.',items:['Sunflower Garden','Entertainment Deck','Orchid Garden','Family zone']},
@@ -175,7 +219,7 @@ function seatMapData(flightNo,date,cls,booked){const bk=new Set((booked||[]).fil
 function computeQuoteLocal(input,flights){
   const byNo={};flights.forEach(f=>byNo[f.flight_no]=f);
   const cls=input.class==='business'?'business':'economy';
-  const paxCount=Math.max(1,Math.min(9,Number(input.passengerCount)||1));
+  const paxCount=Math.max(1,Math.min(30,Number(input.passengerCount)||1));
   const legs=input.legs.map(l=>enrich(byNo[l.flightNo],l.date,cls));
   const farePerPax=legs.reduce((s,l)=>s+l.priceSGD,0);const fare=farePerPax*paxCount;
   let seatFees=0,extrasTotal=0;const seatDetail=[],extrasDetail=[];
@@ -183,6 +227,27 @@ function computeQuoteLocal(input,flights){
     if(p.extraBag){extrasTotal+=EXTRAS.extraBag;extrasDetail.push({passenger:i,item:'extraBag',amount:EXTRAS.extraBag});}
     if(p.lounge){extrasTotal+=EXTRAS.lounge;extrasDetail.push({passenger:i,item:'lounge',amount:EXTRAS.lounge});}
     if(p.meal==='premium'){extrasTotal+=EXTRAS.premiumMeal;extrasDetail.push({passenger:i,item:'premiumMeal',amount:EXTRAS.premiumMeal});}});
+  const addons=input.addons||{};const addonDetail=[];let addonsTotal=0;
+  const addAddon=(item,label,amount)=>{amount=Math.round(amount);if(amount>0){addonsTotal+=amount;addonDetail.push({item,label,amount});}};
+  const hotel=HOTELS.find(x=>x.id===addons.hotelId);
+  if(hotel)addAddon('hotel',hotel.name,hotel.pricePerNight*Math.max(1,Number(addons.hotelNights)||1));
+  const car=CARS.find(x=>x.id===addons.carId);
+  if(car)addAddon('car',car.name,car.pricePerDay*Math.max(1,Number(addons.carDays)||1));
+  const ins=INSURANCE.find(x=>x.id===addons.insuranceId);
+  if(ins)addAddon('insurance',ins.name,ins.price*paxCount);
+  const tr=TRANSFERS.find(x=>x.id===addons.transferId);
+  if(tr)addAddon('transfer',tr.name,tr.id==='shared-shuttle'?tr.price*paxCount:tr.price);
+  const so=STOPOVERS.find(x=>x.id===addons.stopoverId);
+  if(so)addAddon('stopover',so.name,so.price*paxCount);
+  if(addons.fastTrack)addAddon('fastTrack','Fast track',ADDON_PRICES.fastTrack*paxCount);
+  const petCount=Math.max(0,Number(addons.petCount)||0);
+  if(petCount)addAddon('pet','Pet travel',ADDON_PRICES.pet*petCount);
+  const umCount=Math.max(0,Number(addons.unaccompaniedMinorCount)||0);
+  if(umCount)addAddon('unaccompaniedMinor','Unaccompanied minor',ADDON_PRICES.unaccompaniedMinor*umCount);
+  const carbon=carbonLocal(legs,cls,paxCount);
+  if(addons.carbonOffset)addAddon('carbonOffset','Carbon offset',carbon.offsetSGD);
+  const groupDiscountPct=paxCount>=20?15:paxCount>=10?10:0;
+  const groupDiscount=Math.round(fare*groupDiscountPct/100);
   const promo=PROMOS[String(input.promo||'').toUpperCase()]?String(input.promo).toUpperCase():null;
   const promoDiscount=promo&&PROMOS[promo].type==='percent'?Math.round(fare*PROMOS[promo].value/100):0;
   let milesUsed=Math.max(0,Math.floor(Number(input.milesUsed)||0));
@@ -191,8 +256,11 @@ function computeQuoteLocal(input,flights){
   const milesDiscount=Math.floor(milesUsed/100);const taxes=Math.round(fare*0.08);
   let milesEarned=Math.round(legs.reduce((s,l)=>s+l.distanceKm,0)*(cls==='business'?1.5:1));
   if(promo==='MILES2X')milesEarned*=2;
+  const subtotal=Math.max(0,fare+taxes+seatFees+extrasTotal+addonsTotal-promoDiscount-groupDiscount-milesDiscount);
+  const giftCardUsed=Math.min(subtotal,Math.max(0,Math.floor(Number(input.giftCardBalance)||0)));
   return{legs,class:cls,passengerCount:paxCount,farePerPax,fare,taxes,seatFees,seatDetail,extrasTotal,extrasDetail,
-    promo,promoDiscount,milesUsed,milesDiscount,totalSGD:Math.max(0,fare+taxes+seatFees+extrasTotal-promoDiscount-milesDiscount),
+    addonsTotal,addonDetail,addons,groupDiscountPct,groupDiscount,carbon,giftCardUsed,
+    promo,promoDiscount,milesUsed,milesDiscount,totalSGD:subtotal-giftCardUsed,
     milesEarned,currency:'SGD',demo:true};}
 function refundLocal(booking){const first=(booking.legs||[])[0];if(!first)return{refundSGD:0,percent:0,reason:''};
   const dep=new Date(first.date+'T'+(first.depTime||'08:00')+':00Z');const hours=(dep-new Date())/3600000;
@@ -320,11 +388,16 @@ async function localApi(action,input){
       return{ok:true,origin:input.origin,dest:input.dest,month:input.month,days};}
     case 'seatmap':return{ok:true,seatmap:seatMapData(input.flightNo,input.date,
       input.class==='business'?'business':'economy',localBookedSeats())};
-    case 'quote':{const u=localUserFromToken();
-      return{ok:true,quote:computeQuoteLocal({...input,availableMiles:u?u.miles:0},flights)};}
+    case 'quote':{const u=localUserFromToken();let giftBalance=0;
+      if(input.giftCardCode){const g=store.get('ca_giftcards',[]).find(x=>x.code===String(input.giftCardCode).toUpperCase()&&x.status==='active');
+        giftBalance=g?g.balanceSGD:0;}
+      return{ok:true,quote:computeQuoteLocal({...input,availableMiles:u?u.miles:0,giftCardBalance:giftBalance},flights)};}
     case 'book':{
       const u=localUserFromToken();
-      const quote=computeQuoteLocal({...input,passengerCount:input.passengers.length,availableMiles:u?u.miles:0},flights);
+      let giftBalance=0;const giftCode=String(input.giftCardCode||'').toUpperCase();
+      if(giftCode){const g=store.get('ca_giftcards',[]).find(x=>x.code===giftCode&&x.status==='active');
+        if(!g)throw errWith('Gift card not found or inactive',404);giftBalance=g.balanceSGD;}
+      const quote=computeQuoteLocal({...input,passengerCount:input.passengers.length,availableMiles:u?u.miles:0,giftCardBalance:giftBalance},flights);
       if(quote.milesUsed>0&&!u)throw errWith('Login required to redeem miles',401);
       const taken=new Set(localBookedSeats().map(s=>s.flightNo+'|'+s.date+'|'+s.seat));
       for(const p of input.passengers)for(const s of(p.seats||[])){
@@ -337,12 +410,15 @@ async function localApi(action,input){
       for(let i=0;i<6;i++)ref+=chars[rnd[i]%chars.length];
       const booking={ref,status:'confirmed',checkedIn:false,class:quote.class,tripType:input.tripType||'oneway',
         contactName:input.contactName,email:input.email,phone:input.phone||'',legs:quote.legs,
-        fareSGD:quote.fare,taxesSGD:quote.taxes,extrasSGD:quote.seatFees+quote.extrasTotal,totalSGD:quote.totalSGD,
+        fareSGD:quote.fare,taxesSGD:quote.taxes,extrasSGD:quote.seatFees+quote.extrasTotal+quote.addonsTotal,totalSGD:quote.totalSGD,addons:{...quote.addons,addonDetail:quote.addonDetail,specialAssistance:(input.addons||{}).specialAssistance||null,assistanceNotes:(input.addons||{}).assistanceNotes||null},giftCardSGD:quote.giftCardUsed,groupDiscountSGD:quote.groupDiscount,carbonKg:quote.carbon.totalKg,
         promo:quote.promo,milesUsed:quote.milesUsed,milesEarned:quote.milesEarned,refundSGD:null,
         userEmail:u?u.email:null,createdAt:new Date().toISOString(),
         passengers:input.passengers.map((p,i)=>({name:p.name,dob:p.dob||null,meal:p.meal||'standard',
           seats:p.seats||[],extraBag:!!p.extraBag,lounge:!!p.lounge,
           baggageTag:'CA'+String(100000+(hashStr(ref+'|bag|'+i)%900000))})),demo:true};
+      if(giftCode&&quote.giftCardUsed>0){const cards=store.get('ca_giftcards',[]);
+        const g=cards.find(x=>x.code===giftCode);if(g){g.balanceSGD=Math.max(0,g.balanceSGD-quote.giftCardUsed);
+        if(g.balanceSGD<=0)g.status='redeemed';store.set('ca_giftcards',cards);}}
       const all=localBookings();all.unshift(booking);saveLocalBookings(all);
       if(u){const users=store.get('ca_users',[]);const me=users.find(x=>x.id===u.id);
         me.miles=Math.max(0,me.miles-quote.milesUsed)+quote.milesEarned;store.set('ca_users',users);
@@ -452,6 +528,114 @@ async function localApi(action,input){
         loadFactorPct:Math.min(100,Math.round(pax/Math.max(1,flights.length*172)*1000)/10),
         byRoute:Object.values(byRouteMap).sort((a,b)=>b.n-a.n),
         byDay:Object.values(byDayMap).sort((a,b)=>a.day.localeCompare(b.day))}};}
+
+    case 'extras_catalog':return{ok:true,hotels:HOTELS,cars:CARS,insurance:INSURANCE,transfers:TRANSFERS,stopovers:STOPOVERS,nationalities:NATIONALITIES,demo:true};
+    case 'visa':{const rules={'Myanmar|SIN':['visa-free',30],'Myanmar|LHR':['visa-required',0],'Myanmar|BKK':['visa-free',14],'Myanmar|KUL':['evisa',30],'Myanmar|RGN':['citizen',0],'Singapore|LHR':['visa-free',180],'United Kingdom|SIN':['visa-free',90],'United Kingdom|RGN':['evisa',28]};
+      const r=rules[input.nationality+'|'+input.dest]||['check-official',0];
+      return{ok:true,visa:{nationality:input.nationality,destination:input.dest,status:r[0],days:r[1],
+        note:'Demo rule — verify with official sources.',demo:true,
+        disclaimer:'DEMO visa checker only — not immigration advice.'}};}
+    case 'entertainment':{const items=[['Jewel Skies (demo film)','movie','Drama'],['Merlion Heist (demo film)','movie','Action'],['Little Pilots (demo film)','movie','Family'],['Orchid City (demo series)','tv','Drama'],['Street Food Heroes (demo series)','tv','Food'],['Sky Beats Playlist (demo)','music','Pop'],['Classical Clouds (demo)','music','Classical'],['Cloud Racer (demo game)','game','Racing'],['Puzzle Islands (demo game)','game','Puzzle']]
+        .map((x,i)=>({id:'e'+(i+1),title:x[0],type:x[1],genre:x[2],desc:'Demo catalogue title.'}))
+        .filter(x=>(!input.type||x.type===input.type)&&(!input.q||(x.title+' '+x.genre).toLowerCase().includes(String(input.q).toLowerCase())));
+      return{ok:true,items,count:items.length,demo:true};}
+    case 'weather':{const dest=input.dest||'SIN';const h=hashStr(dest+new Date().toISOString().slice(0,10));
+      return{ok:true,weather:{dest,city:AIRPORTS[dest]||dest,tempC:18+h%14,
+        condition:['Sunny intervals','Partly cloudy','Light showers','Clear'][h%4],humidity:55+h%35,windKmh:8+h%20,source:'demo-fallback',demo:true}};}
+    case 'live_map':{const date=input.date||new Date().toISOString().slice(0,10);const now=new Date();
+      const list=(input.flightNo?flights.filter(f=>f.flight_no===String(input.flightNo).toUpperCase()):flights)
+        .filter(f=>f.active!==false).map(f=>{const st=simStatus(f,date);
+          const dep=new Date(date+'T'+f.dep_time+':00Z');const dur=(Number(f.duration_min)+35)*60000;
+          let progress=Math.max(0,Math.min(1,(now-dep)/dur));const a=AIRPORT_LL[f.origin],b=AIRPORT_LL[f.dest];
+          let dlng=b[1]-a[1];if(dlng>180)dlng-=360;if(dlng<-180)dlng+=360;
+          let lng=a[1]+dlng*progress;if(lng>180)lng-=360;if(lng<-180)lng+=360;
+          return{...st,originLat:a[0],originLng:a[1],destLat:b[0],destLng:b[1],
+            lat:a[0]+(b[0]-a[0])*progress+Math.sin(progress*Math.PI)*2,lng,
+            progressPct:Math.round(progress*100),altitudeFt:progress>0&&progress<1?35000:0,
+            speedKmh:progress>0&&progress<1?850:0,simulated:true};});
+      return{ok:true,date,flights:list,simulated:true,demo:true};}
+    case 'carbon':return{ok:true,carbon:carbonLocal((input.legs||[]).map(l=>{const f=flights.find(x=>x.flight_no===l.flightNo);
+      return{distanceKm:f?f.distance_km:Number(l.distanceKm)||0};}),input.class,Number(input.passengerCount)||1)};
+    case 'upgrade_bid_create':{const b=findLocalBooking(input.ref,input.lastName);
+      if(!b)throw errWith('Booking not found',404);
+      if(b.class==='business')throw errWith('Booking is already business class',409);
+      const amount=Math.round(Number(input.amount));
+      if(!(amount>=20&&amount<=5000))throw errWith('Bid amount S$20–5000 required',400);
+      const bids=store.get('ca_bids',[]);const bid={id:Date.now(),bookingRef:b.ref,email:b.email,amountSGD:amount,status:'pending',createdAt:new Date().toISOString()};
+      bids.unshift(bid);store.set('ca_bids',bids);
+      localNotify({type:'upgrade_bid',bookingRef:b.ref,email:b.email,title:'Upgrade bid placed (demo) '+b.ref,body:'Bid S$'+amount+' pending review (demo).'});
+      return{ok:true,bid,demo:true};}
+    case 'upgrade_bids':{const b=findLocalBooking(input.ref,input.lastName);
+      if(!b)throw errWith('Booking not found',404);
+      return{ok:true,bids:store.get('ca_bids',[]).filter(x=>x.bookingRef===b.ref)};}
+    case 'gift_card_buy':{const amount=Math.round(Number(input.amount));
+      if(!(amount>=10&&amount<=1000))throw errWith('Gift card amount S$10–1000 required',400);
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(input.buyerEmail||'')))throw errWith('Valid buyer email required',400);
+      const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code='CA-GIFT-';
+      const rnd=new Uint8Array(12);crypto.getRandomValues(rnd);
+      for(let i=0;i<12;i++){if(i&&i%4===0)code+='-';code+=chars[rnd[i]%chars.length];}
+      const cards=store.get('ca_giftcards',[]);
+      const card={code,amountSGD:amount,balanceSGD:amount,buyerEmail:input.buyerEmail,recipientEmail:input.recipientEmail||null,status:'active',createdAt:new Date().toISOString()};
+      cards.unshift(card);store.set('ca_giftcards',cards);
+      return{ok:true,giftCard:card,demo:true,note:'Demo gift card — no real payment taken.'};}
+    case 'gift_card_balance':{const g=store.get('ca_giftcards',[]).find(x=>x.code===String(input.code||'').toUpperCase());
+      if(!g)throw errWith('Gift card not found',404);return{ok:true,giftCard:g};}
+    case 'price_alert_create':{const email=(localUserFromToken()||{}).email||String(input.email||'').toLowerCase();
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))throw errWith('Valid email required',400);
+      const alerts=store.get('ca_alerts',[]);
+      const alert={id:Date.now(),email,origin:input.origin,dest:input.dest,targetSGD:Math.round(Number(input.targetSGD||input.target)),
+        class:input.class==='business'?'business':'economy',active:true,lastCheckedPrice:null,createdAt:new Date().toISOString()};
+      if(!(alert.targetSGD>0))throw errWith('Target price required',400);
+      alerts.unshift(alert);store.set('ca_alerts',alerts);return{ok:true,alert,demo:true};}
+    case 'price_alerts':{const email=(localUserFromToken()||{}).email||String(input.email||state.lastEmail||'').toLowerCase();
+      return{ok:true,alerts:store.get('ca_alerts',[]).filter(a=>a.active&&a.email===email)};}
+    case 'price_alert_delete':{const alerts=store.get('ca_alerts',[]);
+      const a=alerts.find(x=>x.id===Number(input.id));if(a)a.active=false;store.set('ca_alerts',alerts);return{ok:true};}
+    case 'price_alert_check':{const email=(localUserFromToken()||{}).email||String(input.email||state.lastEmail||'').toLowerCase();
+      const alerts=store.get('ca_alerts',[]);const results=[];
+      alerts.filter(a=>a.active&&a.email===email).forEach(a=>{let best=null;
+        for(let d=1;d<=60;d++){const date=new Date(Date.now()+d*86400000).toISOString().slice(0,10);
+          flights.filter(f=>f.origin===a.origin&&f.dest===a.dest).forEach(f=>{
+            const price=priceFor(f,date,a.class);if(!best||price<best.priceSGD)best={date,flightNo:f.flight_no,priceSGD:price};});}
+        a.lastCheckedPrice=best?best.priceSGD:null;const hit=best&&best.priceSGD<=a.targetSGD;
+        if(hit)localNotify({type:'price_alert',email,title:'Price alert hit (demo) '+a.origin+'→'+a.dest,
+          body:'Cheapest demo fare '+money(best.priceSGD)+' on '+best.date+' is at/below your target.'});
+        results.push({...a,cheapest:best,hit:!!hit});});
+      store.set('ca_alerts',alerts);return{ok:true,results,demo:true};}
+    case 'chat_start':{if(!input.name||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(input.email||''))||!input.body)
+        throw errWith('Name, valid email and message required',400);
+      const threadId='CHAT-'+Date.now().toString(36).toUpperCase();
+      const msgs=[{id:1,sender:'customer',name:input.name,email:input.email,body:input.body,createdAt:new Date().toISOString()},
+        {id:2,sender:'bot',name:'Changi Air Bot (demo)',body:'Thanks for contacting Changi Air demo support. A demo agent will reply here.',createdAt:new Date().toISOString()}];
+      const threads=store.get('ca_chats',{});threads[threadId]=msgs;store.set('ca_chats',threads);
+      return{ok:true,threadId,messages:msgs,demo:true};}
+    case 'chat_message':{const threads=store.get('ca_chats',{});
+      const msgs=threads[input.threadId];if(!msgs)throw errWith('Chat thread not found',404);
+      msgs.push({id:msgs.length+1,sender:'customer',name:msgs[0].name,email:msgs[0].email,body:input.body,createdAt:new Date().toISOString()});
+      store.set('ca_chats',threads);return{ok:true,threadId:input.threadId,messages:msgs};}
+    case 'chat_messages':{const msgs=store.get('ca_chats',{})[input.threadId];
+      if(!msgs)throw errWith('Chat thread not found',404);
+      return{ok:true,threadId:input.threadId,messages:msgs};}
+    case 'admin_bids':return{ok:true,bids:store.get('ca_bids',[])};
+    case 'admin_bid_decide':{const bids=store.get('ca_bids',[]);const bid=bids.find(x=>x.id===Number(input.id));
+      if(!bid)throw errWith('Bid not found',404);
+      if(bid.status!=='pending')throw errWith('Bid already decided',409);
+      bid.status=input.decision;store.set('ca_bids',bids);
+      const all=localBookings();const b=all.find(x=>x.ref===bid.bookingRef);
+      if(b&&input.decision==='accepted'){b.class='business';b.extrasSGD+=bid.amountSGD;b.totalSGD+=bid.amountSGD;saveLocalBookings(all);}
+      localNotify({type:'upgrade_bid_'+input.decision,bookingRef:bid.bookingRef,email:bid.email,
+        title:'Upgrade bid '+input.decision+' (demo) '+bid.bookingRef,body:'Demo decision recorded.'});
+      return{ok:true,bid,booking:b};}
+    case 'admin_chats':{const threads=store.get('ca_chats',{});
+      return{ok:true,threads:Object.entries(threads).map(([threadId,msgs])=>({threadId,name:msgs[0].name,
+        email:msgs[0].email,messages:msgs.length,lastBody:msgs[msgs.length-1].body,
+        lastAt:msgs[msgs.length-1].createdAt}))};}
+    case 'admin_chat_reply':{const threads=store.get('ca_chats',{});
+      const msgs=threads[input.threadId];if(!msgs)throw errWith('Chat thread not found',404);
+      msgs.push({id:msgs.length+1,sender:'agent',name:'Changi Air Support (demo)',body:input.body,createdAt:new Date().toISOString()});
+      store.set('ca_chats',threads);
+      localNotify({type:'support_reply',email:msgs[0].email,title:'Support reply (demo)',body:'Changi Air demo support replied to your chat.'});
+      return{ok:true,threadId:input.threadId,messages:msgs};}
     case 'api_log':throw errWith('Server log unavailable in offline demo mode',503);
     case 'api_log_clear':throw errWith('Server log unavailable in offline demo mode',503);
     default:throw errWith('Unknown action '+action,400);
@@ -483,7 +667,7 @@ function qrBox(seedText){const box=h('div','qr-box');box.append(qrSvg(seedText),
 /* ================= Navigation / i18n / theme ================= */
 const NAV=[['search','✈','navSearch'],['status','🛫','navStatus'],['trips','🧳','navTrips'],
 ['checkin','🎫','navCheckin'],['baggage','🧳','navBaggage'],['guide','🌴','navGuide'],
-['reviews','⭐','navReviews'],['admin','🛠','navAdmin'],['logs','🧾','navLogs']];
+['reviews','⭐','navReviews'],['extras','✨','navExtras'],['admin','🛠','navAdmin'],['logs','🧾','navLogs']];
 function showView(view){
   state.view=view;
   document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));
@@ -491,6 +675,7 @@ function showView(view){
   document.querySelectorAll('#topNav button,#bottomNav button').forEach(b=>
     b.classList.toggle('active',b.dataset.view===view));
   if(state.statusTimer){clearInterval(state.statusTimer);state.statusTimer=null;}
+  if(state.mapTimer){clearInterval(state.mapTimer);state.mapTimer=null;}
   if(view==='status'){loadStatus();state.statusTimer=setInterval(loadStatus,60000);}
   if(view==='trips')loadMyBookings();
   if(view==='guide')renderGuide();
@@ -498,6 +683,7 @@ function showView(view){
   if(view==='notifications')loadNotifications();
   if(view==='logs')renderLogs();
   if(view==='account')renderAccount();
+  if(view==='extras')renderExtras();
   window.scrollTo({top:0,behavior:'smooth'});
 }
 function buildNav(){
@@ -697,6 +883,45 @@ function renderDetailsStep(){
   }
   flow.append(card);
 
+  /* Bundle & service add-ons */
+  const addCard=h('div','card');addCard.append(h('h2',null,t('addonsTitle')),
+    h('p','hint',t('groupNote')));
+  const noneOpt=[{value:'',label:t('none')}];
+  const hotelSel=selectEl(noneOpt.concat(HOTELS.map(x=>({value:x.id,label:x.name+' · '+money(x.pricePerNight)+'/night'}))));
+  const hotelNights=inputEl('number',2);hotelNights.min=1;hotelNights.max=30;
+  const carSel=selectEl(noneOpt.concat(CARS.map(x=>({value:x.id,label:x.name+' · '+money(x.pricePerDay)+'/day'}))));
+  const carDays=inputEl('number',2);carDays.min=1;carDays.max=30;
+  const insSel=selectEl(noneOpt.concat(INSURANCE.map(x=>({value:x.id,label:x.name+' · '+money(x.price)}))));
+  const transferSel=selectEl(noneOpt.concat(TRANSFERS.map(x=>({value:x.id,label:x.name+' · '+money(x.price)}))));
+  const stopoverSel=selectEl(noneOpt.concat(STOPOVERS.map(x=>({value:x.id,label:x.name+' · '+money(x.price)}))));
+  const assistSel=selectEl(noneOpt.concat([['wheelchair',t('wheelchair')],['visual',t('visual')],['hearing',t('hearing')],['medical',t('medical')]]
+    .map(([v,l])=>({value:v,label:l}))));
+  const assistNotes=inputEl('text','','');
+  const petCount=inputEl('number',0);petCount.min=0;petCount.max=4;
+  const umCount=inputEl('number',0);umCount.min=0;umCount.max=10;
+  const fastTrack=inputEl('checkbox');const carbonOffset=inputEl('checkbox');
+  const addGrid=h('div','form-grid');
+  addGrid.append(field(t('hotelCar')+' · '+t('hotel'),hotelSel),field(t('nights'),hotelNights),
+    field(t('car'),carSel),field(t('days'),carDays),field(t('insurance'),insSel),
+    field(t('airportTransfer'),transferSel),field(t('stopoverTours'),stopoverSel),
+    field(t('specialAssistance')+' ('+t('free')+')',assistSel),field(t('assistanceNotes'),assistNotes),
+    field(t('petTravel')+' (+'+money(ADDON_PRICES.pet)+')',petCount),
+    field(t('unaccompaniedMinor')+' (+'+money(ADDON_PRICES.unaccompaniedMinor)+')',umCount));
+  const addChecks=h('div','row-gap');
+  const ftL=h('label');ftL.append(fastTrack,h('span',null,' '+t('fastTrack')+' (+'+money(ADDON_PRICES.fastTrack)+' '+t('perPassenger')+')'));
+  const coL=h('label');coL.append(carbonOffset,h('span',null,' '+t('carbonOffset')));
+  addChecks.append(ftL,coL);
+  addCard.append(addGrid,addChecks);
+  flow.append(addCard);
+  const collectAddons=()=>({hotelId:hotelSel.value||null,hotelNights:Number(hotelNights.value)||1,
+    carId:carSel.value||null,carDays:Number(carDays.value)||1,insuranceId:insSel.value||null,
+    transferId:transferSel.value||null,stopoverId:stopoverSel.value||null,
+    specialAssistance:assistSel.value||null,assistanceNotes:assistNotes.value.trim()||null,
+    petCount:Number(petCount.value)||0,unaccompaniedMinorCount:Number(umCount.value)||0,
+    fastTrack:fastTrack.checked,carbonOffset:carbonOffset.checked});
+  [hotelSel,hotelNights,carSel,carDays,insSel,transferSel,stopoverSel,petCount,umCount,fastTrack,carbonOffset]
+    .forEach(el=>el.addEventListener('change',refreshQuote));
+
   const pay=h('div','card');pay.append(h('h2',null,t('contact')+' & '+t('payDemo')));
   const contactName=inputEl('text',state.user?state.user.name:'');
   const email=inputEl('email',state.user?state.user.email:state.lastEmail);
@@ -704,8 +929,10 @@ function renderDetailsStep(){
   const promo=inputEl('text','','CHANGI10');
   const miles=inputEl('number',0);miles.min=0;miles.step=100;
   const grid2=h('div','form-grid');
+  const giftCard=inputEl('text','','CA-GIFT-XXXX-XXXX-XXXX');
   grid2.append(field(t('contact')+' · '+t('fullName'),contactName),field(t('email'),email),
-    field(t('phone'),phone),field(t('promoCode'),promo),field(t('milesRedeem'),miles));
+    field(t('phone'),phone),field(t('promoCode'),promo),field(t('milesRedeem'),miles),
+    field(t('giftCardCode'),giftCard));
   pay.append(grid2,btn(t('applyPromo'),'btn ghost',refreshQuote));
   const quoteBox=h('div');pay.append(quoteBox);
   const cardName=inputEl('text');const cardNum=inputEl('text','','4242 4242 4242 4242');
@@ -724,7 +951,7 @@ function renderDetailsStep(){
           flightNo:state.selected[li].flightNo,date:state.selected[li].date})),
         class:$('cabinClass').value,tripType:state.tripType,passengers,
         contactName:contactName.value.trim(),email:email.value.trim(),phone:phone.value.trim(),
-        promo:promo.value.trim().toUpperCase(),milesUsed:Number(miles.value)||0}});
+        promo:promo.value.trim().toUpperCase(),milesUsed:Number(miles.value)||0,addons:collectAddons(),giftCardCode:giftCard.value.trim().toUpperCase()||null}});
       /* Card fields are cleared and were never sent to the API. */
       cardNum.value='';cvv.value='';expiry.value='';
       state.booking=res.booking;state.lastEmail=email.value.trim();store.set('ca_last_email',state.lastEmail);
@@ -735,8 +962,8 @@ function renderDetailsStep(){
   });
   pay.append(payBtn);
   flow.append(pay);
-  flow._quoteBox=quoteBox;flow._promo=promo;flow._miles=miles;
-  promo.addEventListener('change',refreshQuote);miles.addEventListener('change',refreshQuote);
+  flow._quoteBox=quoteBox;flow._promo=promo;flow._miles=miles;flow._addons=collectAddons;flow._giftCard=giftCard;
+  promo.addEventListener('change',refreshQuote);miles.addEventListener('change',refreshQuote);giftCard.addEventListener('change',refreshQuote);
   refreshQuote();
   flow.scrollIntoView({behavior:'smooth'});
 }
@@ -758,7 +985,8 @@ async function refreshQuote(){
         flightNo:state.selected[li].flightNo,date:state.selected[li].date})),
       class:$('cabinClass').value,passengerCount:Number($('paxCount').value),
       passengers:collectPassengers(),promo:flow._promo.value.trim().toUpperCase(),
-      milesUsed:Number(flow._miles.value)||0}});
+      milesUsed:Number(flow._miles.value)||0,addons:flow._addons?flow._addons():{},
+      giftCardCode:flow._giftCard?flow._giftCard.value.trim().toUpperCase()||null:null}});
     state.quote=res.quote;renderQuote(flow._quoteBox,res.quote);
   }catch(e){flow._quoteBox.replaceChildren(h('p','muted',e.message));}
 }
@@ -770,10 +998,13 @@ function renderQuote(box,q){
   row(t('taxes'),money(q.taxes));
   if(q.seatFees)row(t('seatFees'),money(q.seatFees));
   if(q.extrasTotal)row(t('extras'),money(q.extrasTotal));
+  (q.addonDetail||[]).forEach(a=>row(a.label,money(a.amount)));
+  if(q.groupDiscount)row(t('groupDiscount')+' ('+q.groupDiscountPct+'%)','−'+money(q.groupDiscount));
   if(q.promoDiscount)row(t('promoDiscount')+' ('+q.promo+')','−'+money(q.promoDiscount));
   if(q.milesDiscount)row(t('milesDiscount')+' ('+q.milesUsed+')','−'+money(q.milesDiscount));
+  if(q.giftCardUsed)row(t('giftCardUsed'),'−'+money(q.giftCardUsed));
   row(t('total'),money(q.totalSGD),'total');
-  box.append(tbl,h('p','hint','+ '+q.milesEarned.toLocaleString()+' '+t('milesEarned')+' · SGD '+q.totalSGD.toLocaleString()+' (demo)'));
+  box.append(tbl,h('p','hint','+ '+q.milesEarned.toLocaleString()+' '+t('milesEarned')+' · SGD '+q.totalSGD.toLocaleString()+' (demo)'+(q.carbon?' · CO₂e '+q.carbon.totalKg.toLocaleString()+' kg ('+t('carbonCalc')+', demo)':'')));
 }
 
 /* ================= Ticket / boarding pass ================= */
@@ -796,6 +1027,13 @@ function bookingCard(b,opts){
       ((p.seats||[]).map(s=>s.flightNo+' '+s.seat).join(', ')||'—')+' · '+t('bagTag')+': '+(p.baggageTag||'—')+
       (p.extraBag?' · '+t('extraBag'):'')+(p.lounge?' · '+t('loungeAccess'):'')));
   });
+  const addonDetail=(b.addons&&b.addons.addonDetail)||[];
+  addonDetail.forEach(a=>left.append(h('p','muted','+ '+a.label+' · '+money(a.amount))));
+  if(b.addons&&b.addons.specialAssistance)left.append(h('p','muted',t('specialAssistance')+': '+b.addons.specialAssistance+
+    (b.addons.assistanceNotes?' · '+b.addons.assistanceNotes:'')));
+  if(b.carbonKg)left.append(h('p','muted','CO₂e '+Number(b.carbonKg).toLocaleString()+' kg (demo)'));
+  if(b.groupDiscountSGD)left.append(h('p','muted',t('groupDiscount')+': −'+money(b.groupDiscountSGD)));
+  if(b.giftCardSGD)left.append(h('p','muted',t('giftCardUsed')+': −'+money(b.giftCardSGD)));
   left.append(h('p',null,t('total')+': '+money(b.totalSGD)+' · +'+Number(b.milesEarned||0).toLocaleString()+' '+t('milesEarned')+
     (b.refundSGD!=null?' · '+t('refund')+': '+money(b.refundSGD):'')));
   grid.append(left,qrBox(b.ref));wrap.append(grid);
@@ -1049,11 +1287,13 @@ async function loadAdmin(){
   const box=$('adminBox');box.replaceChildren(h('p','muted',t('loading')));
   if(state.offline&&state.adminPass!=='demo-admin'){box.replaceChildren(h('p','muted',t('adminHint')));return;}
   try{
-    const [analyticsRes,flightsRes,bookingsRes]=await Promise.all([
+    const [analyticsRes,flightsRes,bookingsRes,bidsRes,chatsRes]=await Promise.all([
       api('admin_analytics',{body:{},admin:true}),
       api('admin_flights',{body:{},admin:true}),
-      api('admin_bookings',{body:{},admin:true})]);
-    renderAdmin(box,analyticsRes.analytics,flightsRes.flights,bookingsRes.bookings);
+      api('admin_bookings',{body:{},admin:true}),
+      api('admin_bids',{body:{},admin:true}).catch(()=>({bids:[]})),
+      api('admin_chats',{body:{},admin:true}).catch(()=>({threads:[]}))]);
+    renderAdmin(box,analyticsRes.analytics,flightsRes.flights,bookingsRes.bookings,bidsRes.bids,chatsRes.threads);
   }catch(e){box.replaceChildren(h('p','muted',e.message));}
 }
 function barChart(title,rows,labelKey,valueKey,fmt){
@@ -1069,7 +1309,7 @@ function barChart(title,rows,labelKey,valueKey,fmt){
   if(!rows.length)wrap.append(h('p','muted','—'));
   return wrap;
 }
-function renderAdmin(box,a,flights,bookings){
+function renderAdmin(box,a,flights,bookings,bids,threads){
   box.replaceChildren();
   if(state.offline)box.append(h('p','hint',t('offlineAdminNote')));
   box.append(h('h3',null,t('analytics')));
@@ -1157,6 +1397,51 @@ function renderAdmin(box,a,flights,bookings){
     }));
     box.append(row);
   });
+
+  /* Upgrade bids (admin accept/reject) */
+  box.append(h('h3',null,t('adminBids')));
+  if(!(bids||[]).length)box.append(h('p','muted','—'));
+  (bids||[]).forEach(bid=>{
+    const row=h('div','flight-card');const main=h('div','flight-main');
+    main.append(h('strong',null,bid.bookingRef+' · '+money(bid.amountSGD)+' · '+bid.status),
+      h('div','flight-meta',bid.email||''));
+    row.append(main);
+    if(bid.status==='pending'){
+      row.append(btn(t('accept'),'btn primary',async()=>{
+        try{await api('admin_bid_decide',{admin:true,body:{id:bid.id,decision:'accepted'}});
+          toast(t('accept')+' ✓');loadAdmin();}catch(e){toast(e.message);}}),
+        btn(t('reject'),'btn ghost',async()=>{
+        try{await api('admin_bid_decide',{admin:true,body:{id:bid.id,decision:'rejected'}});
+          toast(t('reject')+' ✓');loadAdmin();}catch(e){toast(e.message);}}));
+    }
+    box.append(row);
+  });
+
+  /* Support chats (admin reply) */
+  box.append(h('h3',null,t('adminChats')));
+  if(!(threads||[]).length)box.append(h('p','muted','—'));
+  (threads||[]).forEach(th=>{
+    const row=h('div','flight-card');const main=h('div','flight-main');
+    main.append(h('strong',null,(th.name||'')+' · '+(th.email||'')+' · '+th.messages+' msgs'),
+      h('div','flight-meta',th.lastBody||''));
+    const replyIn=inputEl('text','','Reply (demo)…');
+    const threadBox=h('div','chat-box');
+    row.append(main,replyIn,
+      btn(t('reply'),'btn primary',async()=>{
+        try{const r=await api('admin_chat_reply',{admin:true,body:{threadId:th.threadId,body:replyIn.value.trim()}});
+          replyIn.value='';threadBox.replaceChildren();
+          r.messages.forEach(m=>{const d=h('div','chat-msg '+(m.sender==='customer'?'mine':'theirs'));
+            d.append(h('strong',null,m.name||m.sender),h('p',null,m.body));threadBox.append(d);});
+          toast(t('reply')+' ✓');}catch(e){toast(e.message);}}),
+      btn(t('refresh'),'btn ghost',async()=>{
+        try{const r=await api('chat_messages',{body:{threadId:th.threadId}});
+          threadBox.replaceChildren();
+          r.messages.forEach(m=>{const d=h('div','chat-msg '+(m.sender==='customer'?'mine':'theirs'));
+            d.append(h('strong',null,m.name||m.sender),h('p',null,m.body));threadBox.append(d);});
+        }catch(e){toast(e.message);}}),
+      threadBox);
+    box.append(row);
+  });
 }
 
 /* ================= API log view ================= */
@@ -1200,6 +1485,272 @@ function exportLogs(){
   const blob=new Blob([JSON.stringify(logs,null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
   a.download='changi-air-'+state.logTab+'-log.json';a.click();URL.revokeObjectURL(a.href);
+}
+
+/* ================= Extras (18 demo services) ================= */
+function extraCard(title){const c=h('div','card extra-card');c.append(h('h3',null,title));return c;}
+function catalogueList(items,priceFn){
+  const wrap=h('div','guide-grid');
+  items.forEach(x=>{const d=h('div','guide-card');
+    d.append(h('strong',null,x.name),h('p','muted',x.desc||''),h('p',null,priceFn(x)));wrap.append(d);});
+  return wrap;
+}
+let leafletMap=null,leafletMarkers=[];
+async function renderExtras(){
+  const box=$('extrasBox');if(!box)return;box.replaceChildren(h('p','muted',t('loading')));
+  let catalog={hotels:HOTELS,cars:CARS,insurance:INSURANCE,transfers:TRANSFERS,stopovers:STOPOVERS,nationalities:NATIONALITIES};
+  try{catalog=await api('extras_catalog',{body:{}});}catch(e){}
+  box.replaceChildren();
+
+  /* 1 Live flight map */
+  const mapCard=extraCard('🗺 '+t('liveMap'));
+  const mapFlight=inputEl('text','','CA100 (optional)');
+  const mapDate=inputEl('date',new Date().toISOString().slice(0,10));
+  const mapDiv=h('div','flight-map');mapDiv.id='flightMap';
+  const mapInfo=h('div','muted');
+  const loadMap=async()=>{
+    try{
+      const res=await api('live_map',{body:{flightNo:mapFlight.value.trim().toUpperCase()||undefined,date:mapDate.value}});
+      const flights=res.flights;
+      mapInfo.replaceChildren();
+      flights.slice(0,12).forEach(f=>mapInfo.append(h('p',null,
+        '✈ '+f.flightNo+' '+f.origin+'→'+f.dest+' · '+f.status+' · '+f.progressPct+'% · '+
+        f.altitudeFt.toLocaleString()+' ft · '+f.speedKmh+' km/h (simulated)')));
+      if(window.L){
+        if(!leafletMap){leafletMap=L.map(mapDiv).setView([20,95],3);
+          L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+            {attribution:'© OpenStreetMap contributors',maxZoom:10}).addTo(leafletMap);}
+        leafletMarkers.forEach(m=>m.remove());leafletMarkers=[];
+        flights.forEach(f=>{
+          leafletMarkers.push(L.polyline([[f.originLat,f.originLng],[f.lat,f.lng],[f.destLat,f.destLng]],
+            {color:'#c9a227',dashArray:'6 6'}).addTo(leafletMap));
+          leafletMarkers.push(L.marker([f.lat,f.lng]).addTo(leafletMap)
+            .bindPopup(f.flightNo+' '+f.origin+'→'+f.dest+' · '+f.progressPct+'% (simulated)'));
+        });
+        setTimeout(()=>leafletMap.invalidateSize(),100);
+      }else mapInfo.prepend(h('p','hint','Map library unavailable — simulated positions listed below.'));
+    }catch(e){mapInfo.replaceChildren(h('p','muted',e.message));}
+  };
+  const mapGrid=h('div','form-grid');
+  mapGrid.append(field(t('flight'),mapFlight),field(t('date'),mapDate));
+  mapCard.append(mapGrid,btn(t('refresh'),'btn primary',loadMap),mapDiv,mapInfo);
+  box.append(mapCard);loadMap();
+  if(state.mapTimer)clearInterval(state.mapTimer);
+  state.mapTimer=setInterval(()=>{if(state.view==='extras')loadMap();},30000);
+
+  /* 2 Upgrade bidding */
+  const bidCard=extraCard('⬆ '+t('upgradeBidding'));
+  const bidRef=inputEl('text','','ABC123');const bidLast=inputEl('text');
+  const bidAmt=inputEl('number',150);bidAmt.min=20;
+  const bidOut=h('div');
+  const bidGrid=h('div','form-grid');
+  bidGrid.append(field(t('bookingRef'),bidRef),field(t('lastName'),bidLast),field(t('bidAmount'),bidAmt));
+  bidCard.append(bidGrid,h('div','row-gap'));
+  bidCard.lastChild.append(
+    btn(t('placeBid'),'btn primary',async()=>{
+      try{const r=await api('upgrade_bid_create',{body:{ref:bidRef.value.trim().toUpperCase(),
+        lastName:bidLast.value.trim(),amount:Number(bidAmt.value)}});
+        bidOut.replaceChildren(h('p',null,'✓ '+r.bid.bookingRef+' · '+money(r.bid.amountSGD)+' · '+r.bid.status+' (demo)'));
+        loadNotifications(true);}catch(e){toast(e.message);}}),
+    btn(t('myBids'),'btn ghost',async()=>{
+      try{const r=await api('upgrade_bids',{body:{ref:bidRef.value.trim().toUpperCase(),lastName:bidLast.value.trim()}});
+        bidOut.replaceChildren();
+        if(!r.bids.length)bidOut.append(h('p','muted','—'));
+        r.bids.forEach(b=>bidOut.append(h('p',null,b.bookingRef+' · '+money(b.amountSGD)+' · '+b.status)));
+      }catch(e){toast(e.message);}}));
+  bidCard.append(bidOut);box.append(bidCard);
+
+  /* 3 Hotel + car, 4 Insurance, 13 Transfers, 18 Stopover catalogues */
+  const bundleCard=extraCard('🏨 '+t('hotelCar'));
+  bundleCard.append(catalogueList(catalog.hotels,x=>money(x.pricePerNight)+' / night (demo)'),
+    catalogueList(catalog.cars,x=>money(x.pricePerDay)+' / day (demo)'),
+    h('p','hint',t('addonsTitle')+' — '+t('searchFlights')));
+  box.append(bundleCard);
+  const insCard=extraCard('🛡 '+t('insurance'));
+  insCard.append(catalogueList(catalog.insurance,x=>money(x.price)+' '+t('perPassenger')+' (demo)'));
+  box.append(insCard);
+  const trCard=extraCard('🚐 '+t('airportTransfer'));
+  trCard.append(catalogueList(catalog.transfers,x=>money(x.price)+' (demo)'));
+  box.append(trCard);
+  const soCard=extraCard('🌴 '+t('stopoverTours'));
+  soCard.append(catalogueList(catalog.stopovers,x=>money(x.price)+' '+t('perPassenger')+' (demo)'));
+  box.append(soCard);
+
+  /* 14 Fast track, 15 Assistance, 16 Pet, 17 UM info */
+  const svcCard=extraCard('⭐ '+t('fastTrack')+' · '+t('specialAssistance'));
+  svcCard.append(
+    h('p',null,t('fastTrack')+': '+money(ADDON_PRICES.fastTrack)+' '+t('perPassenger')+' (demo)'),
+    h('p',null,t('specialAssistance')+': '+t('wheelchair')+' / '+t('visual')+' / '+t('hearing')+' / '+t('medical')+' — '+t('free')),
+    h('p',null,'🐾 '+t('petTravel')+': '+money(ADDON_PRICES.pet)+' (demo)'),
+    h('p',null,'🧒 '+t('unaccompaniedMinor')+': '+money(ADDON_PRICES.unaccompaniedMinor)+' (demo)'),
+    h('p','hint',t('addonsTitle')));
+  box.append(svcCard);
+
+  /* 5 Visa checker */
+  const visaCard=extraCard('🛂 '+t('visaChecker'));
+  const natSel=selectEl((catalog.nationalities||NATIONALITIES).map(n=>({value:n,label:n})),'Myanmar');
+  const visaDest=selectEl(airportOptions(),'SIN');
+  const visaOut=h('div');
+  const visaGrid=h('div','form-grid');
+  visaGrid.append(field(t('nationality'),natSel),field(t('to'),visaDest));
+  visaCard.append(visaGrid,btn(t('checkVisa'),'btn primary',async()=>{
+    try{const r=await api('visa',{body:{nationality:natSel.value,dest:visaDest.value}});
+      const v=r.visa;visaOut.replaceChildren(
+        h('p',null,v.nationality+' → '+v.destination+' ('+v.country+'): '+v.status+(v.days?' · '+v.days+' days':'')),
+        h('p','muted',v.note),h('p','hint',v.disclaimer));
+    }catch(e){toast(e.message);}}),visaOut);
+  box.append(visaCard);
+
+  /* 6 Weather */
+  const wxCard=extraCard('🌦 '+t('destWeather'));
+  const wxDest=selectEl(airportOptions(),'SIN');const wxOut=h('div');
+  const loadWx=async()=>{
+    try{const r=await api('weather',{body:{dest:wxDest.value}});const w=r.weather;
+      wxOut.replaceChildren(h('p',null,w.city+' ('+w.dest+'): '+w.tempC+'°C · '+w.condition+
+        ' · 💧'+w.humidity+'% · 💨'+w.windKmh+' km/h'),
+        h('p','muted',(w.source==='open-meteo'?'Open-Meteo live':'Demo fallback')+' · '+(w.note||'')));
+      (w.daily||[]).forEach(d=>wxOut.append(h('p','muted',d.date+': '+d.lowC+'–'+d.highC+'°C · rain '+d.rainChancePct+'%')));
+    }catch(e){wxOut.replaceChildren(h('p','muted',e.message));}};
+  const wxGrid=h('div','form-grid');wxGrid.append(field(t('to'),wxDest));
+  wxCard.append(wxGrid,btn(t('refresh'),'btn primary',loadWx),wxOut);
+  box.append(wxCard);loadWx();
+
+  /* 7 Group booking */
+  const groupCard=extraCard('👥 '+t('groupBooking'));
+  groupCard.append(h('p',null,t('groupNote')),
+    btn(t('groupBooking'),'btn primary',()=>{
+      $('paxCount').value='10';showView('search');toast(t('groupNote'));}));
+  box.append(groupCard);
+
+  /* 8 Gift cards */
+  const giftCardEl=extraCard('🎁 '+t('giftCards'));
+  const giftAmt=inputEl('number',100);giftAmt.min=10;giftAmt.max=1000;
+  const giftBuyer=inputEl('email',state.user?state.user.email:state.lastEmail);
+  const giftRecipient=inputEl('email');
+  const giftCodeIn=inputEl('text','','CA-GIFT-XXXX-XXXX-XXXX');
+  const giftOut=h('div');
+  const giftGrid=h('div','form-grid');
+  giftGrid.append(field(t('giftAmount'),giftAmt),field(t('email'),giftBuyer),
+    field(t('recipientEmail'),giftRecipient),field(t('giftCardCode'),giftCodeIn));
+  giftCardEl.append(giftGrid,h('div','row-gap'));
+  giftCardEl.lastChild.append(
+    btn(t('buyGiftCard'),'btn primary',async()=>{
+      try{const r=await api('gift_card_buy',{body:{amount:Number(giftAmt.value),
+        buyerEmail:giftBuyer.value.trim(),recipientEmail:giftRecipient.value.trim()||null}});
+        giftCodeIn.value=r.giftCard.code;
+        giftOut.replaceChildren(h('p',null,'🎁 '+r.giftCard.code+' · '+money(r.giftCard.balanceSGD)+' (demo)'),
+          h('p','hint',r.note||''));loadNotifications(true);}catch(e){toast(e.message);}}),
+    btn(t('checkBalance'),'btn ghost',async()=>{
+      try{const r=await api('gift_card_balance',{body:{code:giftCodeIn.value.trim().toUpperCase()}});
+        giftOut.replaceChildren(h('p',null,r.giftCard.code+' · '+money(r.giftCard.balanceSGD)+' / '+
+          money(r.giftCard.amountSGD)+' · '+r.giftCard.status));
+      }catch(e){toast(e.message);}}));
+  giftCardEl.append(giftOut);box.append(giftCardEl);
+
+  /* 9 Price alerts */
+  const alertCard=extraCard('🔔 '+t('priceAlerts'));
+  const alOrigin=selectEl(airportOptions(),'SIN');const alDest=selectEl(airportOptions(),'RGN');
+  const alTarget=inputEl('number',180);alTarget.min=1;
+  const alEmail=inputEl('email',state.user?state.user.email:state.lastEmail);
+  const alOut=h('div');
+  const renderAlerts=alerts=>{
+    alOut.replaceChildren();
+    if(!alerts.length)alOut.append(h('p','muted','—'));
+    alerts.forEach(a=>{const row=h('div','row-gap');
+      row.append(h('span',null,a.origin+'→'+a.dest+' ≤ '+money(a.targetSGD)+
+        (a.lastCheckedPrice!=null?' · last '+money(a.lastCheckedPrice):'')),
+        btn(t('deleteBtn'),'btn ghost',async()=>{
+          try{await api('price_alert_delete',{body:{id:a.id,email:alEmail.value.trim()}});loadAlerts();}
+          catch(e){toast(e.message);}}));
+      alOut.append(row);});};
+  const loadAlerts=async()=>{
+    try{const r=await api('price_alerts',{body:{email:alEmail.value.trim()}});renderAlerts(r.alerts);}
+    catch(e){alOut.replaceChildren(h('p','muted',e.message));}};
+  const alGrid=h('div','form-grid');
+  alGrid.append(field(t('from'),alOrigin),field(t('to'),alDest),
+    field(t('targetPrice'),alTarget),field(t('email'),alEmail));
+  alertCard.append(alGrid,h('div','row-gap'));
+  alertCard.lastChild.append(
+    btn(t('createAlert'),'btn primary',async()=>{
+      try{await api('price_alert_create',{body:{origin:alOrigin.value,dest:alDest.value,
+        targetSGD:Number(alTarget.value),email:alEmail.value.trim()}});
+        toast(t('createAlert')+' ✓');loadAlerts();}catch(e){toast(e.message);}}),
+    btn(t('checkAlerts'),'btn ghost',async()=>{
+      try{const r=await api('price_alert_check',{body:{email:alEmail.value.trim()}});
+        alOut.replaceChildren();
+        r.results.forEach(x=>alOut.append(h('p',null,x.origin+'→'+x.dest+' ≤ '+money(x.targetSGD)+
+          ' · cheapest '+(x.cheapest?money(x.cheapest.priceSGD)+' '+x.cheapest.date:'—')+(x.hit?' ✓ HIT':''))));
+        loadNotifications(true);}catch(e){toast(e.message);}}));
+  alertCard.append(alOut);box.append(alertCard);loadAlerts();
+
+  /* 10 Chat support */
+  const chatCard=extraCard('💬 '+t('chatSupport'));
+  const chatName=inputEl('text',state.user?state.user.name:'');
+  const chatEmail=inputEl('email',state.user?state.user.email:state.lastEmail);
+  const chatBody=inputEl('text','','Hello, I need help with…');
+  const chatThread=store.get('ca_chat_thread','');
+  const chatOut=h('div','chat-box');
+  const renderChat=messages=>{
+    chatOut.replaceChildren();
+    messages.forEach(m=>{const d=h('div','chat-msg '+(m.sender==='customer'?'mine':'theirs'));
+      d.append(h('strong',null,m.name||m.sender),h('p',null,m.body));chatOut.append(d);});
+    chatOut.scrollTop=chatOut.scrollHeight;};
+  const chatGrid=h('div','form-grid');
+  chatGrid.append(field(t('fullName'),chatName),field(t('email'),chatEmail),field(t('comment'),chatBody));
+  chatCard.append(chatGrid,h('div','row-gap'));
+  chatCard.lastChild.append(
+    btn(chatThread?t('send'):t('startChat'),'btn primary',async()=>{
+      try{
+        let r;const thread=store.get('ca_chat_thread','');
+        if(thread)r=await api('chat_message',{body:{threadId:thread,body:chatBody.value.trim()}});
+        else{r=await api('chat_start',{body:{name:chatName.value.trim(),email:chatEmail.value.trim(),body:chatBody.value.trim()}});
+          store.set('ca_chat_thread',r.threadId);}
+        chatBody.value='';renderChat(r.messages);
+      }catch(e){toast(e.message);}}),
+    btn(t('refresh'),'btn ghost',async()=>{
+      const thread=store.get('ca_chat_thread','');if(!thread){toast(t('startChat'));return;}
+      try{const r=await api('chat_messages',{body:{threadId:thread}});renderChat(r.messages);}
+      catch(e){toast(e.message);}}));
+  chatCard.append(chatOut);box.append(chatCard);
+  if(chatThread)api('chat_messages',{body:{threadId:chatThread}})
+    .then(r=>renderChat(r.messages)).catch(()=>{});
+
+  /* 11 Entertainment */
+  const entCard=extraCard('🎬 '+t('entertainment'));
+  const entType=selectEl([{value:'',label:t('allTypes')},{value:'movie',label:'Movie'},
+    {value:'tv',label:'TV'},{value:'music',label:'Music'},{value:'game',label:'Game'}]);
+  const entQ=inputEl('text','',t('searchEntertainment'));
+  const entOut=h('div','guide-grid');
+  const loadEnt=async()=>{
+    try{const r=await api('entertainment',{body:{type:entType.value||undefined,q:entQ.value.trim()||undefined}});
+      entOut.replaceChildren();
+      r.items.forEach(x=>{const d=h('div','guide-card');
+        d.append(h('strong',null,x.title),h('p','muted',x.type+' · '+x.genre+
+          (x.durationMin?' · '+x.durationMin+' min':'')+' · '+(x.rating||'')),h('p','muted',x.desc||''));
+        entOut.append(d);});
+      if(!r.items.length)entOut.append(h('p','muted','—'));
+    }catch(e){entOut.replaceChildren(h('p','muted',e.message));}};
+  const entGrid=h('div','form-grid');
+  entGrid.append(field(t('entertainment'),entType),field(t('searchEntertainment'),entQ));
+  entCard.append(entGrid,btn(t('searchFlights'),'btn ghost',loadEnt),entOut);
+  box.append(entCard);loadEnt();
+
+  /* 12 Carbon calculator */
+  const coCard=extraCard('🌱 '+t('carbonCalc'));
+  const coOrigin=selectEl(airportOptions(),'SIN');const coDest=selectEl(airportOptions(),'LHR');
+  const coPax=inputEl('number',1);coPax.min=1;
+  const coOut=h('div');
+  const coGrid=h('div','form-grid');
+  coGrid.append(field(t('from'),coOrigin),field(t('to'),coDest),field(t('passengers'),coPax));
+  coCard.append(coGrid,btn(t('carbonCalc'),'btn primary',async()=>{
+    const km=(ROUTE_DATA[coDest.value]&&coOrigin.value==='SIN')?ROUTE_DATA[coDest.value].km
+      :(ROUTE_DATA[coOrigin.value]&&coDest.value==='SIN')?ROUTE_DATA[coOrigin.value].km:3000;
+    try{const r=await api('carbon',{body:{legs:[{distanceKm:km}],passengerCount:Number(coPax.value)||1}});
+      const c=r.carbon;coOut.replaceChildren(h('p',null,coOrigin.value+'→'+coDest.value+' · '+
+        c.distanceKm.toLocaleString()+' km · '+c.totalKg.toLocaleString()+' kg CO₂e · '+
+        t('carbonOffset')+' '+money(c.offsetSGD)+' (demo estimate)'));
+    }catch(e){toast(e.message);}}),coOut);
+  box.append(coCard);
 }
 
 /* ================= Init ================= */
@@ -1253,7 +1804,7 @@ function init(){
   $('brandHome').addEventListener('click',()=>showView('search'));
   $('adminLoadBtn').addEventListener('click',loadAdmin);
   $('langBtn').addEventListener('click',()=>{
-    prefs.lang=prefs.lang==='my'?'en':'my';savePrefs();applyI18n();renderGuide();renderAccount();
+    prefs.lang=prefs.lang==='my'?'en':'my';savePrefs();applyI18n();renderGuide();renderAccount();if(state.view==='extras')renderExtras();
   });
   $('darkBtn').addEventListener('click',()=>{
     prefs.theme=prefs.theme==='dark'?'light':'dark';savePrefs();applyTheme();

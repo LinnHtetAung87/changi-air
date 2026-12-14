@@ -18,7 +18,13 @@ const TOOLS=[
   {name:'check_in',description:'Check in a demo booking by ref + last name; returns boarding passes.',
    inputSchema:{type:'object',properties:{ref:{type:'string'},lastName:{type:'string'}},required:['ref','lastName']}},
   {name:'get_loyalty',description:'Loyalty account by email (admin required). No password data returned.',
-   inputSchema:{type:'object',properties:{email:{type:'string'},adminPassword:{type:'string'}},required:['email']}}
+   inputSchema:{type:'object',properties:{email:{type:'string'},adminPassword:{type:'string'}},required:['email']}},
+  {name:'get_weather_destination',description:'Weather at a destination airport code (SIN,LHR,RGN,BKK,KUL,HKG,NRT,SYD,DXB) via Open-Meteo, demo fallback.',
+   inputSchema:{type:'object',properties:{dest:{type:'string'}},required:['dest']}},
+  {name:'get_visa_info',description:'DEMO visa checker by nationality + destination airport code. Not immigration advice.',
+   inputSchema:{type:'object',properties:{nationality:{type:'string'},dest:{type:'string'}},required:['nationality','dest']}},
+  {name:'get_entertainment',description:'Demo in-flight entertainment catalogue; optional type movie|tv|music|game and search q.',
+   inputSchema:{type:'object',properties:{type:{type:'string'},q:{type:'string'}}}}
 ];
 function rpcError(res,id,code,message){
   res.statusCode=200;res.setHeader('Content-Type','application/json');
@@ -45,7 +51,7 @@ async function handle(req,res){
   const id=msg.id;
   if(msg.method==='tools/list')return rpcOk(res,id,{tools:TOOLS});
   if(msg.method==='initialize')return rpcOk(res,id,{protocolVersion:'2024-11-05',
-    serverInfo:{name:'changi-air-demo',version:'1.0.0'},capabilities:{tools:{}}});
+    serverInfo:{name:'changi-air-demo',version:'1.1.0'},capabilities:{tools:{}}});
   if(msg.method==='ping')return rpcOk(res,id,{});
   if(msg.method!=='tools/call')return rpcError(res,id,-32601,'Method not found: '+msg.method);
   const name=msg.params&&msg.params.name;const args=(msg.params&&msg.params.arguments)||{};
@@ -57,6 +63,11 @@ async function handle(req,res){
   const needsAdmin=['list_bookings','get_analytics','get_loyalty'].includes(name);
   if(needsAdmin&&!adminOk(req,args))return rpcError(res,id,-32001,'Admin authentication required');
   if(name==='get_airport_guide')return rpcOk(res,id,textResult({guide:A.GUIDE,demo:true}));
+  if(name==='get_visa_info'){try{return rpcOk(res,id,textResult({visa:A.visaInfo(args.nationality,args.dest)}));}
+    catch(e){return rpcError(res,id,-32602,e.message);}}
+  if(name==='get_entertainment')return rpcOk(res,id,textResult(A.entertainmentList(args.type,args.q)));
+  if(name==='get_weather_destination'){try{return rpcOk(res,id,textResult({weather:await A.weatherFor(args.dest)}));}
+    catch(e){return rpcError(res,id,-32602,e.message);}}
   if(!A.dbConfigured())return rpcError(res,id,-32002,'Database not configured (DATABASE_URL unset)');
   try{
     const p=await A.ensureDb();

@@ -15,6 +15,11 @@ function requireAdmin(req){
 }
 const str=(v,max)=>String(v==null?'':v).trim().slice(0,max||200);
 
+function alertOut(x){return{id:x.id,email:x.email,origin:x.origin,dest:x.dest,targetSGD:Number(x.target_sgd),
+  class:x.class,active:x.active,lastCheckedPrice:x.last_checked_price==null?null:Number(x.last_checked_price),createdAt:x.created_at};}
+async function chatMessages(p,threadId){
+  const r=await p.query('SELECT * FROM support_messages WHERE thread_id=$1 ORDER BY id LIMIT 200',[threadId]);
+  return r.rows.map(x=>({id:x.id,sender:x.sender,name:x.name,body:x.body,createdAt:x.created_at}));}
 async function handle(req,res){
   const started=Date.now();
   const url=new URL(req.url,'http://localhost');
@@ -33,6 +38,21 @@ async function handle(req,res){
     }
     if(action==='guide'){payload={ok:true,guide:A.GUIDE,airports:A.AIRPORTS,demo:true};return finish();}
     if(action==='rates'){payload={ok:true,base:'SGD',rates:A.RATES,demo:true,note:'Demo exchange rates'};return finish();}
+    if(action==='extras_catalog'){payload={ok:true,hotels:A.HOTELS,cars:A.CARS,insurance:A.INSURANCE,
+      transfers:A.TRANSFERS,stopovers:A.STOPOVERS,addonPrices:A.ADDON_PRICES,nationalities:A.NATIONALITIES,demo:true};return finish();}
+    if(action==='visa'){payload={ok:true,visa:A.visaInfo(input.nationality,input.dest||input.destination)};return finish();}
+    if(action==='entertainment'){payload={ok:true,...A.entertainmentList(input.type,input.q)};return finish();}
+    if(action==='weather'){payload={ok:true,weather:await A.weatherFor(input.dest||input.destination||'SIN')};return finish();}
+    if(action==='live_map'){
+      const date=A.validDate(input.date)?input.date:new Date().toISOString().slice(0,10);
+      let flights=A.SEED;
+      if(A.dbConfigured()){try{flights=await A.allFlights(await A.ensureDb());}catch(e){}}
+      const list=input.flightNo?flights.filter(f=>f.flight_no===String(input.flightNo).toUpperCase()):flights;
+      payload={ok:true,date,flights:list.map(f=>A.flightPosition(f,date)),simulated:true,demo:true,
+        note:'Simulated aircraft positions (demo), not live ADS-B.'};return finish();}
+    if(action==='carbon'){const legs=(input.legs||[]).map(l=>{const f=A.SEED.find(x=>x.flight_no===l.flightNo);
+      return {distanceKm:f?f.distance_km:Number(l.distanceKm)||0};});
+      payload={ok:true,carbon:A.carbonForLegs(legs,input.class==='business'?'business':'economy',Number(input.passengerCount)||1)};return finish();}
 
     if(!A.dbConfigured())throw A.err('Database not configured (DATABASE_URL unset)',503);
     const p=await A.ensureDb();
@@ -65,11 +85,14 @@ async function handle(req,res){
         payload={ok:true,seatmap:A.seatMap(f.flight_no,input.date,input.class==='business'?'business':'economy',await A.bookedSeats(p))};break;}
       case 'quote':{
         const flights=await A.allFlights(p);const byNo={};flights.forEach(f=>byNo[f.flight_no]=f);
-        payload={ok:true,quote:A.computeQuote({...input,availableMiles:user?user.miles:0},byNo)};break;}
+        let giftBalance=0;
+        if(input.giftCardCode){const g=await p.query('SELECT balance_sgd FROM gift_cards WHERE code=$1 AND status=$2',
+          [str(input.giftCardCode,40).toUpperCase(),'active']);giftBalance=g.rows[0]?Number(g.rows[0].balance_sgd):0;}
+        payload={ok:true,quote:A.computeQuote({...input,availableMiles:user?user.miles:0,giftCardBalance:giftBalance},byNo)};break;}
       case 'book':{
         const legs=input.legs||[];const passengers=input.passengers||[];
         if(!legs.length||legs.length>4)throw A.err('Select at least one flight leg',400);
-        if(!passengers.length||passengers.length>9)throw A.err('1-9 passengers required',400);
+        if(!passengers.length||passengers.length>30)throw A.err('1-30 passengers required (group booking 10+)',400);
         for(const ps of passengers){
           if(!str(ps.name,80))throw A.err('Passenger name required',400);
           if(ps.dob&&!A.validDate(ps.dob))throw A.err('Invalid passenger DOB',400);
@@ -78,7 +101,10 @@ async function handle(req,res){
         const email=str(input.email,120),contactName=str(input.contactName,80)||str(passengers[0].name,80);
         if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))throw A.err('Valid contact email required',400);
         const flights=await A.allFlights(p);const byNo={};flights.forEach(f=>byNo[f.flight_no]=f);
-        const quote=A.computeQuote({...input,passengerCount:passengers.length,availableMiles:user?user.miles:0},byNo);
+        let giftBalance=0;const giftCode=str(input.giftCardCode,40).toUpperCase();
+        if(giftCode){const g=await p.query('SELECT balance_sgd FROM gift_cards WHERE code=$1 AND status=$2',[giftCode,'active']);
+          if(!g.rows[0])throw A.err('Gift card not found or inactive',404);giftBalance=Number(g.rows[0].balance_sgd);}
+        const quote=A.computeQuote({...input,passengerCount:passengers.length,availableMiles:user?user.miles:0,giftCardBalance:giftBalance},byNo);
         if(quote.milesUsed>0&&!user)throw A.err('Login required to redeem miles',401);
         // seat conflict check
         const taken=new Set((await A.bookedSeats(p)).map(s=>s.flightNo+'|'+s.date+'|'+s.seat));
@@ -91,11 +117,17 @@ async function handle(req,res){
         let ref=A.bookingRef();
         for(let i=0;i<5;i++){const c=await p.query('SELECT 1 FROM bookings WHERE ref=$1',[ref]);if(!c.rows[0])break;ref=A.bookingRef();}
         const ins=await p.query(`INSERT INTO bookings(ref,user_id,contact_name,email,phone,trip_type,class,legs,
-          fare_sgd,taxes_sgd,extras_sgd,total_sgd,promo,miles_used,miles_earned,status)
-          VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,'confirmed') RETURNING id`,
+          fare_sgd,taxes_sgd,extras_sgd,total_sgd,promo,miles_used,miles_earned,status,addons,gift_card_code,gift_card_sgd,group_discount_sgd,carbon_kg)
+          VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,'confirmed',$16,$17,$18,$19,$20) RETURNING id`,
           [ref,user?user.id:null,contactName,email,str(input.phone,30),str(input.tripType,20)||'oneway',quote.class,
-           JSON.stringify(quote.legs),quote.fare,quote.taxes,quote.seatFees+quote.extrasTotal,quote.totalSGD,
-           quote.promo,quote.milesUsed,quote.milesEarned]);
+           JSON.stringify(quote.legs),quote.fare,quote.taxes,quote.seatFees+quote.extrasTotal+quote.addonsTotal,quote.totalSGD,
+           quote.promo,quote.milesUsed,quote.milesEarned,
+           JSON.stringify({...quote.addons,addonDetail:quote.addonDetail,specialAssistance:str((input.addons||{}).specialAssistance,60)||null,
+             assistanceNotes:str((input.addons||{}).assistanceNotes,300)||null}),
+           giftCode||null,quote.giftCardUsed,quote.groupDiscount,quote.carbon.totalKg]);
+        if(giftCode&&quote.giftCardUsed>0){
+          await p.query(`UPDATE gift_cards SET balance_sgd=GREATEST(0,balance_sgd-$1),
+            status=CASE WHEN balance_sgd-$1<=0 THEN 'redeemed' ELSE status END WHERE code=$2`,[quote.giftCardUsed,giftCode]);}
         const bookingId=ins.rows[0].id;const tags=[];
         for(let i=0;i<passengers.length;i++){
           const ps=passengers[i];const tag=A.baggageTag(ref,i);tags.push(tag);
@@ -237,6 +269,141 @@ async function handle(req,res){
       case 'notifications_read':{
         if(user)await p.query('UPDATE notifications SET is_read=TRUE WHERE user_id=$1 OR email=$2',[user.id,user.email]);
         payload={ok:true};break;}
+      /* ---------- Extras: bids, gift cards, price alerts, chat ---------- */
+      case 'upgrade_bid_create':{
+        const booking=await A.getBookingFull(p,input.ref);
+        if(!booking||!A.bookingMatchesName(booking,input.lastName))throw A.err('Booking not found',404);
+        if(booking.class==='business')throw A.err('Booking is already business class',409);
+        const amount=Math.round(Number(input.amount));
+        if(!(amount>=20&&amount<=5000))throw A.err('Bid amount S$20–5000 required',400);
+        const ins=await p.query('INSERT INTO upgrade_bids(booking_ref,email,amount_sgd) VALUES($1,$2,$3) RETURNING *',
+          [booking.ref,booking.email,amount]);
+        await A.notify(p,{email:booking.email,bookingRef:booking.ref,type:'upgrade_bid',
+          title:'Upgrade bid placed (demo) '+booking.ref,body:'Your business-class upgrade bid of S$'+amount+' is pending review (demo).'});
+        payload={ok:true,bid:{id:ins.rows[0].id,bookingRef:booking.ref,amountSGD:amount,status:'pending'},demo:true};break;}
+      case 'upgrade_bids':{
+        const booking=await A.getBookingFull(p,input.ref);
+        if(!booking||!A.bookingMatchesName(booking,input.lastName))throw A.err('Booking not found',404);
+        const r=await p.query('SELECT * FROM upgrade_bids WHERE booking_ref=$1 ORDER BY created_at DESC',[booking.ref]);
+        payload={ok:true,bids:r.rows.map(x=>({id:x.id,bookingRef:x.booking_ref,amountSGD:Number(x.amount_sgd),status:x.status,createdAt:x.created_at}))};break;}
+      case 'gift_card_buy':{
+        const amount=Math.round(Number(input.amount));
+        if(!(amount>=10&&amount<=1000))throw A.err('Gift card amount S$10–1000 required',400);
+        const buyer=str(input.buyerEmail,120).toLowerCase(),recipient=str(input.recipientEmail,120).toLowerCase();
+        if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(buyer))throw A.err('Valid buyer email required',400);
+        let code=A.giftCardCode();
+        for(let i=0;i<5;i++){const c=await p.query('SELECT 1 FROM gift_cards WHERE code=$1',[code]);if(!c.rows[0])break;code=A.giftCardCode();}
+        await p.query('INSERT INTO gift_cards(code,amount_sgd,balance_sgd,buyer_email,recipient_email,message) VALUES($1,$2,$2,$3,$4,$5)',
+          [code,amount,buyer,recipient||null,str(input.message,300)||null]);
+        await A.notify(p,{email:recipient||buyer,type:'gift_card',title:'Gift card (demo) S$'+amount,
+          body:'Demo gift card code '+code+' with S$'+amount+' balance. No real money.'});
+        payload={ok:true,giftCard:{code,amountSGD:amount,balanceSGD:amount,status:'active'},demo:true,
+          note:'Demo gift card — no real payment taken.'};break;}
+      case 'gift_card_balance':{
+        const r=await p.query('SELECT code,amount_sgd,balance_sgd,status,created_at FROM gift_cards WHERE code=$1',
+          [str(input.code,40).toUpperCase()]);
+        if(!r.rows[0])throw A.err('Gift card not found',404);
+        const g=r.rows[0];
+        payload={ok:true,giftCard:{code:g.code,amountSGD:Number(g.amount_sgd),balanceSGD:Number(g.balance_sgd),status:g.status,createdAt:g.created_at}};break;}
+      case 'price_alert_create':{
+        const email=(user?user.email:str(input.email,120)).toLowerCase();
+        if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))throw A.err('Valid email required',400);
+        if(!A.AIRPORTS[input.origin]||!A.AIRPORTS[input.dest])throw A.err('Valid origin/dest required',400);
+        const target=Math.round(Number(input.targetSGD||input.target));
+        if(!(target>0))throw A.err('Target price required',400);
+        const ins=await p.query(`INSERT INTO price_alerts(user_id,email,origin,dest,target_sgd,class)
+          VALUES($1,$2,$3,$4,$5,$6) RETURNING *`,
+          [user?user.id:null,email,input.origin,input.dest,target,input.class==='business'?'business':'economy']);
+        payload={ok:true,alert:alertOut(ins.rows[0]),demo:true};break;}
+      case 'price_alerts':{
+        const email=(user?user.email:str(input.email,120)).toLowerCase();
+        if(!email)throw A.err('Login or email required',401);
+        const r=await p.query('SELECT * FROM price_alerts WHERE email=$1 AND active=TRUE ORDER BY created_at DESC',[email]);
+        payload={ok:true,alerts:r.rows.map(alertOut)};break;}
+      case 'price_alert_delete':{
+        const email=(user?user.email:str(input.email,120)).toLowerCase();
+        await p.query('UPDATE price_alerts SET active=FALSE WHERE id=$1 AND email=$2',[Number(input.id),email]);
+        payload={ok:true};break;}
+      case 'price_alert_check':{
+        const email=(user?user.email:str(input.email,120)).toLowerCase();
+        if(!email)throw A.err('Login or email required',401);
+        const r=await p.query('SELECT * FROM price_alerts WHERE email=$1 AND active=TRUE',[email]);
+        const flights=await A.allFlights(p);const results=[];
+        for(const a of r.rows){
+          const route=flights.filter(f=>f.origin===a.origin&&f.dest===a.dest);let best=null;
+          for(let d=1;d<=60;d++){const date=new Date(Date.now()+d*86400000).toISOString().slice(0,10);
+            for(const f of route){const price=A.priceFor(f,date,a.class);
+              if(!best||price<best.priceSGD)best={date,flightNo:f.flight_no,priceSGD:price};}}
+          if(best)await p.query('UPDATE price_alerts SET last_checked_price=$1 WHERE id=$2',[best.priceSGD,a.id]);
+          const hit=best&&best.priceSGD<=Number(a.target_sgd);
+          if(hit)await A.notify(p,{userId:a.user_id,email,type:'price_alert',
+            title:'Price alert hit (demo) '+a.origin+'→'+a.dest,
+            body:'Cheapest demo fare S$'+best.priceSGD+' on '+best.date+' ('+best.flightNo+') is at/below your S$'+Number(a.target_sgd)+' target.'});
+          results.push({...alertOut(a),cheapest:best,hit:!!hit});
+        }
+        payload={ok:true,results,demo:true};break;}
+      case 'chat_start':{
+        const name=str(input.name,80),email=str(input.email,120).toLowerCase(),body=str(input.body||input.message,1000);
+        if(!name||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)||!body)throw A.err('Name, valid email and message required',400);
+        const threadId='CHAT-'+A.bookingRef()+A.bookingRef();
+        await p.query('INSERT INTO support_messages(thread_id,sender,name,email,body) VALUES($1,$2,$3,$4,$5)',
+          [threadId,'customer',name,email,body]);
+        await p.query('INSERT INTO support_messages(thread_id,sender,name,body) VALUES($1,$2,$3,$4)',
+          [threadId,'bot','Changi Air Bot (demo)','Thanks for contacting Changi Air demo support. A demo agent will reply here. For booking help, share your booking reference.']);
+        payload={ok:true,threadId,messages:await chatMessages(p,threadId),demo:true};break;}
+      case 'chat_message':{
+        const threadId=str(input.threadId,40),body=str(input.body||input.message,1000);
+        if(!threadId||!body)throw A.err('threadId and message required',400);
+        const first=await p.query('SELECT name,email FROM support_messages WHERE thread_id=$1 ORDER BY id LIMIT 1',[threadId]);
+        if(!first.rows[0])throw A.err('Chat thread not found',404);
+        await p.query('INSERT INTO support_messages(thread_id,sender,name,email,body) VALUES($1,$2,$3,$4,$5)',
+          [threadId,'customer',first.rows[0].name,first.rows[0].email,body]);
+        payload={ok:true,threadId,messages:await chatMessages(p,threadId)};break;}
+      case 'chat_messages':{
+        const threadId=str(input.threadId,40);
+        const messages=await chatMessages(p,threadId);
+        if(!messages.length)throw A.err('Chat thread not found',404);
+        payload={ok:true,threadId,messages};break;}
+      case 'admin_bids':{
+        requireAdmin(req);
+        const r=await p.query('SELECT * FROM upgrade_bids ORDER BY created_at DESC LIMIT 200');
+        payload={ok:true,bids:r.rows.map(x=>({id:x.id,bookingRef:x.booking_ref,email:x.email,amountSGD:Number(x.amount_sgd),status:x.status,createdAt:x.created_at}))};break;}
+      case 'admin_bid_decide':{
+        requireAdmin(req);
+        const decision=str(input.decision,10);
+        if(!['accepted','rejected'].includes(decision))throw A.err('decision accepted|rejected required',400);
+        const r=await p.query('SELECT * FROM upgrade_bids WHERE id=$1',[Number(input.id)]);
+        if(!r.rows[0])throw A.err('Bid not found',404);
+        if(r.rows[0].status!=='pending')throw A.err('Bid already decided',409);
+        await p.query('UPDATE upgrade_bids SET status=$1,decided_at=now() WHERE id=$2',[decision,r.rows[0].id]);
+        if(decision==='accepted'){
+          await p.query(`UPDATE bookings SET class='business',extras_sgd=extras_sgd+$1,total_sgd=total_sgd+$1 WHERE ref=$2`,
+            [Number(r.rows[0].amount_sgd),r.rows[0].booking_ref]);}
+        await A.notify(p,{email:r.rows[0].email,bookingRef:r.rows[0].booking_ref,type:'upgrade_bid_'+decision,
+          title:'Upgrade bid '+decision+' (demo) '+r.rows[0].booking_ref,
+          body:decision==='accepted'?'Your S$'+Number(r.rows[0].amount_sgd)+' upgrade bid was accepted — booking upgraded to business (demo).'
+            :'Your upgrade bid was not accepted this time (demo). No charge.'});
+        payload={ok:true,bid:{id:r.rows[0].id,bookingRef:r.rows[0].booking_ref,status:decision},
+          booking:await A.getBookingFull(p,r.rows[0].booking_ref)};break;}
+      case 'admin_chats':{
+        requireAdmin(req);
+        const r=await p.query(`SELECT thread_id,MAX(created_at) AS last_at,COUNT(*)::int AS n,
+          (SELECT name FROM support_messages s2 WHERE s2.thread_id=s.thread_id ORDER BY id LIMIT 1) AS name,
+          (SELECT email FROM support_messages s2 WHERE s2.thread_id=s.thread_id ORDER BY id LIMIT 1) AS email,
+          (SELECT body FROM support_messages s2 WHERE s2.thread_id=s.thread_id ORDER BY id DESC LIMIT 1) AS last_body
+          FROM support_messages s GROUP BY thread_id ORDER BY last_at DESC LIMIT 100`);
+        payload={ok:true,threads:r.rows.map(x=>({threadId:x.thread_id,name:x.name,email:x.email,messages:x.n,lastBody:x.last_body,lastAt:x.last_at}))};break;}
+      case 'admin_chat_reply':{
+        requireAdmin(req);
+        const threadId=str(input.threadId,40),body=str(input.body||input.message,1000);
+        if(!threadId||!body)throw A.err('threadId and message required',400);
+        const first=await p.query('SELECT email FROM support_messages WHERE thread_id=$1 ORDER BY id LIMIT 1',[threadId]);
+        if(!first.rows[0])throw A.err('Chat thread not found',404);
+        await p.query('INSERT INTO support_messages(thread_id,sender,name,body) VALUES($1,$2,$3,$4)',
+          [threadId,'agent','Changi Air Support (demo)',body]);
+        await A.notify(p,{email:first.rows[0].email,type:'support_reply',title:'Support reply (demo)',
+          body:'Changi Air demo support replied to your chat.'});
+        payload={ok:true,threadId,messages:await chatMessages(p,threadId)};break;}
       /* ---------- Admin ---------- */
       case 'admin_flights':{
         requireAdmin(req);payload={ok:true,flights:await A.allFlights(p)};break;}

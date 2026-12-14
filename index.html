@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Changi Air — DEMO Airline Booking</title>
 <meta name="description" content="Changi Air demo airline booking app. Not affiliated with Changi Airport or Singapore Airlines. Demo payment and simulated statuses only.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -44,7 +45,7 @@
       <button type="button" id="addLegBtn" class="btn ghost hidden" data-i18n="addLeg">+ Add leg</button>
       <div class="search-row">
         <label><span data-i18n="passengers">Passengers</span>
-          <select id="paxCount"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+          <select id="paxCount"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option><option>25</option><option>26</option><option>27</option><option>28</option><option>29</option><option>30</option></select></label>
         <label><span data-i18n="cabinClass">Class</span>
           <select id="cabinClass"><option value="economy" data-i18n="economy">Economy</option><option value="business" data-i18n="business">Business</option></select></label>
         <button type="button" id="searchBtn" class="btn primary big" data-i18n="searchFlights">Search flights</button>
@@ -213,6 +214,15 @@
       <div id="logBox"></div>
     </div>
   </section>
+
+  <!-- EXTRAS -->
+  <section id="view-extras" class="view hidden">
+    <div class="card">
+      <h2 data-i18n="extrasTitle">Extras &amp; services (demo)</h2>
+      <p class="hint" data-i18n="extrasHint">Live flight map, upgrade bidding, bundles, insurance, visa checker, weather, group booking, gift cards, price alerts, chat support, entertainment, carbon, transfers and more — all demo.</p>
+      <div id="extrasBox"></div>
+    </div>
+  </section>
 </main>
 
 <nav class="bottom-nav" id="bottomNav" aria-label="Mobile"></nav>
@@ -221,6 +231,7 @@
 <footer class="footer">
   <p data-i18n="footerNote">Changi Air is a fictional demo. Not affiliated with Changi Airport Group or Singapore Airlines. Demo payment only — no real money, tickets, email or SMS. QR-like codes are decorative patterns, not scannable.</p>
 </footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

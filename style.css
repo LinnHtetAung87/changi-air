@@ -166,3 +166,10 @@ html[data-theme="dark"] .log-entry pre{background:rgba(255,255,255,.06)}
   .view.hidden{display:none!important}
   .ticket{border:2px solid #000;break-inside:avoid}
 }
+.extra-card{margin-bottom:16px}
+.flight-map{height:340px;border-radius:14px;margin:12px 0;z-index:0;background:rgba(6,42,94,.06)}
+.chat-box{max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.chat-msg{border:1px solid var(--border);border-radius:12px;padding:9px 12px;max-width:85%}
+.chat-msg.mine{align-self:flex-end;background:rgba(201,162,39,.12)}
+.chat-msg.theirs{align-self:flex-start}
+.chat-msg p{margin:3px 0}
