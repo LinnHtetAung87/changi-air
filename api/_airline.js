@@ -499,7 +499,57 @@ async function fetchProviderLive(name,opts){
   return payload;
 }
 const fetchAviationstackLive=(opts)=>fetchProviderLive('aviationstack',opts);
-const fetchAirLabsLive=(opts)=>fetchProviderLive('airlabs',opts);
+/* AirLabs worldwide: one dep_iata query per major hub, merged + deduped.
+   10 requests per cache miss, cached 1h (free quota 1,000/month). */
+const AIRLABS_HUBS=['SIN','LHR','DXB','NRT','SYD','LAX','JFK','FRA','HKG','BKK'];
+async function fetchAirLabsWorldwide(opts){
+  opts=opts||{};
+  if(!providerConfigured('airlabs'))return notConfiguredPayload('airlabs');
+  const key=process.env.AIRLABS_API_KEY;
+  const cacheMs=3600*1000,now=opts.now||Date.now();
+  const cache=providerCaches.airlabs,hit=cache.get('WORLDWIDE');
+  if(hit&&now-hit.at<cacheMs&&!opts.force)
+    return {...hit.payload,cached:true,cacheAgeSec:Math.round((now-hit.at)/1000)};
+  const fetchHub=async(hub)=>{
+    const url='https://airlabs.co/api/v9/flights?api_key='+encodeURIComponent(key)+'&dep_iata='+hub;
+    const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),12000);
+    let res;try{res=await (opts.fetchImpl||fetch)(url,{signal:ctrl.signal});}
+    finally{clearTimeout(timer);}
+    let data=null;try{data=await res.json();}catch(e){}
+    const apiError=data&&(data.error||(data.response&&data.response.error));
+    if(!res.ok||apiError){
+      const detail=apiError?(apiError.info||apiError.message||apiError.code||''):'';
+      throw err(stripKey('AirLabs error (HTTP '+res.status+')'+(detail?': '+detail:''),key),
+        res.status===429?429:502);}
+    return parseAirLabs(data,60);};
+  const settled=await Promise.allSettled(AIRLABS_HUBS.map(fetchHub));
+  const okHubs=[],failedHubs=[];let firstError=null;
+  const byId=new Map();
+  settled.forEach((r,i)=>{
+    if(r.status!=='fulfilled'){failedHubs.push(AIRLABS_HUBS[i]);
+      if(!firstError)firstError=r.reason;return;}
+    okHubs.push(AIRLABS_HUBS[i]);
+    for(const f of r.value){
+      const id=f.flightIata||f.callsign||f.icao24;
+      if(!id)continue;
+      const prev=byId.get(id);
+      if(!prev||(prev.lat==null&&f.lat!=null))byId.set(id,f);}});
+  if(!okHubs.length)throw firstError||err('AirLabs unreachable',502);
+  const flights=[...byId.values()]
+    .sort((a,b)=>((b.lat!=null)-(a.lat!=null))).slice(0,500);
+  const payload={ok:true,configured:true,source:'airlabs',attribution:'AirLabs',
+    query:{scope:'worldwide',hubs:AIRLABS_HUBS},hubsOk:okHubs,hubsFailed:failedHubs,
+    fetchedAt:new Date(now).toISOString(),count:flights.length,flights,
+    cached:false,cacheHours:1,simulated:false,demo:false,
+    note:'Real worldwide flight data via AirLabs free plan ('+AIRLABS_HUBS.length+
+      ' hub queries, merged + deduped, cached 1h to respect free quota).'};
+  cache.set('WORLDWIDE',{at:now,payload});
+  return payload;
+}
+const fetchAirLabsLive=(opts)=>{
+  opts=opts||{};
+  const flightNo=opts.flightNo?String(opts.flightNo).trim().toUpperCase().replace(/[^A-Z0-9]/g,''):'';
+  return flightNo?fetchProviderLive('airlabs',opts):fetchAirLabsWorldwide(opts);};
 function _resetProviderCaches(){providerCaches.aviationstack.clear();providerCaches.airlabs.clear();}
 
 function giftCardCode(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const b=crypto.randomBytes(12);
@@ -1126,7 +1176,7 @@ async function analytics(p){
     byRoute:byRoute.rows,byDay:byDay.rows.reverse(),demo:true};
 }
 
-module.exports={AIRPORTS,ROUTE_DATA,PROMOS,RATES,MEALS,EXTRAS,GUIDE,SEED,HOTELS,CARS,INSURANCE,TRANSFERS,STOPOVERS,ENTERTAINMENT,NATIONALITIES,ADDON_PRICES,TRIP_SPOTS,TRIP_INTERESTS,tripPlan,DUTY_FREE,dutyFreeList,LOUNGES,crewRoster,maintenanceList,revenueManagement,visaInfo,entertainmentList,carbonForLegs,flightPosition,weatherFor,OPENSKY_BBOX,OPENSKY_TOKEN_URL,openskyAuthConfigured,_getOpenSkyAccessToken,parseOpenSkyStates,fetchOpenSkyLive,_resetOpenSkyCache,providerConfigured,notConfiguredPayload,parseAviationstack,parseAirLabs,fetchAviationstackLive,fetchAirLabsLive,_resetProviderCaches,giftCardCode,hashStr,validDate,priceFor,
+module.exports={AIRPORTS,ROUTE_DATA,PROMOS,RATES,MEALS,EXTRAS,GUIDE,SEED,HOTELS,CARS,INSURANCE,TRANSFERS,STOPOVERS,ENTERTAINMENT,NATIONALITIES,ADDON_PRICES,TRIP_SPOTS,TRIP_INTERESTS,tripPlan,DUTY_FREE,dutyFreeList,LOUNGES,crewRoster,maintenanceList,revenueManagement,visaInfo,entertainmentList,carbonForLegs,flightPosition,weatherFor,OPENSKY_BBOX,OPENSKY_TOKEN_URL,openskyAuthConfigured,_getOpenSkyAccessToken,parseOpenSkyStates,fetchOpenSkyLive,_resetOpenSkyCache,providerConfigured,notConfiguredPayload,parseAviationstack,parseAirLabs,fetchAviationstackLive,fetchAirLabsLive,AIRLABS_HUBS,fetchAirLabsWorldwide,_resetProviderCaches,giftCardCode,hashStr,validDate,priceFor,
   seatFee,seatMap,enrichFlight,milesForLegs,tierFor,computeQuote,refundCalc,bookingRef,baggageTag,
   hashPassword,verifyPassword,newSessionToken,hashToken,isAdmin,redact,err,simulatedStatus,baggageTimeline,BAG_STEPS,
   dbConfigured,getPool,ensureDb,allFlights,bookedSeats,notify,logApi,sessionUser,publicUser,

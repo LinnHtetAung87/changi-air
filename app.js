@@ -67,7 +67,7 @@ loginFirst:'Log in to see account bookings and miles.',registered:'Account creat
 loggedIn:'Logged in.',loggedOut:'Logged out.',reviewAdded:'Review added. Thank you!',searchFirst:'Search and select a flight for every leg first.',
 navExtras:'Extras',extrasTitle:'Extras & services (demo)',
 extrasHint:'AI trip planner, duty-free, lounge booking, flight simulator, live flight map, upgrade bidding, bundles, insurance, visa checker, weather, group booking, gift cards, price alerts, chat support, entertainment, carbon, transfers and more — all demo.',
-liveMap:'Live flight map',mapSimulated:'Simulated',mapReal:'OpenSky (free)',keyNeeded:'free key needed',keyReady:'key ready',sourceNotConfigured:'is not configured yet — get a free API key at',providerFallback:'live data unavailable — showing simulated flights instead.',providerNote:'Real flight data · Source:',cachedNote:'cached to respect free quota',openskyNote:'Real live ADS-B data near Singapore · Source: OpenSky Network · refreshes every 60s',openskyFallback:'OpenSky live data unavailable — showing simulated flights instead.',openskyEmpty:'No airborne flights reported near Singapore right now (OpenSky Network).',liveAircraft:'aircraft airborne near Singapore',upgradeBidding:'Upgrade bidding',bidAmount:'Bid amount (SGD)',placeBid:'Place bid',myBids:'My bids',
+liveMap:'Live flight map',mapSimulated:'Simulated',mapReal:'OpenSky (free)',keyNeeded:'free key needed',keyReady:'key ready',sourceNotConfigured:'is not configured yet — get a free API key at',providerFallback:'live data unavailable — showing simulated flights instead.',providerNote:'Real flight data · Source:',cachedNote:'cached to respect free quota',openskyNote:'Real live ADS-B data near Singapore · Source: OpenSky Network · refreshes every 60s',openskyFallback:'OpenSky live data unavailable — showing simulated flights instead.',openskyEmpty:'No airborne flights reported near Singapore right now (OpenSky Network).',liveAircraft:'aircraft airborne near Singapore',liveAircraftWorldwide:'aircraft airborne worldwide',upgradeBidding:'Upgrade bidding',bidAmount:'Bid amount (SGD)',placeBid:'Place bid',myBids:'My bids',
 hotelCar:'Hotel + car bundles',insurance:'Travel insurance',visaChecker:'Visa checker (demo)',nationality:'Nationality',checkVisa:'Check visa',
 destWeather:'Weather at destination',groupBooking:'Group booking (10+)',groupNote:'10+ passengers: 10% group discount · 20+: 15% (demo).',
 giftCards:'Gift cards (demo)',buyGiftCard:'Buy gift card',giftAmount:'Amount (SGD)',recipientEmail:'Recipient email',checkBalance:'Check balance',
@@ -161,7 +161,7 @@ loginFirst:'အကောင့် booking နှင့် miles ကြည့်�
 loggedIn:'Log in ဝင်ပြီး။',loggedOut:'Log out ထွက်ပြီး။',reviewAdded:'Review ထည့်ပြီး။ ကျေးဇူးတင်ပါသည်!',searchFirst:'Leg တိုင်းအတွက် flight ရှာပြီး ရွေးပါ။',
 navExtras:'အပိုဝန်ဆောင်မှု',extrasTitle:'အပိုဝန်ဆောင်မှုများ (demo)',
 extrasHint:'Live flight map၊ upgrade bidding၊ bundle များ၊ အာမခံ၊ visa စစ်ဆေးမှု၊ ရာသီဥတု၊ group booking၊ gift card၊ price alert၊ chat support၊ entertainment၊ carbon၊ transfer နှင့် အခြားများ — အားလုံး demo။',
-liveMap:'Live flight map',mapSimulated:'သရုပ်ပြ',mapReal:'OpenSky (free)',keyNeeded:'free key လိုသည်',keyReady:'key အဆင်သင့်',sourceNotConfigured:'မသတ်မှတ်ရသေးပါ — free API key ရယူရန်',providerFallback:'live data မရပါ — သရုပ်ပြ flight များ ပြထားပါသည်။',providerNote:'Flight data အစစ် · အရင်းအမြစ်:',cachedNote:'free quota အတွက် cache သိမ်းထား',openskyNote:'Singapore အနီး လေယာဉ်အစစ် live data · အရင်းအမြစ်: OpenSky Network · စက္ကန့် ၆၀ တိုင်း refresh',openskyFallback:'OpenSky live data မရပါ — သရုပ်ပြ flight များ ပြထားပါသည်။',openskyEmpty:'ယခု Singapore အနီးတွင် ပျံသန်းနေသော လေယာဉ် မတွေ့ပါ (OpenSky Network)။',liveAircraft:'စီး Singapore အနီး ပျံသန်းနေသည်',upgradeBidding:'Upgrade bidding',bidAmount:'Bid ပမာဏ (SGD)',placeBid:'Bid တင်ရန်',myBids:'ကျွန်ုပ်၏ bid များ',
+liveMap:'Live flight map',mapSimulated:'သရုပ်ပြ',mapReal:'OpenSky (free)',keyNeeded:'free key လိုသည်',keyReady:'key အဆင်သင့်',sourceNotConfigured:'မသတ်မှတ်ရသေးပါ — free API key ရယူရန်',providerFallback:'live data မရပါ — သရုပ်ပြ flight များ ပြထားပါသည်။',providerNote:'Flight data အစစ် · အရင်းအမြစ်:',cachedNote:'free quota အတွက် cache သိမ်းထား',openskyNote:'Singapore အနီး လေယာဉ်အစစ် live data · အရင်းအမြစ်: OpenSky Network · စက္ကန့် ၆၀ တိုင်း refresh',openskyFallback:'OpenSky live data မရပါ — သရုပ်ပြ flight များ ပြထားပါသည်။',openskyEmpty:'ယခု Singapore အနီးတွင် ပျံသန်းနေသော လေယာဉ် မတွေ့ပါ (OpenSky Network)။',liveAircraft:'စီး Singapore အနီး ပျံသန်းနေသည်',liveAircraftWorldwide:'စီး ကမ္ဘာအနှံ့ ပျံသန်းနေသည်',upgradeBidding:'Upgrade bidding',bidAmount:'Bid ပမာဏ (SGD)',placeBid:'Bid တင်ရန်',myBids:'ကျွန်ုပ်၏ bid များ',
 hotelCar:'Hotel + car bundle များ',insurance:'ခရီးသွားအာမခံ',visaChecker:'Visa စစ်ဆေးမှု (demo)',nationality:'နိုင်ငံသား',checkVisa:'Visa စစ်ရန်',
 destWeather:'ရောက်မည့်နေရာ ရာသီဥတု',groupBooking:'Group booking (10+)',groupNote:'ခရီးသည် 10+ : group လျှော့စျေး 10% · 20+: 15% (demo)။',
 giftCards:'Gift card များ (demo)',buyGiftCard:'Gift card ဝယ်ရန်',giftAmount:'ပမာဏ (SGD)',recipientEmail:'လက်ခံသူ email',checkBalance:'လက်ကျန် စစ်ရန်',
@@ -2068,7 +2068,7 @@ async function renderExtras(){
     const positioned=flights.filter(f=>typeof f.lat==='number'&&typeof f.lng==='number');
     mapInfo.replaceChildren(
       h('p','hint','🛰 '+t('providerNote')+' '+attribution+(res.cached?' · '+t('cachedNote'):'')),
-      h('p',null,'✈ '+flights.length+' '+t('liveAircraft')));
+      h('p',null,'✈ '+flights.length+' '+t(res.query&&res.query.scope==='worldwide'?'liveAircraftWorldwide':'liveAircraft')));
     mapList.replaceChildren();
     if(!flights.length)mapList.append(h('p','muted',t('openskyEmpty')));
     flights.slice(0,12).forEach(f=>mapList.append(h('div','flight-list-item',
@@ -2078,7 +2078,7 @@ async function renderExtras(){
       (f.velocityKmh!=null?f.velocityKmh+' km/h':'—')+' · '+
       (f.heading!=null?Math.round(f.heading)+'°':'—'))));
     scheduleMapDraw(()=>{
-      if(!ensureLeaflet([1.35,103.99],6))return false;
+      if(!ensureLeaflet(res.query&&res.query.scope==='worldwide'?[20,10]:[1.35,103.99],res.query&&res.query.scope==='worldwide'?2:6))return false;
       positioned.forEach(f=>{
         const icon=L.divIcon({className:'plane-icon',
           html:'<span style="display:inline-block;transform:rotate('+((f.heading||0)-90)+'deg)">✈</span>',

@@ -33,7 +33,7 @@ const TOOLS=[
    inputSchema:{type:'object',properties:{}}},
   {name:'get_live_aviationstack',description:'Real flights departing SIN (or by flightNo e.g. SQ322) via Aviationstack. Needs AVIATIONSTACK_API_KEY env (free key: 100 req/month); returns configured:false + signup hint when missing. Cached 6h.',
    inputSchema:{type:'object',properties:{flightNo:{type:'string'}}}},
-  {name:'get_live_airlabs',description:'Real flights departing SIN (or by flightNo e.g. SQ322) via AirLabs. Needs AIRLABS_API_KEY env (free key: 1,000 req/month); returns configured:false + signup hint when missing. Cached 1h.',
+  {name:'get_live_airlabs',description:'Real worldwide flights from 10 major hubs (SIN,LHR,DXB,NRT,SYD,LAX,JFK,FRA,HKG,BKK, merged/deduped, cap 500; or by flightNo e.g. SQ322) via AirLabs. Needs AIRLABS_API_KEY env (free key: 1,000 req/month); returns configured:false + signup hint when missing. Cached 1h.',
    inputSchema:{type:'object',properties:{flightNo:{type:'string'}}}},
   {name:'get_integrations',description:'Stripe TEST checkout + Resend email integration status as configured booleans only (stripeConfigured, stripeTestMode, resendConfigured, emailFromConfigured, emailConfigured). No keys or secrets are returned.',
    inputSchema:{type:'object',properties:{}}}
