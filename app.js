@@ -53,6 +53,7 @@ salesByRoute:'Sales by route',salesByDay:'Sales by day',flightsAdmin:'Flights (c
 bookingsAdmin:'Bookings',save:'Save',deleteBtn:'Delete',updateStatus:'Update status / gate / delay',
 mealStandard:'Standard',mealVegetarian:'Vegetarian',mealVegan:'Vegan',mealHalal:'Halal',mealKosher:'Kosher',mealChild:'Child',mealPremium:'Premium (+S$12)',
 bagCheckedIn:'Checked in',bagLoaded:'Loaded',bagInTransit:'In transit',bagArrived:'Arrived',bagOnBelt:'On belt',
+bagAdvance:'Advance status (demo)',bagAutoNote:'Demo: status also auto-advances with flight time — loaded 1h before departure, in transit at departure, arrived after landing, on belt about 30 min later. Tap Advance status to move it now; it is saved.',bagFinal:'On belt — final step (demo).',bagAdvanced:'Baggage status advanced (demo).',
 copy:'Copy',copied:'Copied',serverLogNeedsAdmin:'Enter the admin password in the Admin tab first, then open Server log.',
 offlineAdminNote:'Offline demo admin: data is this browser only.',changeSeatHint:'Tap a free seat to change passenger 1 seat on the first leg (optional), then check in.',
 checkinDone:'Check-in complete (demo)',cancelConfirm:'Cancel this demo booking? Refund is calculated by demo fare rules.',
@@ -132,6 +133,7 @@ salesByRoute:'လမ်းကြောင်းအလိုက် ရောင�
 bookingsAdmin:'Booking များ',save:'သိမ်းရန်',deleteBtn:'ဖျက်ရန်',updateStatus:'Status / gate / delay ပြင်ရန်',
 mealStandard:'ပုံမှန်',mealVegetarian:'သက်သတ်လွတ်',mealVegan:'Vegan',mealHalal:'Halal',mealKosher:'Kosher',mealChild:'ကလေး',mealPremium:'Premium (+S$12)',
 bagCheckedIn:'Check in ပြီးပြီ',bagLoaded:'တင်ပြီး',bagInTransit:'လမ်းခရီးတွင်',bagArrived:'ရောက်ရှိပြီး',bagOnBelt:'Belt ပေါ်တွင်',
+bagAdvance:'Status ရှေ့တိုးရန် (demo)',bagAutoNote:'Demo: status သည် flight အချိန်အလိုက် အလိုအလျောက်လည်း ရွေ့ပါသည် — မထွက်မီ ၁ နာရီအလို တင်ပြီး၊ ထွက်ချိန်တွင် လမ်းခရီး၊ ဆင်းပြီးနောက် ရောက်ရှိ၊ မိနစ် ၃၀ ခန့်အကြာ belt ပေါ်။ အခုရွေ့ချင်ရင် Status ရှေ့တိုးရန် ကို နှိပ်ပါ၊ သိမ်းထားပေးပါမည်။',bagFinal:'Belt ပေါ်တွင် — နောက်ဆုံးအဆင့် (demo)။',bagAdvanced:'အိတ် status ရှေ့တိုးပြီးပြီ (demo)။',
 copy:'Copy',copied:'Copy ပြီးပြီ',serverLogNeedsAdmin:'Admin tab တွင် admin စကားဝှက် အရင်ထည့်ပြီး Server log ဖွင့်ပါ။',
 offlineAdminNote:'Offline demo admin: data သည် ဤ browser တွင်သာ ဖြစ်သည်။',changeSeatHint:'ပထမ leg တွင် ခရီးသည် ၁ ခုံ ပြောင်းရန် လွတ်သောခုံကို နှိပ်ပါ (ရွေးချယ်နိုင်)၊ ထို့နောက် check in လုပ်ပါ။',
 checkinDone:'Check-in ပြီးဆုံးပြီ (demo)',cancelConfirm:'ဤ demo booking ကို ပယ်ဖျက်မလား? ပြန်အမ်းငွေကို demo fare စည်းမျဉ်းဖြင့် တွက်ပါသည်။',
@@ -403,13 +405,17 @@ function simStatus(f,dateStr){const now=new Date();const dep=new Date(dateStr+'T
   else if(delay>=30)status='delayed';else status='scheduled';
   return{flightNo:f.flight_no,origin:f.origin,dest:f.dest,date:dateStr,depTime:f.dep_time,arrTime:f.arr_time,
     terminal:f.terminal,gate:f.gate,aircraft:f.aircraft,status,delayMin:delay,boardingTime:addMin(f.dep_time,delay-45),simulated:true};}
-function bagTimeline(tag,booking){const now=new Date();const first=(booking.legs||[])[0]||{};
+const BAG_STEPS=['checked-in','loaded','in-transit','arrived','on-belt'];
+function bagTimeline(tag,booking,storedStatus){const now=new Date();const first=(booking.legs||[])[0]||{};
   const dep=first.date?new Date(first.date+'T'+(first.depTime||'08:00')+':00Z'):now;
   const arr=new Date(dep.getTime()+((first.durationMin||180)+35)*60000);
-  const steps=['checked-in','loaded','in-transit','arrived','on-belt'];let idx=0;
+  const steps=BAG_STEPS;let idx=0;
   if(now>=new Date(dep.getTime()-3600000))idx=1;if(now>=dep)idx=2;if(now>=arr)idx=3;
   if(now>=new Date(arr.getTime()+1800000))idx=4;
-  return{tag,bookingRef:booking.ref,status:steps[idx],steps:steps.map((s,i)=>({step:s,done:i<=idx})),simulated:true};}
+  const storedIdx=steps.indexOf(storedStatus);if(storedIdx>idx)idx=storedIdx;
+  return{tag,bookingRef:booking.ref,status:steps[idx],statusIndex:idx,
+    nextStatus:idx<steps.length-1?steps[idx+1]:null,canAdvance:idx<steps.length-1,
+    steps:steps.map((s,i)=>({step:s,done:i<=idx})),autoAdvance:true,simulated:true};}
 
 /* ================= State / storage ================= */
 const $=id=>document.getElementById(id);
@@ -591,9 +597,18 @@ async function localApi(action,input){
               localNotify({type:'delay',bookingRef:b.ref,email:b.email,title,
                 body:'Flight '+x.flightNo+' delayed about '+x.delayMin+' min (simulated). Boarding '+x.boardingTime+', gate '+x.gate+'.'});});});
       return{ok:true,date,flights:board,simulated:true};}
-    case 'baggage':{const tag=String(input.tag||'').toUpperCase();
+    case 'baggage':{const tag=String(input.tag||'').trim().toUpperCase();
+      const saved=store.get('ca_bag_status',{});
       for(const b of localBookings()){const p=b.passengers.find(x=>x.baggageTag===tag);
-        if(p)return{ok:true,baggage:{...bagTimeline(tag,b),passenger:p.name}};}
+        if(p)return{ok:true,baggage:{...bagTimeline(tag,b,saved[tag]),passenger:p.name}};}
+      throw errWith('Baggage tag not found',404);}
+    case 'baggage_advance':{const tag=String(input.tag||'').trim().toUpperCase();
+      const saved=store.get('ca_bag_status',{});
+      for(const b of localBookings()){const p=b.passengers.find(x=>x.baggageTag===tag);
+        if(p){const cur=bagTimeline(tag,b,saved[tag]);
+          if(!cur.canAdvance)return{ok:true,advanced:false,baggage:{...cur,passenger:p.name}};
+          const next=BAG_STEPS[cur.statusIndex+1];saved[tag]=next;store.set('ca_bag_status',saved);
+          return{ok:true,advanced:true,baggage:{...bagTimeline(tag,b,next),passenger:p.name}};}}
       throw errWith('Baggage tag not found',404);}
     case 'register':{const users=store.get('ca_users',[]);
       const email=String(input.email||'').toLowerCase();
@@ -1355,15 +1370,33 @@ async function ciDo(){
   }catch(e){box.replaceChildren(h('p','muted',e.message));}
 }
 const BAG_LABELS={'checked-in':'bagCheckedIn','loaded':'bagLoaded','in-transit':'bagInTransit','arrived':'bagArrived','on-belt':'bagOnBelt'};
+function renderBag(b){
+  const box=$('bagResult');
+  box.replaceChildren(h('h3',null,b.tag+' · '+b.passenger+' · '+b.bookingRef));
+  const tl=h('div','timeline');
+  b.steps.forEach(s=>tl.append(h('div','tl-step'+(s.done?' done':''),t(BAG_LABELS[s.step]||s.step))));
+  box.append(tl,h('p','muted',t('status')+': '+t(BAG_LABELS[b.status]||b.status)+' (simulated)'),
+    h('p','hint',t('bagAutoNote')));
+  if(b.canAdvance!==false&&b.status!=='on-belt'){
+    const adv=btn(t('bagAdvance')+(b.nextStatus?' → '+t(BAG_LABELS[b.nextStatus]||b.nextStatus):''),'btn primary',async()=>{
+      adv.disabled=true;adv.textContent=t('loading');
+      try{
+        const res=await api('baggage_advance',{body:{tag:b.tag}});
+        renderBag(res.baggage);
+        toast(res.advanced===false?t('bagFinal'):t('bagAdvanced'));
+        loadNotifications(true);
+      }catch(e){toast(e.message);renderBag(b);}
+    });
+    box.append(adv);
+  }else{
+    box.append(h('p','muted',t('bagFinal')));
+  }
+}
 async function trackBag(){
   const box=$('bagResult');box.replaceChildren(h('p','muted',t('loading')));
   try{
     const res=await api('baggage',{body:{tag:$('bagTagInput').value.trim().toUpperCase()}});
-    const b=res.baggage;
-    box.replaceChildren(h('h3',null,b.tag+' · '+b.passenger+' · '+b.bookingRef));
-    const tl=h('div','timeline');
-    b.steps.forEach(s=>tl.append(h('div','tl-step'+(s.done?' done':''),t(BAG_LABELS[s.step]||s.step))));
-    box.append(tl,h('p','muted',t('status')+': '+t(BAG_LABELS[b.status]||b.status)+' (simulated)'));
+    renderBag(res.baggage);
   }catch(e){box.replaceChildren(h('p','muted',e.message));}
 }
 

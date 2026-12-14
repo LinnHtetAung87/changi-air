@@ -708,18 +708,27 @@ function simulatedStatus(flight,dateStr,now){
     arrTime:flight.arr_time,terminal:flight.terminal,gate:flight.gate,aircraft:flight.aircraft,
     status,delayMin:delay,boardingTime:addMinutesToTime(flight.dep_time,delay-45),simulated:true,demo:true};
 }
-function baggageTimeline(tag,booking,now){
+const BAG_STEPS=['checked-in','loaded','in-transit','arrived','on-belt'];
+function baggageTimeline(tag,booking,now,storedStatus){
   now=now||new Date();const first=(booking.legs||[])[0]||{};
   const dep=first.date?new Date(first.date+'T'+(first.depTime||'08:00')+':00Z'):now;
   const arr=new Date(dep.getTime()+((first.durationMin||180)+35)*60000);
-  const steps=['checked-in','loaded','in-transit','arrived','on-belt'];
+  const steps=BAG_STEPS;
   let idx=0;
-  if(booking.checked_in||booking.checkedIn)idx=0;
   if(now>=new Date(dep.getTime()-60*60000))idx=1;
   if(now>=dep)idx=2;
   if(now>=arr)idx=3;
   if(now>=new Date(arr.getTime()+30*60000))idx=4;
-  return {tag,bookingRef:booking.ref,status:steps[idx],steps:steps.map((s,i)=>({step:s,done:i<=idx})),simulated:true,demo:true};
+  // Persisted demo advance (baggage.status) can move it ahead of the clock;
+  // the clock-based simulation still auto-advances it further over time.
+  const storedIdx=steps.indexOf(storedStatus);
+  if(storedIdx>idx)idx=storedIdx;
+  return {tag,bookingRef:booking.ref,status:steps[idx],statusIndex:idx,
+    nextStatus:idx<steps.length-1?steps[idx+1]:null,canAdvance:idx<steps.length-1,
+    steps:steps.map((s,i)=>({step:s,done:i<=idx})),
+    autoAdvance:true,
+    note:'Demo: status also auto-advances with flight time (loaded 1h before departure, in transit at departure, arrived after landing, on belt +30 min). Use Advance status to move it now.',
+    simulated:true,demo:true};
 }
 
 /* ---------- DB ---------- */
@@ -763,7 +772,10 @@ async function ensureDb(){
         baggage_tag TEXT)`);
       await p.query(`CREATE TABLE IF NOT EXISTS baggage(
         id SERIAL PRIMARY KEY, tag TEXT UNIQUE NOT NULL, booking_ref TEXT, passenger_name TEXT,
+        status TEXT DEFAULT 'checked-in', status_updated_at TIMESTAMPTZ,
         created_at TIMESTAMPTZ DEFAULT now())`);
+      await p.query(`ALTER TABLE baggage ADD COLUMN IF NOT EXISTS status TEXT DEFAULT 'checked-in'`);
+      await p.query(`ALTER TABLE baggage ADD COLUMN IF NOT EXISTS status_updated_at TIMESTAMPTZ`);
       await p.query(`CREATE TABLE IF NOT EXISTS reviews(
         id SERIAL PRIMARY KEY, route TEXT NOT NULL, rating INT NOT NULL, name TEXT, comment TEXT,
         created_at TIMESTAMPTZ DEFAULT now())`);
@@ -894,6 +906,6 @@ async function analytics(p){
 
 module.exports={AIRPORTS,ROUTE_DATA,PROMOS,RATES,MEALS,EXTRAS,GUIDE,SEED,HOTELS,CARS,INSURANCE,TRANSFERS,STOPOVERS,ENTERTAINMENT,NATIONALITIES,ADDON_PRICES,TRIP_SPOTS,TRIP_INTERESTS,tripPlan,DUTY_FREE,dutyFreeList,LOUNGES,crewRoster,maintenanceList,revenueManagement,visaInfo,entertainmentList,carbonForLegs,flightPosition,weatherFor,OPENSKY_BBOX,OPENSKY_TOKEN_URL,openskyAuthConfigured,_getOpenSkyAccessToken,parseOpenSkyStates,fetchOpenSkyLive,_resetOpenSkyCache,providerConfigured,notConfiguredPayload,parseAviationstack,parseAirLabs,fetchAviationstackLive,fetchAirLabsLive,_resetProviderCaches,giftCardCode,hashStr,validDate,priceFor,
   seatFee,seatMap,enrichFlight,milesForLegs,tierFor,computeQuote,refundCalc,bookingRef,baggageTag,
-  hashPassword,verifyPassword,newSessionToken,hashToken,isAdmin,redact,err,simulatedStatus,baggageTimeline,
+  hashPassword,verifyPassword,newSessionToken,hashToken,isAdmin,redact,err,simulatedStatus,baggageTimeline,BAG_STEPS,
   dbConfigured,getPool,ensureDb,allFlights,bookedSeats,notify,logApi,sessionUser,publicUser,
   getBookingFull,bookingMatchesName,lastNameOf,searchFlights,analytics,addMinutesToTime};

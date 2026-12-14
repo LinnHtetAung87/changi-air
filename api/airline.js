@@ -225,7 +225,25 @@ async function handle(req,res){
         const r=await p.query('SELECT * FROM baggage WHERE tag=$1',[tag]);
         if(!r.rows[0])throw A.err('Baggage tag not found',404);
         const booking=await A.getBookingFull(p,r.rows[0].booking_ref);
-        payload={ok:true,baggage:{...A.baggageTimeline(tag,booking),passenger:r.rows[0].passenger_name}};break;}
+        payload={ok:true,baggage:{...A.baggageTimeline(tag,booking,null,r.rows[0].status),
+          passenger:r.rows[0].passenger_name}};break;}
+      case 'baggage_advance':{
+        // Demo control: move the bag one step forward and persist it.
+        const tag=str(input.tag,30).toUpperCase();
+        const r=await p.query('SELECT * FROM baggage WHERE tag=$1',[tag]);
+        if(!r.rows[0])throw A.err('Baggage tag not found',404);
+        const booking=await A.getBookingFull(p,r.rows[0].booking_ref);
+        const cur=A.baggageTimeline(tag,booking,null,r.rows[0].status);
+        if(!cur.canAdvance){
+          payload={ok:true,advanced:false,baggage:{...cur,passenger:r.rows[0].passenger_name},
+            note:'Already at final step (on belt).'};break;}
+        const next=A.BAG_STEPS[cur.statusIndex+1];
+        await p.query('UPDATE baggage SET status=$1,status_updated_at=now() WHERE tag=$2',[next,tag]);
+        await A.notify(p,{email:booking&&booking.email,bookingRef:r.rows[0].booking_ref,type:'baggage',
+          title:'Baggage '+tag+' '+next+' (demo)',
+          body:'Demo baggage status advanced to '+next+'. Simulated — no real bag is tracked.'});
+        payload={ok:true,advanced:true,
+          baggage:{...A.baggageTimeline(tag,booking,null,next),passenger:r.rows[0].passenger_name}};break;}
       case 'register':{
         const email=str(input.email,120).toLowerCase(),name=str(input.name,80),password=String(input.password||'');
         if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))throw A.err('Valid email required',400);
