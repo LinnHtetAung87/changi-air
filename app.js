@@ -54,6 +54,9 @@ bookingsAdmin:'Bookings',save:'Save',deleteBtn:'Delete',updateStatus:'Update sta
 mealStandard:'Standard',mealVegetarian:'Vegetarian',mealVegan:'Vegan',mealHalal:'Halal',mealKosher:'Kosher',mealChild:'Child',mealPremium:'Premium (+S$12)',
 bagCheckedIn:'Checked in',bagLoaded:'Loaded',bagInTransit:'In transit',bagArrived:'Arrived',bagOnBelt:'On belt',
 bagAdvance:'Advance status (demo)',bagAutoNote:'Demo: status also auto-advances with flight time — loaded 1h before departure, in transit at departure, arrived after landing, on belt about 30 min later. Tap Advance status to move it now; it is saved.',bagFinal:'On belt — final step (demo).',bagAdvanced:'Baggage status advanced (demo).',
+bagRealNote:'Honest note: flight APIs (OpenSky, Aviationstack, AirLabs) provide aircraft/flight data only — they do not provide baggage scans. Real baggage tracking comes from the airline/airport baggage system (bag-tag scans at check-in, loading, arrival and reclaim), which is not available to this demo. So this baggage timeline is simulated, even when the flight data is real.',
+bagAutoMode:'Auto mode (demo timer)',bagAutoHint:'When on, the status advances one step every 20 seconds while this page is open, and each step is saved. This is a demo timer, not real baggage scans.',
+bagAutoNext:'Next auto step in',bagAutoTo:'→',bagAutoOn:'Auto mode on — advancing every 20 seconds (demo).',bagAutoOff:'Auto mode off.',bagAutoDone:'Auto mode finished — bag is on the belt (demo).',secondsShort:'s',
 copy:'Copy',copied:'Copied',serverLogNeedsAdmin:'Enter the admin password in the Admin tab first, then open Server log.',
 offlineAdminNote:'Offline demo admin: data is this browser only.',changeSeatHint:'Tap a free seat to change passenger 1 seat on the first leg (optional), then check in.',
 checkinDone:'Check-in complete (demo)',cancelConfirm:'Cancel this demo booking? Refund is calculated by demo fare rules.',
@@ -134,6 +137,9 @@ bookingsAdmin:'Booking များ',save:'သိမ်းရန်',deleteBtn:'
 mealStandard:'ပုံမှန်',mealVegetarian:'သက်သတ်လွတ်',mealVegan:'Vegan',mealHalal:'Halal',mealKosher:'Kosher',mealChild:'ကလေး',mealPremium:'Premium (+S$12)',
 bagCheckedIn:'Check in ပြီးပြီ',bagLoaded:'တင်ပြီး',bagInTransit:'လမ်းခရီးတွင်',bagArrived:'ရောက်ရှိပြီး',bagOnBelt:'Belt ပေါ်တွင်',
 bagAdvance:'Status ရှေ့တိုးရန် (demo)',bagAutoNote:'Demo: status သည် flight အချိန်အလိုက် အလိုအလျောက်လည်း ရွေ့ပါသည် — မထွက်မီ ၁ နာရီအလို တင်ပြီး၊ ထွက်ချိန်တွင် လမ်းခရီး၊ ဆင်းပြီးနောက် ရောက်ရှိ၊ မိနစ် ၃၀ ခန့်အကြာ belt ပေါ်။ အခုရွေ့ချင်ရင် Status ရှေ့တိုးရန် ကို နှိပ်ပါ၊ သိမ်းထားပေးပါမည်။',bagFinal:'Belt ပေါ်တွင် — နောက်ဆုံးအဆင့် (demo)။',bagAdvanced:'အိတ် status ရှေ့တိုးပြီးပြီ (demo)။',
+bagRealNote:'အမှန်အတိုင်း ပြောရရင်: flight API များ (OpenSky, Aviationstack, AirLabs) သည် လေယာဉ်/flight data ကိုသာ ပေးပါသည် — အိတ် scan data မပေးပါ။ အိတ်ခြေရာခံမှု အစစ်သည် လေကြောင်းလိုင်း/လေဆိပ်၏ baggage system (check-in, တင်ခြင်း, ရောက်ရှိ, ပြန်ယူခြင်းတို့တွင် bag-tag scan များ) မှ လာပြီး ဤ demo တွင် မရနိုင်ပါ။ ထို့ကြောင့် flight data အစစ် ဖြစ်နေသော်လည်း ဤအိတ် timeline သည် သရုပ်ပြသာ ဖြစ်သည်။',
+bagAutoMode:'Auto mode (demo timer)',bagAutoHint:'ဖွင့်ထားလျှင် ဤ page ဖွင့်ထားစဉ် စက္ကန့် ၂၀ တိုင်း status တစ်ဆင့် ရွေ့ပြီး အဆင့်တိုင်းကို သိမ်းထားပေးပါသည်။ ဤသည်မှာ demo timer သာဖြစ်ပြီး အိတ် scan အစစ် မဟုတ်ပါ။',
+bagAutoNext:'နောက် auto အဆင့်',bagAutoTo:'→',bagAutoOn:'Auto mode ဖွင့်ထားသည် — စက္ကန့် ၂၀ တိုင်း ရွေ့ပါသည် (demo)။',bagAutoOff:'Auto mode ပိတ်ထားသည်။',bagAutoDone:'Auto mode ပြီးပြီ — အိတ် belt ပေါ်တွင် (demo)။',secondsShort:' စက္ကန့်အတွင်း',
 copy:'Copy',copied:'Copy ပြီးပြီ',serverLogNeedsAdmin:'Admin tab တွင် admin စကားဝှက် အရင်ထည့်ပြီး Server log ဖွင့်ပါ။',
 offlineAdminNote:'Offline demo admin: data သည် ဤ browser တွင်သာ ဖြစ်သည်။',changeSeatHint:'ပထမ leg တွင် ခရီးသည် ၁ ခုံ ပြောင်းရန် လွတ်သောခုံကို နှိပ်ပါ (ရွေးချယ်နိုင်)၊ ထို့နောက် check in လုပ်ပါ။',
 checkinDone:'Check-in ပြီးဆုံးပြီ (demo)',cancelConfirm:'ဤ demo booking ကို ပယ်ဖျက်မလား? ပြန်အမ်းငွေကို demo fare စည်းမျဉ်းဖြင့် တွက်ပါသည်။',
@@ -1370,16 +1376,50 @@ async function ciDo(){
   }catch(e){box.replaceChildren(h('p','muted',e.message));}
 }
 const BAG_LABELS={'checked-in':'bagCheckedIn','loaded':'bagLoaded','in-transit':'bagInTransit','arrived':'bagArrived','on-belt':'bagOnBelt'};
+const BAG_AUTO_SECS=20;
+const bagAuto={on:store.get('ca_bag_auto',false),tag:null,secs:BAG_AUTO_SECS,tick:null,busy:false,current:null};
+function bagCanAdvance(b){return !!b&&b.canAdvance!==false&&b.status!=='on-belt';}
+function stopBagAutoTimer(){if(bagAuto.tick){clearInterval(bagAuto.tick);bagAuto.tick=null;}}
+function bagAutoCountdownText(b){
+  if(!bagAuto.on)return t('bagAutoOff');
+  if(!bagCanAdvance(b))return t('bagAutoDone');
+  return t('bagAutoNext')+' '+bagAuto.secs+t('secondsShort')+' '+t('bagAutoTo')+' '+
+    t(BAG_LABELS[b.nextStatus]||b.nextStatus||'');
+}
+function startBagAutoTimer(b){
+  stopBagAutoTimer();
+  if(!bagAuto.on||!bagCanAdvance(b))return;
+  bagAuto.tag=b.tag;bagAuto.secs=BAG_AUTO_SECS;
+  bagAuto.tick=setInterval(async()=>{
+    if(bagAuto.busy)return;
+    bagAuto.secs-=1;
+    const el=$('bagAutoCountdown');
+    if(bagAuto.secs>0){if(el)el.textContent=bagAutoCountdownText(bagAuto.current);return;}
+    bagAuto.busy=true;stopBagAutoTimer();
+    try{
+      const res=await api('baggage_advance',{body:{tag:bagAuto.tag}});
+      renderBag(res.baggage);
+      toast(res.advanced===false?t('bagFinal'):t('bagAdvanced'));
+      loadNotifications(true);
+    }catch(e){
+      toast(e.message);
+      if(bagAuto.current)renderBag(bagAuto.current);
+    }finally{bagAuto.busy=false;}
+  },1000);
+}
 function renderBag(b){
+  stopBagAutoTimer();
+  bagAuto.current=b;bagAuto.tag=b.tag;
   const box=$('bagResult');
   box.replaceChildren(h('h3',null,b.tag+' · '+b.passenger+' · '+b.bookingRef));
   const tl=h('div','timeline');
   b.steps.forEach(s=>tl.append(h('div','tl-step'+(s.done?' done':''),t(BAG_LABELS[s.step]||s.step))));
   box.append(tl,h('p','muted',t('status')+': '+t(BAG_LABELS[b.status]||b.status)+' (simulated)'),
+    h('p','hint',t('bagRealNote')),
     h('p','hint',t('bagAutoNote')));
-  if(b.canAdvance!==false&&b.status!=='on-belt'){
+  if(bagCanAdvance(b)){
     const adv=btn(t('bagAdvance')+(b.nextStatus?' → '+t(BAG_LABELS[b.nextStatus]||b.nextStatus):''),'btn primary',async()=>{
-      adv.disabled=true;adv.textContent=t('loading');
+      adv.disabled=true;adv.textContent=t('loading');stopBagAutoTimer();
       try{
         const res=await api('baggage_advance',{body:{tag:b.tag}});
         renderBag(res.baggage);
@@ -1388,11 +1428,29 @@ function renderBag(b){
       }catch(e){toast(e.message);renderBag(b);}
     });
     box.append(adv);
+    const autoRow=h('div','bag-auto-row');
+    const autoLabel=h('label','bag-auto-toggle');
+    const autoToggle=inputEl('checkbox');autoToggle.checked=!!bagAuto.on;
+    autoToggle.setAttribute('aria-label',t('bagAutoMode'));
+    autoToggle.addEventListener('change',()=>{
+      bagAuto.on=autoToggle.checked;store.set('ca_bag_auto',bagAuto.on);
+      toast(bagAuto.on?t('bagAutoOn'):t('bagAutoOff'));
+      renderBag(b);
+    });
+    autoLabel.append(autoToggle,h('span',null,t('bagAutoMode')));
+    const countdown=h('p','hint bag-auto-countdown',bagAutoCountdownText(b));
+    countdown.id='bagAutoCountdown';
+    autoRow.append(autoLabel,countdown,h('p','hint',t('bagAutoHint')));
+    box.append(autoRow);
+    startBagAutoTimer(b);
+    const cd=$('bagAutoCountdown');if(cd)cd.textContent=bagAutoCountdownText(b);
   }else{
     box.append(h('p','muted',t('bagFinal')));
+    if(bagAuto.on)box.append(h('p','hint',t('bagAutoDone')));
   }
 }
 async function trackBag(){
+  stopBagAutoTimer();
   const box=$('bagResult');box.replaceChildren(h('p','muted',t('loading')));
   try{
     const res=await api('baggage',{body:{tag:$('bagTagInput').value.trim().toUpperCase()}});
