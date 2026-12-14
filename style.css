@@ -195,4 +195,10 @@ html[data-theme="dark"] .flight-map-overlay{background:rgba(16,40,63,.55)}
 .sim-canvas{width:100%;max-width:640px;height:auto;border-radius:14px;border:1px solid rgba(6,42,94,.18);display:block;margin:10px 0;background:#bfe3ff;touch-action:none}
 .sim-canvas:focus{outline:3px solid #c9a227;outline-offset:2px}
 
-.plane-icon{background:none;border:none;font-size:18px;color:#0b3d91;text-shadow:0 0 3px #fff}
+.plane-icon{background:none;border:none;font-size:17px;color:#0b3d91}
+.plane-icon span{display:flex;align-items:center;justify-content:center;width:22px;height:22px;
+  border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 1px 4px rgba(0,0,0,.4);line-height:1}
+.plane-icon-highlight{color:#b00020;font-size:21px}
+.plane-icon-highlight span{width:30px;height:30px;background:#ffe082;border:2px solid #b00020;
+  box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.flight-list-item.highlighted{border-color:#b00020;background:rgba(255,224,130,.4);font-weight:600}
