@@ -34,7 +34,9 @@ const TOOLS=[
   {name:'get_live_aviationstack',description:'Real flights departing SIN (or by flightNo e.g. SQ322) via Aviationstack. Needs AVIATIONSTACK_API_KEY env (free key: 100 req/month); returns configured:false + signup hint when missing. Cached 6h.',
    inputSchema:{type:'object',properties:{flightNo:{type:'string'}}}},
   {name:'get_live_airlabs',description:'Real flights departing SIN (or by flightNo e.g. SQ322) via AirLabs. Needs AIRLABS_API_KEY env (free key: 1,000 req/month); returns configured:false + signup hint when missing. Cached 1h.',
-   inputSchema:{type:'object',properties:{flightNo:{type:'string'}}}}
+   inputSchema:{type:'object',properties:{flightNo:{type:'string'}}}},
+  {name:'get_integrations',description:'Stripe TEST checkout + Resend email integration status as configured booleans only (stripeConfigured, stripeTestMode, resendConfigured, emailFromConfigured, emailConfigured). No keys or secrets are returned.',
+   inputSchema:{type:'object',properties:{}}}
 ];
 function rpcError(res,id,code,message){
   res.statusCode=200;res.setHeader('Content-Type','application/json');
@@ -61,7 +63,7 @@ async function handle(req,res){
   const id=msg.id;
   if(msg.method==='tools/list')return rpcOk(res,id,{tools:TOOLS});
   if(msg.method==='initialize')return rpcOk(res,id,{protocolVersion:'2024-11-05',
-    serverInfo:{name:'changi-air-demo',version:'1.4.0'},capabilities:{tools:{}}});
+    serverInfo:{name:'changi-air-demo',version:'1.5.0'},capabilities:{tools:{}}});
   if(msg.method==='ping')return rpcOk(res,id,{});
   if(msg.method!=='tools/call')return rpcError(res,id,-32601,'Method not found: '+msg.method);
   const name=msg.params&&msg.params.name;const args=(msg.params&&msg.params.arguments)||{};
@@ -72,6 +74,8 @@ async function handle(req,res){
   }
   const needsAdmin=['list_bookings','get_analytics','get_loyalty'].includes(name);
   if(needsAdmin&&!adminOk(req,args))return rpcError(res,id,-32001,'Admin authentication required');
+  if(name==='get_integrations')return rpcOk(res,id,textResult({integrations:A.integrationsStatus(),demo:true,
+    note:'Booleans only — Stripe/Resend keys are never returned. Stripe is test mode when stripeTestMode is true; email sends only when emailConfigured is true, otherwise confirmation email is queued.'}));
   if(name==='get_airport_guide')return rpcOk(res,id,textResult({guide:A.GUIDE,demo:true}));
   if(name==='get_visa_info'){try{return rpcOk(res,id,textResult({visa:A.visaInfo(args.nationality,args.dest)}));}
     catch(e){return rpcError(res,id,-32602,e.message);}}
@@ -112,6 +116,7 @@ async function handle(req,res){
         const booking=await A.getBookingFull(p,args.ref);
         if(!booking||!A.bookingMatchesName(booking,args.lastName))return rpcError(res,id,-32602,'Booking not found for ref + last name');
         if(booking.status==='cancelled')return rpcError(res,id,-32602,'Booking is cancelled');
+        if(booking.status==='pending_payment')return rpcError(res,id,-32602,'Booking is pending payment');
         await p.query('UPDATE bookings SET checked_in=TRUE WHERE ref=$1',[booking.ref]);
         const updated=await A.getBookingFull(p,booking.ref);
         return rpcOk(res,id,textResult({booking:updated,note:'Demo check-in; real window opens 48h before departure.'}));}

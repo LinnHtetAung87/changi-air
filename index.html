@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Changi Air — DEMO Airline Booking</title>
-<meta name="description" content="Changi Air demo airline booking app. Not affiliated with Changi Airport or Singapore Airlines. Demo payment and simulated statuses only.">
+<meta name="description" content="Changi Air demo airline booking app. Not affiliated with Changi Airport or Singapore Airlines. Demo-card payment or Stripe TEST checkout when configured; simulated statuses; no real tickets.">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -27,7 +27,7 @@
   </div>
 </header>
 
-<div class="demo-banner" data-i18n="demoBanner">DEMO ONLY — Changi Air is a fictional demo airline, not affiliated with Changi Airport or Singapore Airlines. Demo payment, simulated flight statuses, demo exchange rates. No real tickets are issued.</div>
+<div class="demo-banner" data-i18n="demoBanner">DEMO ONLY — Changi Air is a fictional demo airline, not affiliated with Changi Airport or Singapore Airlines. Demo-card payment or Stripe TEST checkout when configured, simulated flight statuses, demo exchange rates. No real tickets or real money.</div>
 <div id="offlineBanner" class="offline-banner hidden" data-i18n="offlineBanner">Offline demo mode: database not configured/reachable, so bundled demo data + this browser's local storage are used. Bookings are stored only on this device.</div>
 
 <main id="main">
@@ -181,7 +181,7 @@
     <div class="card">
       <div class="card-head"><h2 data-i18n="notifications">Notifications</h2>
         <button type="button" id="notifReadBtn" class="btn ghost" data-i18n="markRead">Mark all read</button></div>
-      <p class="hint" data-i18n="notifHint">In-app only in this demo — no email/SMS is sent.</p>
+      <p class="hint" data-i18n="notifHint">In-app notifications, plus booking confirmation email via Resend when configured (otherwise queued). No SMS.</p>
       <div id="notifBox"></div>
     </div>
   </section>
@@ -230,7 +230,7 @@
 <div id="toast" class="toast hidden" role="status"></div>
 
 <footer class="footer">
-  <p data-i18n="footerNote">Changi Air is a fictional demo. Not affiliated with Changi Airport Group or Singapore Airlines. Demo payment only — no real money, tickets, email or SMS. QR-like codes are decorative patterns, not scannable.</p>
+  <p data-i18n="footerNote">Changi Air is a fictional demo. Not affiliated with Changi Airport Group or Singapore Airlines. Demo-card payment or Stripe TEST checkout; confirmation email via Resend only when configured, otherwise queued. No real money, tickets or SMS. QR-like codes are decorative patterns, not scannable.</p>
 </footer>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="app.js"></script>

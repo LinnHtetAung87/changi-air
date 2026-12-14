@@ -1,12 +1,14 @@
 'use strict';
 /* Changi Air — DEMO airline. Not affiliated with Changi Airport / Singapore Airlines.
-   Demo payment (card validated client-side only, never sent/stored), simulated statuses,
-   demo exchange rates, decorative QR-like codes (not scannable). Zero innerHTML: DOM + textContent only. */
+   Demo-card payment (validated client-side only, never sent/stored) or Stripe TEST
+   Checkout when configured; Resend confirmation email when configured, else queued.
+   Simulated statuses, demo exchange rates, decorative QR-like codes (not scannable).
+   Zero innerHTML: DOM + textContent only. */
 
 /* ================= i18n ================= */
 const I18N = {
 en:{demoAirline:'DEMO airline',account:'Account',
-demoBanner:'DEMO ONLY — Changi Air is a fictional demo airline, not affiliated with Changi Airport or Singapore Airlines. Demo payment, simulated flight statuses, demo exchange rates. No real tickets are issued.',
+demoBanner:'DEMO ONLY — Changi Air is a fictional demo airline, not affiliated with Changi Airport or Singapore Airlines. Demo-card payment or Stripe TEST checkout when configured, simulated flight statuses, demo exchange rates. No real tickets or real money.',
 offlineBanner:"Offline demo mode: database not configured/reachable, so bundled demo data + this browser's local storage are used. Bookings are stored only on this device.",
 heroTitle:'Fly the Jewel way — in demo',heroSub:'Singapore hub to London, Yangon, Bangkok, Kuala Lumpur, Hong Kong, Tokyo, Sydney and Dubai. Demo fares in SGD.',
 oneWay:'One-way',roundTrip:'Round-trip',multiCity:'Multi-city',addLeg:'+ Add leg',passengers:'Passengers',cabinClass:'Class',
@@ -24,12 +26,12 @@ currencyConverter:'Currency converter (demo rates)',toCurrency:'To',demoRates:'D
 loyaltyAccount:'Loyalty account',loyaltyHint:'Earn miles on every demo booking (distance-based). 100 miles = S$1 off, up to 30% of fare. Silver at 15,000 miles, Gold at 50,000.',
 fullName:'Full name',email:'Email',password:'Password',login:'Log in',register:'Register',logout:'Log out',
 reviews:'Route reviews',rating:'Rating',yourName:'Your name',comment:'Comment',addReview:'Add review',
-notifications:'Notifications',markRead:'Mark all read',notifHint:'In-app only in this demo — no email/SMS is sent.',
+notifications:'Notifications',markRead:'Mark all read',notifHint:'In-app notifications, plus booking confirmation email via Resend when configured (otherwise queued). No SMS.',
 adminPanel:'Admin panel',adminPassword:'Admin password',loadAdmin:'Load admin data',
 adminHint:'Server checks the shared ADMIN_PASSWORD (fail-closed if unset). In offline demo mode use password: demo-admin',
 apiLog:'API JSON log',frontendLog:'Frontend',serverLog:'Server',all:'All',errors:'Errors',searchLogs:'Search logs…',
 export:'Export',clear:'Clear',logHint:'Passwords, tokens, card numbers and CVV are redacted and never logged. Server log needs the admin password (Admin tab).',
-footerNote:'Changi Air is a fictional demo. Not affiliated with Changi Airport Group or Singapore Airlines. Demo payment only — no real money, tickets, email or SMS. QR-like codes are decorative patterns, not scannable.',
+footerNote:'Changi Air is a fictional demo. Not affiliated with Changi Airport Group or Singapore Airlines. Demo-card payment or Stripe TEST checkout; confirmation email via Resend only when configured, otherwise queued. No real money, tickets or SMS. QR-like codes are decorative patterns, not scannable.',
 navSearch:'Search',navStatus:'Status',navTrips:'My Trips',navCheckin:'Check-in',navBaggage:'Baggage',navGuide:'Guide',
 navReviews:'Reviews',navAdmin:'Admin',navLogs:'Logs',from:'From',to:'To',date:'Date',leg:'Leg',
 selectFlight:'Select',selected:'Selected',seatsLeft:'seats left',duration:'Duration',aircraft:'Aircraft',
@@ -87,9 +89,20 @@ simulator:'Flight simulator mini-game',simHint:'Land the plane: use ↑/↓ or W
 simStart:'Start landing',simScore:'Score',crewView:'Crew / pilot view (admin)',maintenance:'Maintenance tracking (admin)',
 revenueMgmt:'Revenue management (admin)',priceByDate:'Avg economy price by date (next 14 days)',priceByRoute:'Price by route',
 loadFactorSim:'Simulated load factor',checksDue:'Checks due',roster:'Roster',duty:'Duty',rest:'Rest before',
+paymentMethod:'Payment method',payDemoCard:'Demo card',payStripeTest:'Stripe test checkout',
+stripeReadyNote:'Stripe TEST mode is configured: you will be redirected to Stripe Checkout. Use test card 4242 4242 4242 4242 — no real money, no real ticket.',
+stripeNotReadyNote:'Stripe is not configured yet (STRIPE_SECRET_KEY unset on the server), so demo-card payment is used.',
+payWithStripe:'Continue to Stripe test checkout',redirectingStripe:'Redirecting to Stripe test checkout…',
+paymentSuccess:'Stripe test payment verified — booking confirmed.',paymentCancelledNote:'Stripe checkout cancelled — booking cancelled, no payment taken.',
+paymentPendingNote:'Payment not completed yet — booking is still pending payment.',
+statusPendingPayment:'Pending payment',emailSentNote:'Confirmation email sent via Resend.',
+emailQueuedNote:'Confirmation email queued — no mail provider configured yet (RESEND_API_KEY + EMAIL_FROM).',
+emailAfterPaymentNote:'Confirmation email sends after Stripe payment completes.',
+integrations:'Integrations',configured:'Configured',notConfigured:'Not configured',testMode:'test mode',
+paymentLabel:'Payment',emailLabel:'Email',emailQueueLabel:'Email queue',
 myDutyFreeOrders:'My duty-free orders',myLoungeBookings:'My lounge bookings',},
 my:{demoAirline:'DEMO လေကြောင်းလိုင်း',account:'အကောင့်',
-demoBanner:'DEMO သာဖြစ်သည် — Changi Air သည် စိတ်ကူးယဉ် demo လေကြောင်းလိုင်းဖြစ်ပြီး Changi Airport သို့မဟုတ် Singapore Airlines နှင့် မသက်ဆိုင်ပါ။ Demo ငွေပေးချေမှု၊ သရုပ်ပြ flight status များ၊ demo ငွေလဲနှုန်းများသာ ဖြစ်သည်။ လက်မှတ်အစစ် မထုတ်ပေးပါ။',
+demoBanner:'DEMO သာဖြစ်သည် — Changi Air သည် စိတ်ကူးယဉ် demo လေကြောင်းလိုင်းဖြစ်ပြီး Changi Airport သို့မဟုတ် Singapore Airlines နှင့် မသက်ဆိုင်ပါ။ Demo ကတ် ငွေပေးချေမှု သို့မဟုတ် သတ်မှတ်ထားလျှင် Stripe TEST checkout၊ သရုပ်ပြ flight status များ၊ demo ငွေလဲနှုန်းများ။ လက်မှတ်အစစ်၊ ငွေအစစ် မရှိပါ။',
 offlineBanner:'Offline demo mode: database မသတ်မှတ်ထားပါ/မရပါ၊ ထို့ကြောင့် ပါဝင်သော demo data နှင့် ဤ browser ၏ local storage ကို သုံးပါသည်။ Booking များကို ဤစက်တွင်သာ သိမ်းပါသည်။',
 heroTitle:'Jewel ပုံစံဖြင့် ပျံသန်းပါ — demo တွင်',heroSub:'Singapore hub မှ London, Yangon, Bangkok, Kuala Lumpur, Hong Kong, Tokyo, Sydney နှင့် Dubai သို့။ Demo စျေးနှုန်းများ SGD ဖြင့်။',
 oneWay:'အသွားတစ်ကြောင်း',roundTrip:'အသွားအပြန်',multiCity:'မြို့အများ',addLeg:'+ Leg ထည့်ရန်',passengers:'ခရီးသည်များ',cabinClass:'အတန်း',
@@ -107,12 +120,12 @@ currencyConverter:'ငွေကြေးပြောင်းလဲမှု (de
 loyaltyAccount:'Loyalty အကောင့်',loyaltyHint:'Demo booking တိုင်းတွင် miles ရရှိပါသည် (အကွာအဝေးအခြေပြု)။ Miles ၁၀၀ = S$1 လျှော့၊ fare ၏ ၃၀% အထိ။ Silver 15,000 miles၊ Gold 50,000 miles။',
 fullName:'အမည်အပြည့်အစုံ',email:'Email',password:'စကားဝှက်',login:'Log in ဝင်ရန်',register:'မှတ်ပုံတင်ရန်',logout:'Log out ထွက်ရန်',
 reviews:'လမ်းကြောင်း review များ',rating:'အဆင့်သတ်မှတ်ချက်',yourName:'သင့်အမည်',comment:'မှတ်ချက်',addReview:'Review ထည့်ရန်',
-notifications:'အသိပေးချက်များ',markRead:'အားလုံးဖတ်ပြီးအဖြစ် မှတ်ရန်',notifHint:'ဤ demo တွင် app အတွင်းသာ — email/SMS မပို့ပါ။',
+notifications:'အသိပေးချက်များ',markRead:'အားလုံးဖတ်ပြီးအဖြစ် မှတ်ရန်',notifHint:'App အတွင်း အသိပေးချက်များ၊ ထို့အပြင် သတ်မှတ်ထားလျှင် Resend ဖြင့် booking အတည်ပြု email (မသတ်မှတ်ရသေးလျှင် queue ထဲ သိမ်းထား)။ SMS မရှိပါ။',
 adminPanel:'Admin panel',adminPassword:'Admin စကားဝှက်',loadAdmin:'Admin data ဖွင့်ရန်',
 adminHint:'Server က shared ADMIN_PASSWORD ကို စစ်ဆေးပါသည် (မသတ်မှတ်ထားလျှင် fail-closed)။ Offline demo mode တွင် စကားဝှက်: demo-admin',
 apiLog:'API JSON log',frontendLog:'Frontend',serverLog:'Server',all:'အားလုံး',errors:'အမှားများ',searchLogs:'Log ရှာရန်…',
 export:'Export',clear:'ရှင်းလင်းရန်',logHint:'စကားဝှက်၊ token၊ ကတ်နံပါတ်နှင့် CVV များကို ဖျောက်ထားပြီး ဘယ်တော့မှ log မလုပ်ပါ။ Server log အတွက် admin စကားဝှက် လိုအပ်ပါသည် (Admin tab)။',
-footerNote:'Changi Air သည် စိတ်ကူးယဉ် demo ဖြစ်သည်။ Changi Airport Group သို့မဟုတ် Singapore Airlines နှင့် မသက်ဆိုင်ပါ။ Demo ငွေပေးချေမှုသာ — ငွေအစစ်၊ လက်မှတ်၊ email သို့မဟုတ် SMS မရှိပါ။ QR ပုံစံကုဒ်များသည် အလှဆင်ပုံစံသာဖြစ်ပြီး scan မရပါ။',
+footerNote:'Changi Air သည် စိတ်ကူးယဉ် demo ဖြစ်သည်။ Changi Airport Group သို့မဟုတ် Singapore Airlines နှင့် မသက်ဆိုင်ပါ။ Demo ကတ် ငွေပေးချေမှု သို့မဟုတ် Stripe TEST checkout; အတည်ပြု email ကို သတ်မှတ်ထားမှသာ Resend ဖြင့် ပို့ပြီး မသတ်မှတ်ရသေးလျှင် queue ထဲ သိမ်းထားသည်။ ငွေအစစ်၊ လက်မှတ်၊ SMS မရှိပါ။ QR ပုံစံကုဒ်များသည် အလှဆင်ပုံစံသာဖြစ်ပြီး scan မရပါ။',
 navSearch:'ရှာရန်',navStatus:'Status',navTrips:'ခရီးစဉ်များ',navCheckin:'Check-in',navBaggage:'အိတ်',navGuide:'လမ်းညွှန်',
 navReviews:'Review',navAdmin:'Admin',navLogs:'Logs',from:'မှ',to:'သို့',date:'ရက်စွဲ',leg:'Leg',
 selectFlight:'ရွေးရန်',selected:'ရွေးပြီး',seatsLeft:'ခုံကျန်',duration:'ကြာချိန်',aircraft:'လေယာဉ်',
@@ -170,6 +183,17 @@ simulator:'လေယာဉ်မောင်း mini-game',simHint:'လေယာ
 simStart:'ဆင်းသက်မှု စတင်ရန်',simScore:'အမှတ်',crewView:'Crew / pilot မြင်ကွင်း (admin)',maintenance:'Maintenance စောင့်ကြည့်မှု (admin)',
 revenueMgmt:'Revenue management (admin)',priceByDate:'ရက်အလိုက် ပျမ်းမျှ economy စျေး (နောက် 14 ရက်)',priceByRoute:'Route အလိုက် စျေး',
 loadFactorSim:'သရုပ်ပြ load factor',checksDue:'စစ်ဆေးရန် ကျန်များ',roster:'Roster',duty:'Duty',rest:'မတိုင်မီ အနားယူချိန်',
+paymentMethod:'ငွေပေးချေမှု နည်းလမ်း',payDemoCard:'Demo ကတ်',payStripeTest:'Stripe test checkout',
+stripeReadyNote:'Stripe TEST mode သတ်မှတ်ထားပြီး: Stripe Checkout သို့ ပို့ပေးပါမည်။ Test ကတ် 4242 4242 4242 4242 သုံးပါ — ငွေအစစ် မဟုတ်၊ လက်မှတ်အစစ် မဟုတ်ပါ။',
+stripeNotReadyNote:'Stripe မသတ်မှတ်ရသေးပါ (server တွင် STRIPE_SECRET_KEY မရှိသေး)၊ ထို့ကြောင့် demo ကတ် ငွေပေးချေမှုကို သုံးပါသည်။',
+payWithStripe:'Stripe test checkout သို့ ဆက်ရန်',redirectingStripe:'Stripe test checkout သို့ ပို့နေသည်…',
+paymentSuccess:'Stripe test ငွေပေးချေမှု စစ်ဆေးပြီး — booking အတည်ပြုပြီး။',paymentCancelledNote:'Stripe checkout ပယ်ဖျက်ပြီး — booking ပယ်ဖျက်ပြီး၊ ငွေ မယူပါ။',
+paymentPendingNote:'ငွေပေးချေမှု မပြီးသေးပါ — booking သည် ငွေပေးချေရန် စောင့်နေဆဲ ဖြစ်သည်။',
+statusPendingPayment:'ငွေပေးချေရန် စောင့်နေသည်',emailSentNote:'အတည်ပြု email ကို Resend ဖြင့် ပို့ပြီးပြီ။',
+emailQueuedNote:'အတည်ပြု email ကို queue ထဲ သိမ်းထားသည် — mail provider မသတ်မှတ်ရသေးပါ (RESEND_API_KEY + EMAIL_FROM)။',
+emailAfterPaymentNote:'Stripe ငွေပေးချေမှု ပြီးဆုံးပြီးနောက် အတည်ပြု email ပို့ပါမည်။',
+integrations:'Integrations',configured:'ချိတ်ပြီး',notConfigured:'မချိတ်ရသေး',testMode:'test mode',
+paymentLabel:'ငွေပေးချေမှု',emailLabel:'Email',emailQueueLabel:'Email queue',
 myDutyFreeOrders:'ကျွန်ုပ်၏ duty-free order များ',myLoungeBookings:'ကျွန်ုပ်၏ lounge booking များ',}
 };
 
@@ -430,7 +454,8 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v)
 const prefs=Object.assign({lang:'en',theme:'light',currency:'SGD'},store.get('ca_prefs',{}));
 const state={offline:false,view:'search',tripType:'oneway',user:null,token:store.get('ca_token',null),
   results:[],selected:{},seats:{},activePax:0,quote:null,booking:null,ciBooking:null,ciSeatChange:null,
-  adminPass:'',logTab:'frontend',serverLogs:[],statusTimer:null,lastEmail:store.get('ca_last_email','')};
+  adminPass:'',logTab:'frontend',serverLogs:[],statusTimer:null,lastEmail:store.get('ca_last_email',''),
+  integrations:{stripeConfigured:false,stripeTestMode:false,resendConfigured:false,emailFromConfigured:false,emailConfigured:false}};
 function t(k){return (I18N[prefs.lang]&&I18N[prefs.lang][k])||I18N.en[k]||k;}
 function savePrefs(){store.set('ca_prefs',prefs);}
 function money(sgd){const cur=prefs.currency;const v=Number(sgd||0)*RATES[cur];
@@ -452,10 +477,11 @@ function airportOptions(sel){return Object.keys(AIRPORTS).map(c=>({value:c,label
 function todayPlus(days){const d=new Date();d.setDate(d.getDate()+days);return d.toISOString().slice(0,10);}
 
 /* ================= API layer + frontend log ================= */
-const SECRET_RE=/pass(word)?|token|card|cvv|cvc|authorization|secret|session|passport|admin|api_?key|access_?key/i;
+const SECRET_RE=/pass(word)?|token|card|cvv|cvc|authorization|secret|session|passport|admin|api_?key|access_?key|stripe|resend|checkout_?url/i;
 function redact(v,depth){depth=depth||0;if(depth>6)return'[truncated]';
   if(Array.isArray(v))return v.slice(0,50).map(x=>redact(x,depth+1));
-  if(v&&typeof v==='object'){const o={};for(const k of Object.keys(v))o[k]=SECRET_RE.test(k)?'[redacted]':redact(v[k],depth+1);return o;}
+  if(v&&typeof v==='object'){const o={};for(const k of Object.keys(v))
+    o[k]=(SECRET_RE.test(k)&&!(typeof v[k]==='boolean'&&/Configured$|TestMode$/.test(k)))?'[redacted]':redact(v[k],depth+1);return o;}
   if(typeof v==='string'&&v.length>500)return v.slice(0,500)+'…';return v;}
 function truncForLog(obj){const str=JSON.stringify(obj||{});if(str.length<=4096)return obj;return{truncated:str.slice(0,4096)};}
 function pushLog(entry){const logs=store.get('ca_logs',[]);logs.unshift(entry);
@@ -492,7 +518,7 @@ function localFlights(){return store.get('ca_flights',null)||seedFlights();}
 function saveLocalFlights(f){store.set('ca_flights',f);}
 function localBookings(){return store.get('ca_bookings',[]);}
 function saveLocalBookings(b){store.set('ca_bookings',b);}
-function localBookedSeats(){const out=[];localBookings().filter(b=>b.status==='confirmed')
+function localBookedSeats(){const out=[];localBookings().filter(b=>b.status==='confirmed'||b.status==='pending_payment')
   .forEach(b=>b.passengers.forEach(p=>(p.seats||[]).forEach(s=>out.push(s))));return out;}
 function localNotify(n){const all=store.get('ca_notifs',[]);
   all.unshift({id:Date.now()+Math.random(),isRead:false,createdAt:new Date().toISOString(),...n});
@@ -545,7 +571,7 @@ async function localApi(action,input){
       const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let ref='';
       const rnd=new Uint8Array(6);crypto.getRandomValues(rnd);
       for(let i=0;i<6;i++)ref+=chars[rnd[i]%chars.length];
-      const booking={ref,status:'confirmed',checkedIn:false,class:quote.class,tripType:input.tripType||'oneway',
+      const booking={ref,status:'confirmed',checkedIn:false,paymentStatus:'demo_paid',paymentProvider:'demo',emailStatus:'queued',class:quote.class,tripType:input.tripType||'oneway',
         contactName:input.contactName,email:input.email,phone:input.phone||'',legs:quote.legs,
         fareSGD:quote.fare,taxesSGD:quote.taxes,extrasSGD:quote.seatFees+quote.extrasTotal+quote.addonsTotal,totalSGD:quote.totalSGD,addons:{...quote.addons,addonDetail:quote.addonDetail,specialAssistance:(input.addons||{}).specialAssistance||null,assistanceNotes:(input.addons||{}).assistanceNotes||null},giftCardSGD:quote.giftCardUsed,groupDiscountSGD:quote.groupDiscount,carbonKg:quote.carbon.totalKg,
         promo:quote.promo,milesUsed:quote.milesUsed,milesEarned:quote.milesEarned,refundSGD:null,
@@ -562,7 +588,16 @@ async function localApi(action,input){
         state.user=publicLocalUser(me);}
       localNotify({type:'booking_confirmed',bookingRef:ref,email:booking.email,
         title:'Booking confirmed (demo) '+ref,body:'Total '+money(quote.totalSGD)+'. Demo payment — no real charge.'});
-      return{ok:true,booking,quote,baggageTags:booking.passengers.map(p=>p.baggageTag)};}
+      /* Offline mode has no server, so Stripe/Resend cannot run: demo payment + queued email. */
+      return{ok:true,booking,quote,baggageTags:booking.passengers.map(p=>p.baggageTag),demoPayment:true,
+        stripe:{configured:false,note:'Stripe not configured (offline demo) — demo payment used.'},
+        email:{configured:false,queued:true,sent:false,note:'queued — no mail provider configured (offline demo)'}};}
+    case 'stripe_return':
+    case 'stripeReturn':{
+      const b=localBookings().find(x=>x.ref===String(input.bookingRef||input.booking||input.ref||'').toUpperCase());
+      if(!b)throw errWith('Booking not found',404);
+      return{ok:true,paid:b.status==='confirmed',cancelled:b.status==='cancelled',booking:b,
+        note:'Offline demo — Stripe return cannot be verified without the server.'};}
     case 'booking':{const b=findLocalBooking(input.ref,input.lastName);
       if(!b)throw errWith('Booking not found for that reference + last name',404);return{ok:true,booking:b};}
     case 'my_bookings':{const u=localUserFromToken();if(!u)throw errWith('Login required',401);
@@ -580,6 +615,7 @@ async function localApi(action,input){
     case 'checkin':{const b=findLocalBooking(input.ref,input.lastName);
       if(!b)throw errWith('Booking not found',404);
       if(b.status==='cancelled')throw errWith('Booking is cancelled',409);
+      if(b.status==='pending_payment')throw errWith('Booking is pending payment',409);
       (input.seatChanges||[]).forEach(ch=>{const p=b.passengers[ch.passenger||0];if(!p)return;
         p.seats=(p.seats||[]).map(s=>s.flightNo===ch.flightNo?{...s,seat:ch.seat}:s);});
       b.checkedIn=true;saveLocalBookings(localBookings().map(x=>x.ref===b.ref?b:x));
@@ -1131,31 +1167,62 @@ function renderDetailsStep(){
     field(t('giftCardCode'),giftCard));
   pay.append(grid2,btn(t('applyPromo'),'btn ghost',refreshQuote));
   const quoteBox=h('div');pay.append(quoteBox);
+  /* Payment method: existing demo card vs Stripe TEST checkout (when configured). */
+  const stripeReady=!!state.integrations.stripeConfigured&&!state.offline;
+  const payDemoRadio=inputEl('radio');payDemoRadio.name='caPayMethod';payDemoRadio.value='demo';payDemoRadio.checked=true;
+  const payStripeRadio=inputEl('radio');payStripeRadio.name='caPayMethod';payStripeRadio.value='stripe';
+  payStripeRadio.disabled=!stripeReady;
+  const payMethodRow=h('div','row-gap');
+  const demoLbl=h('label');demoLbl.append(payDemoRadio,h('span',null,' '+t('payDemoCard')));
+  const stripeLbl=h('label');stripeLbl.append(payStripeRadio,
+    h('span',null,' '+t('payStripeTest')+(stripeReady?' ('+t('testMode')+')':'')));
+  payMethodRow.append(h('strong',null,t('paymentMethod')+':'),demoLbl,stripeLbl);
+  const stripeNote=h('p','hint',stripeReady?t('stripeReadyNote'):t('stripeNotReadyNote'));
+  pay.append(payMethodRow,stripeNote);
   const cardName=inputEl('text');const cardNum=inputEl('text','','4242 4242 4242 4242');
   cardNum.autocomplete='cc-number';const expiry=inputEl('text','','12/28');const cvv=inputEl('password','','123');
   const grid3=h('div','form-grid');
   grid3.append(field(t('nameOnCard'),cardName),field(t('cardNumber'),cardNum),field(t('expiry'),expiry),field(t('cvv'),cvv));
-  pay.append(grid3,h('p','hint',t('demoPaymentNote')));
+  const demoNote=h('p','hint',t('demoPaymentNote'));
+  pay.append(grid3,demoNote);
   const payBtn=btn(t('payDemo'),'btn gold big',async()=>{
     const passengers=collectPassengers();
     if(passengers.some(p=>!p.name)||!contactName.value.trim()||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.value)){
       toast(t('fillRequired'));return;}
-    if(!validCard(cardNum.value,expiry.value,cvv.value)){toast(t('invalidCard'));return;}
+    const useStripe=payStripeRadio.checked&&stripeReady;
+    if(!useStripe&&!validCard(cardNum.value,expiry.value,cvv.value)){toast(t('invalidCard'));return;}
     payBtn.disabled=true;
     try{
       const res=await api('book',{body:{legs:state.results.map((_,li)=>({
           flightNo:state.selected[li].flightNo,date:state.selected[li].date})),
         class:$('cabinClass').value,tripType:state.tripType,passengers,
         contactName:contactName.value.trim(),email:email.value.trim(),phone:phone.value.trim(),
-        promo:promo.value.trim().toUpperCase(),milesUsed:Number(miles.value)||0,addons:collectAddons(),giftCardCode:giftCard.value.trim().toUpperCase()||null}});
+        promo:promo.value.trim().toUpperCase(),milesUsed:Number(miles.value)||0,addons:collectAddons(),
+        giftCardCode:giftCard.value.trim().toUpperCase()||null,
+        paymentMethod:useStripe?'stripe':'demo',origin:window.location.origin}});
       /* Card fields are cleared and were never sent to the API. */
       cardNum.value='';cvv.value='';expiry.value='';
       state.booking=res.booking;state.lastEmail=email.value.trim();store.set('ca_last_email',state.lastEmail);
+      if(res.stripe&&res.stripe.checkoutUrl){
+        store.set('ca_pending_payment',{ref:res.booking.ref,lastName:lastNameOf(contactName.value.trim())});
+        toast(t('redirectingStripe'));
+        window.location.href=res.stripe.checkoutUrl;
+        return;
+      }
       if(state.user)refreshMe();
-      renderTicket(res.booking,flow);toast(t('bookingConfirmed')+' · '+res.booking.ref);
+      renderTicket(res.booking,flow,res.email);toast(t('bookingConfirmed')+' · '+res.booking.ref);
       loadNotifications(true);
     }catch(e){toast(e.message);payBtn.disabled=false;}
   });
+  const applyPayMethod=()=>{
+    const useStripe=payStripeRadio.checked&&stripeReady;
+    grid3.classList.toggle('hidden',useStripe);
+    demoNote.classList.toggle('hidden',useStripe);
+    payBtn.textContent=useStripe?t('payWithStripe'):t('payDemo');
+  };
+  payDemoRadio.addEventListener('change',applyPayMethod);
+  payStripeRadio.addEventListener('change',applyPayMethod);
+  applyPayMethod();
   pay.append(payBtn);
   flow.append(pay);
   flow._quoteBox=quoteBox;flow._promo=promo;flow._miles=miles;flow._addons=collectAddons;flow._giftCard=giftCard;
@@ -1210,9 +1277,14 @@ function bookingCard(b,opts){
   left.append(h('h3',null,'Changi Air · '+t('eticket')+' (DEMO)'),
     h('div','ref-big',b.ref),
     h('p','muted',b.contactName+' · '+b.email+' · '+(b.class==='business'?t('business'):t('economy'))));
-  const pill=h('span','pill '+(b.status==='cancelled'?'cancelled':'confirmed'),
-    b.status==='cancelled'?t('statusCancelled'):t('statusConfirmed'));
+  const pill=h('span','pill '+(b.status==='cancelled'?'cancelled':b.status==='pending_payment'?'pending_payment':'confirmed'),
+    b.status==='cancelled'?t('statusCancelled')
+    :b.status==='pending_payment'?t('statusPendingPayment'):t('statusConfirmed'));
   left.append(pill);
+  if(b.paymentProvider||b.paymentStatus)
+    left.append(h('p','muted','💳 '+t('paymentLabel')+': '+(b.paymentProvider||'demo')+' / '+(b.paymentStatus||'demo_paid')));
+  if(b.emailStatus)
+    left.append(h('p','muted','📧 '+t('emailLabel')+': '+(b.emailStatus==='sent'?t('emailSentNote'):t('emailQueuedNote'))));
   if(b.checkedIn)left.append(h('span','pill boarding',' '+t('checkedIn')));
   b.legs.forEach(leg=>{
     left.append(h('p',null,leg.flightNo+' · '+leg.origin+' ('+(leg.originCity||'')+') → '+leg.dest+' ('+(leg.destCity||'')+') · '+
@@ -1247,10 +1319,41 @@ function bookingCard(b,opts){
   wrap.append(actions);
   return wrap;
 }
-function renderTicket(booking,container){
-  container.replaceChildren(h('h2',null,t('bookingConfirmed')),bookingCard(booking,{
+function emailNoteText(email){
+  if(!email)return null;
+  if(email.sent)return t('emailSentNote');
+  if(email.queued)return t('emailQueuedNote');
+  return t('emailAfterPaymentNote');
+}
+function renderTicket(booking,container,email){
+  const title=booking.status==='cancelled'?t('statusCancelled')
+    :booking.status==='pending_payment'?t('statusPendingPayment'):t('bookingConfirmed');
+  container.replaceChildren(h('h2',null,title),bookingCard(booking,{
     onChange:b=>renderTicket(b,container)}));
+  const note=emailNoteText(email);
+  if(note)container.append(h('p','hint','📧 '+note));
   container.scrollIntoView({behavior:'smooth'});
+}
+/* Stripe Checkout return: ?payment=success|cancel&booking=REF&session_id=cs_…
+   The server re-verifies the session (paid + amount + booking ref) before confirming. */
+async function handleStripeReturn(){
+  const params=new URLSearchParams(window.location.search);
+  const payment=params.get('payment');const ref=params.get('booking');
+  if(!payment||!ref)return;
+  const sessionId=params.get('session_id')||'';
+  window.history.replaceState({},'',window.location.pathname);
+  try{
+    const res=await api('stripe_return',{body:{bookingRef:ref,result:payment,sessionId}});
+    store.set('ca_pending_payment',null);
+    state.booking=res.booking;
+    if(res.booking&&res.booking.email){state.lastEmail=res.booking.email;store.set('ca_last_email',state.lastEmail);}
+    showView('search');
+    renderTicket(res.booking,$('flowBox'),res.email);
+    toast(res.cancelled?t('paymentCancelledNote')
+      :res.paid?t('paymentSuccess')+' · '+ref:t('paymentPendingNote'));
+    if(state.user)refreshMe();
+    loadNotifications(true);
+  }catch(e){toast(e.message);}
 }
 function boardingPassCard(pass){
   const wrap=h('div','ticket');
@@ -1562,8 +1665,9 @@ async function loadAdmin(){
       api('admin_crew',{body:{},admin:true}).catch(()=>({roster:[]})),
       api('admin_maintenance',{body:{},admin:true}).catch(()=>({aircraft:[]})),
       api('admin_revenue',{body:{},admin:true}).catch(()=>({revenue:null}))]);
+    if(bookingsRes.integrations)state.integrations=bookingsRes.integrations;
     renderAdmin(box,analyticsRes.analytics,flightsRes.flights,bookingsRes.bookings,bidsRes.bids,chatsRes.threads,
-      crewRes,maintRes,revenueRes.revenue);
+      crewRes,maintRes,revenueRes.revenue,bookingsRes.emailQueue||[]);
   }catch(e){box.replaceChildren(h('p','muted',e.message));}
 }
 function barChart(title,rows,labelKey,valueKey,fmt){
@@ -1579,9 +1683,25 @@ function barChart(title,rows,labelKey,valueKey,fmt){
   if(!rows.length)wrap.append(h('p','muted','—'));
   return wrap;
 }
-function renderAdmin(box,a,flights,bookings,bids,threads,crewData,maintData,revenueData){
+function renderAdmin(box,a,flights,bookings,bids,threads,crewData,maintData,revenueData,emailQueue){
   box.replaceChildren();
   if(state.offline)box.append(h('p','hint',t('offlineAdminNote')));
+  /* Integrations (booleans only — keys are never shown) + email queue */
+  const integ=state.integrations||{};
+  const yn=v=>v?'✅ '+t('configured'):'⚠️ '+t('notConfigured');
+  box.append(h('h3',null,t('integrations')));
+  const iGrid=h('div','stat-grid');
+  const istat=(num,label)=>{const s=h('div','stat');s.append(h('div','num',num),h('div','muted',label));return s;};
+  iGrid.append(
+    istat(yn(integ.stripeConfigured),'Stripe'+(integ.stripeTestMode?' ('+t('testMode')+')':'')),
+    istat(yn(integ.resendConfigured),'Resend email'),
+    istat(yn(integ.emailFromConfigured),'EMAIL_FROM'),
+    istat(String((emailQueue||[]).filter(e=>e.status==='queued').length)+' / '+String((emailQueue||[]).length),
+      t('emailQueueLabel')+' (queued / recent)'));
+  box.append(iGrid);
+  (emailQueue||[]).slice(0,10).forEach(e=>{
+    box.append(h('p','muted','📧 '+(e.bookingRef||'')+' · '+(e.toEmail||'')+' · '+e.status+' · '+(e.detail||'')));
+  });
   box.append(h('h3',null,t('analytics')));
   const grid=h('div','stat-grid');
   const stat=(num,label)=>{const s=h('div','stat');s.append(h('div','num',num),h('div','muted',label));return s;};
@@ -1658,8 +1778,11 @@ function renderAdmin(box,a,flights,bookings,bids,threads,crewData,maintData,reve
     const main=h('div','flight-main');
     main.append(h('strong',null,b.ref+' · '+b.contactName+' · '+b.email),
       h('div','flight-meta',b.legs.map(l=>l.flightNo+' '+l.origin+'→'+l.dest+' '+l.date).join(' · ')+
-        ' · '+money(b.totalSGD)+' · '+b.status));
-    const statusSel=selectEl([{value:'confirmed',label:t('statusConfirmed')},
+        ' · '+money(b.totalSGD)+' · '+b.status+
+        (b.paymentProvider?' · 💳 '+b.paymentProvider+'/'+(b.paymentStatus||''):'')+
+        (b.emailStatus?' · 📧 '+b.emailStatus:'')));
+    const statusSel=selectEl([{value:'pending_payment',label:t('statusPendingPayment')},
+      {value:'confirmed',label:t('statusConfirmed')},
       {value:'cancelled',label:t('statusCancelled')},{value:'completed',label:'Completed'}],b.status);
     row.append(main,statusSel,btn(t('save'),'btn ghost',async()=>{
       try{await api('admin_booking_status',{admin:true,body:{ref:b.ref,status:statusSel.value}});
@@ -2408,7 +2531,9 @@ function init(){
   });
   showView('search');
   /* Detect DB configuration; fall back to offline demo data when unset/unreachable. */
-  api('status').then(res=>{state.aviationstackConfigured=!!res.aviationstackConfigured;state.airlabsConfigured=!!res.airlabsConfigured;setOffline(!res.configured);refreshMe();loadNotifications(true);})
-    .catch(()=>{setOffline(true);refreshMe();loadNotifications(true);});
+  api('status').then(res=>{state.aviationstackConfigured=!!res.aviationstackConfigured;state.airlabsConfigured=!!res.airlabsConfigured;
+      if(res.integrations)state.integrations=res.integrations;
+      setOffline(!res.configured);refreshMe();loadNotifications(true);handleStripeReturn();})
+    .catch(()=>{setOffline(true);refreshMe();loadNotifications(true);handleStripeReturn();});
 }
 document.addEventListener('DOMContentLoaded',init);

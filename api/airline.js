@@ -1,5 +1,6 @@
 'use strict';
-/* Changi Air DEMO API. Demo payment only — card data is never sent here or stored. */
+/* Changi Air DEMO API. Demo-card data is never sent here or stored; Stripe TEST Checkout
+   (when STRIPE_SECRET_KEY is set) is created/verified server-side, keys never returned/logged. */
 const A=require('./_airline');
 
 function send(res,status,obj){res.statusCode=status;res.setHeader('Content-Type','application/json');res.end(JSON.stringify(obj));}
@@ -17,6 +18,25 @@ const str=(v,max)=>String(v==null?'':v).trim().slice(0,max||200);
 
 function alertOut(x){return{id:x.id,email:x.email,origin:x.origin,dest:x.dest,targetSGD:Number(x.target_sgd),
   class:x.class,active:x.active,lastCheckedPrice:x.last_checked_price==null?null:Number(x.last_checked_price),createdAt:x.created_at};}
+/* Refund a deducted gift card once (Stripe cancel/failure, booking cancel). row: bookings row. */
+async function refundGift(p,row){
+  if(!row||!row.gift_card_code||!(Number(row.gift_card_sgd)>0)||row.gift_refunded)return;
+  await p.query(`UPDATE gift_cards SET balance_sgd=balance_sgd+$1,status='active' WHERE code=$2`,
+    [Number(row.gift_card_sgd),row.gift_card_code]);
+  await p.query('UPDATE bookings SET gift_refunded=TRUE WHERE ref=$1',[row.ref]);
+}
+/* Send via Resend when configured; otherwise record a queued row in email_queue. */
+async function queueOrSendEmail(p,opts){
+  const email=await A.sendBookingEmail(opts);
+  const status=email.sent?'sent':'queued';
+  try{
+    await p.query(`INSERT INTO email_queue(booking_ref,to_email,subject,status,detail,provider_id,sent_at)
+      VALUES($1,$2,$3,$4,$5,$6,CASE WHEN $4='sent' THEN now() ELSE NULL END)`,
+      [(opts.booking||{}).ref,(opts.booking||{}).email,email.subject,status,email.note,email.providerId||null]);
+    await p.query('UPDATE bookings SET email_status=$1 WHERE ref=$2',[status,(opts.booking||{}).ref]);
+  }catch(e){/* email bookkeeping is best-effort; booking already confirmed */}
+  return email;
+}
 async function chatMessages(p,threadId){
   const r=await p.query('SELECT * FROM support_messages WHERE thread_id=$1 ORDER BY id LIMIT 200',[threadId]);
   return r.rows.map(x=>({id:x.id,sender:x.sender,name:x.name,body:x.body,createdAt:x.created_at}));}
@@ -31,9 +51,12 @@ async function handle(req,res){
     const input={...q,...body};
 
     if(action==='status'){
+      const integ=A.integrationsStatus();
       payload={ok:true,app:'Changi Air (DEMO)',demo:true,configured:A.dbConfigured(),
         adminConfigured:!!process.env.ADMIN_PASSWORD,aviationstackConfigured:A.providerConfigured('aviationstack'),airlabsConfigured:A.providerConfigured('airlabs'),openskyAuthConfigured:A.openskyAuthConfigured(),
-        note:'Demo airline — not affiliated with Changi Airport or Singapore Airlines. Demo payment, simulated statuses, demo rates.'};
+        integrations:integ,stripeConfigured:integ.stripeConfigured,stripeTestMode:integ.stripeTestMode,
+        resendConfigured:integ.resendConfigured,emailConfigured:integ.emailConfigured,
+        note:'Demo airline — not affiliated with Changi Airport or Singapore Airlines. Demo-card payment or Stripe TEST checkout when configured, simulated statuses, demo rates. No real tickets.'};
       return finish();
     }
     if(action==='guide'){payload={ok:true,guide:A.GUIDE,airports:A.AIRPORTS,demo:true};return finish();}
@@ -121,17 +144,25 @@ async function handle(req,res){
           const found=sm.rows.flatMap(r=>r.seats).find(x=>x.seat===s.seat);
           if(found&&found.taken)throw A.err('Seat '+s.seat+' on '+s.flightNo+' is taken',409);
         }
+        /* Payment: Stripe TEST Checkout when chosen + configured (booking stays
+           pending_payment until the verified return); otherwise existing demo card.
+           Amount is always the server-recomputed quote.totalSGD. */
+        const integ=A.integrationsStatus();
+        const wantStripe=input.paymentMethod==='stripe';
+        const useStripe=wantStripe&&integ.stripeConfigured&&quote.totalSGD>0;
         let ref=A.bookingRef();
         for(let i=0;i<5;i++){const c=await p.query('SELECT 1 FROM bookings WHERE ref=$1',[ref]);if(!c.rows[0])break;ref=A.bookingRef();}
         const ins=await p.query(`INSERT INTO bookings(ref,user_id,contact_name,email,phone,trip_type,class,legs,
-          fare_sgd,taxes_sgd,extras_sgd,total_sgd,promo,miles_used,miles_earned,status,addons,gift_card_code,gift_card_sgd,group_discount_sgd,carbon_kg)
-          VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,'confirmed',$16,$17,$18,$19,$20) RETURNING id`,
+          fare_sgd,taxes_sgd,extras_sgd,total_sgd,promo,miles_used,miles_earned,status,addons,gift_card_code,gift_card_sgd,group_discount_sgd,carbon_kg,
+          payment_status,payment_provider,miles_awarded)
+          VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24) RETURNING id`,
           [ref,user?user.id:null,contactName,email,str(input.phone,30),str(input.tripType,20)||'oneway',quote.class,
            JSON.stringify(quote.legs),quote.fare,quote.taxes,quote.seatFees+quote.extrasTotal+quote.addonsTotal,quote.totalSGD,
-           quote.promo,quote.milesUsed,quote.milesEarned,
+           quote.promo,quote.milesUsed,quote.milesEarned,useStripe?'pending_payment':'confirmed',
            JSON.stringify({...quote.addons,addonDetail:quote.addonDetail,specialAssistance:str((input.addons||{}).specialAssistance,60)||null,
              assistanceNotes:str((input.addons||{}).assistanceNotes,300)||null}),
-           giftCode||null,quote.giftCardUsed,quote.groupDiscount,quote.carbon.totalKg]);
+           giftCode||null,quote.giftCardUsed,quote.groupDiscount,quote.carbon.totalKg,
+           useStripe?'pending':'demo_paid',useStripe?'stripe':'demo',!useStripe]);
         if(giftCode&&quote.giftCardUsed>0){
           await p.query(`UPDATE gift_cards SET balance_sgd=GREATEST(0,balance_sgd-$1),
             status=CASE WHEN balance_sgd-$1<=0 THEN 'redeemed' ELSE status END WHERE code=$2`,[quote.giftCardUsed,giftCode]);}
@@ -145,13 +176,111 @@ async function handle(req,res){
           await p.query('INSERT INTO baggage(tag,booking_ref,passenger_name) VALUES($1,$2,$3) ON CONFLICT(tag) DO NOTHING',
             [tag,ref,str(ps.name,80)]);
         }
-        if(user){
-          await p.query('UPDATE users SET miles=GREATEST(0,miles-$1)+$2 WHERE id=$3',[quote.milesUsed,quote.milesEarned,user.id]);
+        /* Redeemed miles are deducted now (also while Stripe payment is pending, so they
+           cannot be double-spent); earned miles are awarded on confirmation. */
+        if(user&&quote.milesUsed>0){
+          await p.query('UPDATE users SET miles=GREATEST(0,miles-$1) WHERE id=$2',[quote.milesUsed,user.id]);
+        }
+        if(useStripe){
+          try{
+            const checkout=await A.createStripeCheckout({
+              booking:{ref,totalSGD:quote.totalSGD,email,contactName,class:quote.class,legs:quote.legs},
+              origin:input.origin});
+            await p.query('UPDATE bookings SET stripe_session_id=$1 WHERE ref=$2',[checkout.sessionId,ref]);
+            const booking=await A.getBookingFull(p,ref);
+            payload={ok:true,booking,quote,baggageTags:tags,demo:true,demoPayment:false,
+              stripe:{configured:true,testMode:checkout.testMode,sessionId:checkout.sessionId,checkoutUrl:checkout.checkoutUrl},
+              email:{configured:integ.emailConfigured,queued:false,sent:false,
+                note:'Confirmation email sends after Stripe payment completes.'}};
+          }catch(e){
+            const row=(await p.query('SELECT * FROM bookings WHERE ref=$1',[ref])).rows[0];
+            await refundGift(p,row);
+            if(user&&quote.milesUsed>0)
+              await p.query('UPDATE users SET miles=miles+$1 WHERE id=$2',[quote.milesUsed,user.id]);
+            await p.query("UPDATE bookings SET status='cancelled',payment_status='failed' WHERE ref=$1",[ref]);
+            throw e;
+          }
+          break;
+        }
+        if(user&&quote.milesEarned>0){
+          await p.query('UPDATE users SET miles=miles+$1 WHERE id=$2',[quote.milesEarned,user.id]);
         }
         await A.notify(p,{userId:user?user.id:null,email,bookingRef:ref,type:'booking_confirmed',
           title:'Booking confirmed (demo) '+ref,body:'Your Changi Air demo booking '+ref+' is confirmed. Total S$'+quote.totalSGD+'. Demo payment — no real charge.'});
-        const booking=await A.getBookingFull(p,ref);
-        payload={ok:true,booking,quote,baggageTags:tags,demo:true};break;}
+        let booking=await A.getBookingFull(p,ref);
+        const emailResult=await queueOrSendEmail(p,{booking,
+          paymentNote:wantStripe&&!integ.stripeConfigured
+            ?'Stripe is not configured yet, so demo payment was used — no real money was taken.'
+            :wantStripe?'Nothing was left to pay, so no Stripe checkout was needed — no real money was taken.'
+            :'Demo payment was used — no real money was taken.'});
+        booking=await A.getBookingFull(p,ref);
+        payload={ok:true,booking,quote,baggageTags:tags,demo:true,demoPayment:true,
+          stripe:wantStripe?{configured:integ.stripeConfigured,
+            note:integ.stripeConfigured?'Nothing to pay (total S$0) — confirmed without Stripe checkout.'
+              :'Stripe not configured (STRIPE_SECRET_KEY unset) — demo payment used.'}
+            :{configured:integ.stripeConfigured},
+          email:emailResult};break;}
+      case 'stripe_return':
+      case 'stripeReturn':{
+        const ref=str(input.bookingRef||input.booking||input.ref,10).toUpperCase();
+        const result=str(input.result||input.payment,20);
+        const row=(await p.query('SELECT * FROM bookings WHERE ref=$1',[ref])).rows[0];
+        if(!row)throw A.err('Booking not found',404);
+        if(result==='cancel'){
+          if(row.status==='pending_payment'){
+            await refundGift(p,row);
+            if(row.user_id&&row.miles_used>0)
+              await p.query('UPDATE users SET miles=miles+$1 WHERE id=$2',[row.miles_used,row.user_id]);
+            await p.query("UPDATE bookings SET status='cancelled',payment_status='cancelled' WHERE ref=$1",[ref]);
+            await A.notify(p,{userId:row.user_id,email:row.email,bookingRef:ref,type:'booking_cancelled',
+              title:'Stripe checkout cancelled (demo) '+ref,
+              body:'Stripe checkout was cancelled — booking '+ref+' is cancelled and no payment was taken. Gift card / redeemed miles were restored.'});
+            payload={ok:true,cancelled:true,booking:await A.getBookingFull(p,ref),
+              note:'Stripe checkout cancelled — booking cancelled, no payment taken.'};
+          }else{
+            payload={ok:true,cancelled:false,booking:await A.getBookingFull(p,ref),
+              note:'Booking was not pending payment; nothing changed.'};
+          }
+          break;
+        }
+        if(row.status==='confirmed'&&row.payment_status==='paid'){
+          payload={ok:true,paid:true,alreadyConfirmed:true,booking:await A.getBookingFull(p,ref)};break;
+        }
+        if(row.status!=='pending_payment')throw A.err('Booking is not pending payment',409);
+        const sessionId=input.sessionId||input.session_id||row.stripe_session_id;
+        const verified=await A.verifyStripeSession(sessionId);
+        if(!verified.configured)throw A.err(verified.note,503);
+        if(verified.bookingRef&&verified.bookingRef!==row.ref)
+          throw A.err('Stripe session does not match this booking',400);
+        if(row.stripe_session_id&&verified.sessionId!==row.stripe_session_id)
+          throw A.err('Stripe session does not match this booking',400);
+        if(!verified.paid){
+          payload={ok:true,paid:false,booking:await A.getBookingFull(p,ref),
+            stripe:{configured:true,testMode:verified.testMode,paymentStatus:verified.paymentStatus},
+            note:'Stripe payment not completed yet.'};break;
+        }
+        if(verified.amountTotal!=null&&verified.amountTotal!==Math.round(Number(row.total_sgd)*100))
+          throw A.err('Stripe amount does not match booking total',400);
+        if(verified.currency&&verified.currency!=='sgd')
+          throw A.err('Stripe currency does not match booking currency',400);
+        const upd=await p.query(`UPDATE bookings SET status='confirmed',payment_status='paid',
+          stripe_session_id=$1,miles_awarded=TRUE WHERE ref=$2 AND status='pending_payment' RETURNING *`,
+          [verified.sessionId,ref]);
+        if(!upd.rows[0]){ /* concurrent return already confirmed it */
+          payload={ok:true,paid:true,alreadyConfirmed:true,booking:await A.getBookingFull(p,ref)};break;
+        }
+        if(row.user_id&&!row.miles_awarded&&row.miles_earned>0)
+          await p.query('UPDATE users SET miles=miles+$1 WHERE id=$2',[row.miles_earned,row.user_id]);
+        await A.notify(p,{userId:row.user_id,email:row.email,bookingRef:ref,type:'booking_confirmed',
+          title:'Booking confirmed (demo) '+ref,
+          body:'Your Changi Air demo booking '+ref+' is confirmed. Total S$'+Number(row.total_sgd)+'. '+
+            (verified.testMode?'Stripe TEST payment completed — no real money was taken.':'Stripe payment completed.')});
+        let booking=await A.getBookingFull(p,ref);
+        const emailResult=await queueOrSendEmail(p,{booking,
+          paymentNote:verified.testMode?'Stripe TEST payment completed — no real money was taken.'
+            :'Stripe payment completed.'});
+        booking=await A.getBookingFull(p,ref);
+        payload={ok:true,paid:true,testMode:verified.testMode,booking,email:emailResult,demo:true};break;}
       case 'booking':{
         const booking=await A.getBookingFull(p,input.ref);
         if(!booking||!A.bookingMatchesName(booking,input.lastName))throw A.err('Booking not found for that reference + last name',404);
@@ -165,21 +294,32 @@ async function handle(req,res){
         const booking=await A.getBookingFull(p,input.ref);
         if(!booking||!A.bookingMatchesName(booking,input.lastName))throw A.err('Booking not found',404);
         if(booking.status==='cancelled')throw A.err('Already cancelled',409);
-        const refund=A.refundCalc({...booking,fare_sgd:booking.fareSGD,taxes_sgd:booking.taxesSGD,
-          extras_sgd:booking.extrasSGD,total_sgd:booking.totalSGD});
-        await p.query("UPDATE bookings SET status='cancelled',refund_sgd=$1 WHERE ref=$2",[refund.refundSGD,booking.ref]);
-        const owner=await p.query('SELECT user_id,miles_earned,miles_used FROM bookings WHERE ref=$1',[booking.ref]);
-        if(owner.rows[0]&&owner.rows[0].user_id){
+        const owner=(await p.query('SELECT * FROM bookings WHERE ref=$1',[booking.ref])).rows[0];
+        const pending=booking.status==='pending_payment';
+        const refund=pending
+          ?{refundSGD:0,percent:0,reason:'Payment was not completed — no payment was taken.'}
+          :A.refundCalc({...booking,fare_sgd:booking.fareSGD,taxes_sgd:booking.taxesSGD,
+            extras_sgd:booking.extrasSGD,total_sgd:booking.totalSGD});
+        await p.query(pending
+          ?"UPDATE bookings SET status='cancelled',payment_status='cancelled',refund_sgd=$1 WHERE ref=$2"
+          :"UPDATE bookings SET status='cancelled',refund_sgd=$1 WHERE ref=$2",[refund.refundSGD,booking.ref]);
+        await refundGift(p,owner);
+        if(owner&&owner.user_id){
+          /* Earned miles are only reversed if they were actually awarded;
+             redeemed miles are always restored. */
           await p.query('UPDATE users SET miles=GREATEST(0,miles-$1)+$2 WHERE id=$3',
-            [owner.rows[0].miles_earned,owner.rows[0].miles_used,owner.rows[0].user_id]);
+            [owner.miles_awarded?owner.miles_earned:0,owner.miles_used,owner.user_id]);
         }
         await A.notify(p,{email:booking.email,bookingRef:booking.ref,type:'booking_cancelled',
-          title:'Booking cancelled (demo) '+booking.ref,body:'Demo refund S$'+refund.refundSGD+' ('+refund.reason+') No real money moves.'});
+          title:'Booking cancelled (demo) '+booking.ref,body:pending
+            ?'Pending-payment booking cancelled — no payment was taken. Gift card / redeemed miles were restored.'
+            :'Demo refund S$'+refund.refundSGD+' ('+refund.reason+') No real money moves.'});
         payload={ok:true,booking:await A.getBookingFull(p,booking.ref),refund,demo:true};break;}
       case 'checkin':{
         const booking=await A.getBookingFull(p,input.ref);
         if(!booking||!A.bookingMatchesName(booking,input.lastName))throw A.err('Booking not found',404);
         if(booking.status==='cancelled')throw A.err('Booking is cancelled',409);
+        if(booking.status==='pending_payment')throw A.err('Booking is pending payment — complete Stripe checkout first',409);
         if(input.seatChanges&&Array.isArray(input.seatChanges)){
           const rows=await p.query('SELECT ps.id,ps.seats FROM passengers ps JOIN bookings b ON b.id=ps.booking_id WHERE b.ref=$1 ORDER BY ps.id',[booking.ref]);
           for(const ch of input.seatChanges){
@@ -298,6 +438,7 @@ async function handle(req,res){
       case 'upgrade_bid_create':{
         const booking=await A.getBookingFull(p,input.ref);
         if(!booking||!A.bookingMatchesName(booking,input.lastName))throw A.err('Booking not found',404);
+        if(booking.status!=='confirmed')throw A.err('Booking must be confirmed to place an upgrade bid',409);
         if(booking.class==='business')throw A.err('Booking is already business class',409);
         const amount=Math.round(Number(input.amount));
         if(!(amount>=20&&amount<=5000))throw A.err('Bid amount S$20–5000 required',400);
@@ -514,11 +655,15 @@ async function handle(req,res){
         requireAdmin(req);
         const r=await p.query('SELECT ref FROM bookings ORDER BY created_at DESC LIMIT 200');
         const bookings=[];for(const row of r.rows)bookings.push(await A.getBookingFull(p,row.ref));
-        payload={ok:true,bookings};break;}
+        const eq=await p.query(`SELECT id,booking_ref,to_email,subject,status,detail,provider_id,created_at,sent_at
+          FROM email_queue ORDER BY created_at DESC LIMIT 50`).catch(()=>({rows:[]}));
+        payload={ok:true,bookings,integrations:A.integrationsStatus(),
+          emailQueue:eq.rows.map(x=>({id:x.id,bookingRef:x.booking_ref,toEmail:x.to_email,subject:x.subject,
+            status:x.status,detail:x.detail,providerId:x.provider_id,createdAt:x.created_at,sentAt:x.sent_at}))};break;}
       case 'admin_booking_status':{
         requireAdmin(req);
         const st=str(input.status,20);
-        if(!['confirmed','cancelled','completed'].includes(st))throw A.err('Invalid status',400);
+        if(!['confirmed','cancelled','completed','pending_payment'].includes(st))throw A.err('Invalid status',400);
         await p.query('UPDATE bookings SET status=$1 WHERE ref=$2',[st,str(input.ref,10).toUpperCase()]);
         payload={ok:true,booking:await A.getBookingFull(p,input.ref)};break;}
       case 'admin_flight_status':{

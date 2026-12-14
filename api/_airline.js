@@ -1,6 +1,8 @@
 'use strict';
 /* Changi Air — DEMO airline. Not affiliated with Changi Airport / Singapore Airlines.
-   Demo payment only; simulated statuses; demo exchange rates; QR-like codes are not scannable. */
+   Demo-card payment, or Stripe TEST Checkout when STRIPE_SECRET_KEY is set (no real money
+   in test mode); Resend confirmation email when RESEND_API_KEY + EMAIL_FROM are set,
+   otherwise queued. Simulated statuses; demo exchange rates; QR-like codes are not scannable. */
 const crypto = require('crypto');
 
 const AIRPORTS = {
@@ -682,11 +684,13 @@ function isAdmin(req){
   const a=Buffer.from(String(given)),b=Buffer.from(String(expected));
   return a.length===b.length&&crypto.timingSafeEqual(a,b);
 }
-const SECRET_KEYS=/pass(word)?|token|card|cvv|cvc|authorization|bearer|secret|client_?id|session|passport|admin|api_?key|access_?key/i;
+const SECRET_KEYS=/pass(word)?|token|card|cvv|cvc|authorization|bearer|secret|client_?id|session|passport|admin|api_?key|access_?key|stripe|resend|checkout_?url/i;
 function redact(v,depth){
   depth=depth||0;if(depth>6)return '[truncated]';
   if(Array.isArray(v))return v.slice(0,50).map(x=>redact(x,depth+1));
-  if(v&&typeof v==='object'){const o={};for(const k of Object.keys(v)){o[k]=SECRET_KEYS.test(k)?'[redacted]':redact(v[k],depth+1);}return o;}
+  if(v&&typeof v==='object'){const o={};for(const k of Object.keys(v)){
+    // Integration booleans (stripeConfigured, emailConfigured, stripeTestMode…) are safe to show.
+    o[k]=(SECRET_KEYS.test(k)&&!(typeof v[k]==='boolean'&&/Configured$|TestMode$/.test(k)))?'[redacted]':redact(v[k],depth+1);}return o;}
   if(typeof v==='string'&&v.length>500)return v.slice(0,500)+'…';
   return v;
 }
@@ -730,6 +734,110 @@ function baggageTimeline(tag,booking,now,storedStatus){
     note:'Demo: status also auto-advances with flight time (loaded 1h before departure, in transit at departure, arrived after landing, on belt +30 min). Use Advance status to move it now.',
     simulated:true,demo:true};
 }
+
+/* ---- Stripe (test mode) + Resend integrations: env-ready, keys never exposed/logged ---- */
+function integrationsStatus(env){env=env||process.env;
+  const stripeKey=String(env.STRIPE_SECRET_KEY||'').trim();
+  const resendKey=String(env.RESEND_API_KEY||'').trim();
+  const emailFrom=String(env.EMAIL_FROM||'').trim();
+  return {stripeConfigured:!!stripeKey,stripeTestMode:stripeKey.startsWith('sk_test_'),
+    resendConfigured:!!resendKey,emailFromConfigured:!!emailFrom,
+    emailConfigured:!!(resendKey&&emailFrom)};}
+function safeOrigin(origin){try{const u=new URL(String(origin||''));
+    if(u.protocol==='https:'||u.hostname==='localhost'||u.hostname==='127.0.0.1')return u.origin;}catch(e){}
+  return 'https://changi-air.vercel.app';}
+function stripSecrets(text,env){let out=String(text||'');
+  for(const k of ['STRIPE_SECRET_KEY','RESEND_API_KEY']){const v=String((env||process.env)[k]||'').trim();
+    if(v)out=out.split(v).join('[redacted]');}
+  return out.replace(/sk_(test|live)_[A-Za-z0-9]+/g,'[redacted]').replace(/re_[A-Za-z0-9_]+/g,'[redacted]');}
+function escHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+/* booking: {ref,totalSGD,email,contactName,class,legs}. Amount is the server-recomputed
+   quote total (SGD); the client never supplies the amount. */
+async function createStripeCheckout(opts){opts=opts||{};const env=opts.env||process.env;
+  const key=String(env.STRIPE_SECRET_KEY||'').trim();
+  if(!key)return {configured:false,demoPayment:true,
+    note:'Stripe not configured (STRIPE_SECRET_KEY unset) — demo payment used. Free test mode: dashboard.stripe.com/test/apikeys'};
+  const booking=opts.booking||{};const total=Number(booking.totalSGD);
+  if(!(total>0))return {configured:true,skipped:true,note:'Nothing to pay (total S$0).'};
+  const origin=safeOrigin(opts.origin);
+  const legs=booking.legs||[];
+  const route=legs.length?legs[0].origin+' → '+legs[legs.length-1].dest:'';
+  const params=new URLSearchParams();
+  params.set('mode','payment');
+  params.set('success_url',origin+'/?payment=success&booking='+encodeURIComponent(booking.ref||'')+'&session_id={CHECKOUT_SESSION_ID}');
+  params.set('cancel_url',origin+'/?payment=cancel&booking='+encodeURIComponent(booking.ref||''));
+  if(booking.email)params.set('customer_email',booking.email);
+  params.set('client_reference_id',String(booking.ref||''));
+  params.set('metadata[booking_ref]',String(booking.ref||''));
+  params.set('payment_intent_data[metadata][booking_ref]',String(booking.ref||''));
+  params.set('line_items[0][quantity]','1');
+  params.set('line_items[0][price_data][currency]','sgd');
+  params.set('line_items[0][price_data][unit_amount]',String(Math.round(total*100)));
+  params.set('line_items[0][price_data][product_data][name]',
+    ('Changi Air (demo) '+route+' '+(booking.class||'economy')).slice(0,120));
+  params.set('line_items[0][price_data][product_data][description]',
+    ('Booking '+(booking.ref||'')+(legs[0]?' · '+legs[0].flightNo+' '+legs[0].date:'')+
+     (key.startsWith('sk_test_')?' · Stripe TEST mode (no real money, no real ticket)':' · demo airline, no real ticket')).slice(0,250));
+  const fetchImpl=opts.fetchImpl||fetch;
+  const r=await fetchImpl('https://api.stripe.com/v1/checkout/sessions',{method:'POST',
+    headers:{Authorization:'Bearer '+key,'Content-Type':'application/x-www-form-urlencoded'},
+    body:params.toString(),signal:AbortSignal.timeout(15000)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok||!j.url)throw err('Stripe checkout failed: '+
+    stripSecrets((j.error&&j.error.message)||('HTTP '+r.status),env),502);
+  return {configured:true,testMode:key.startsWith('sk_test_'),sessionId:j.id,checkoutUrl:j.url};}
+async function verifyStripeSession(sessionId,opts){opts=opts||{};const env=opts.env||process.env;
+  const key=String(env.STRIPE_SECRET_KEY||'').trim();
+  if(!key)return {configured:false,paid:false,note:'Stripe not configured (STRIPE_SECRET_KEY unset).'};
+  if(!/^cs_[A-Za-z0-9_]+$/.test(String(sessionId||'')))throw err('Invalid Stripe session id',400);
+  const fetchImpl=opts.fetchImpl||fetch;
+  const r=await fetchImpl('https://api.stripe.com/v1/checkout/sessions/'+encodeURIComponent(sessionId),
+    {headers:{Authorization:'Bearer '+key},signal:AbortSignal.timeout(15000)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw err('Stripe session check failed: '+
+    stripSecrets((j.error&&j.error.message)||('HTTP '+r.status),env),502);
+  return {configured:true,testMode:key.startsWith('sk_test_'),sessionId:j.id,
+    paid:j.payment_status==='paid',paymentStatus:j.payment_status||null,status:j.status||null,
+    amountTotal:j.amount_total,currency:j.currency,
+    bookingRef:(j.metadata&&j.metadata.booking_ref)||j.client_reference_id||null};}
+/* booking: getBookingFull shape {ref,contactName,email,class,legs,totalSGD,milesEarned,passengers}. */
+function bookingEmailContent(opts){const b=opts.booking||{};
+  const subject='Changi Air (demo) booking confirmed — '+(b.ref||'');
+  const lines=['Hello '+(b.contactName||'traveller')+',','',
+    'Your Changi Air demo booking is confirmed.','',
+    'Booking reference: '+(b.ref||''),
+    'Class: '+(b.class||'economy')];
+  (b.legs||[]).forEach(l=>lines.push(l.flightNo+' · '+l.origin+' → '+l.dest+' · '+l.date+
+    ' · '+l.depTime+' → '+l.arrTime+' · Terminal '+l.terminal+' · Gate '+l.gate));
+  (b.passengers||[]).forEach(p=>lines.push('Passenger: '+p.name+
+    ((p.seats||[]).length?' · Seat '+(p.seats.map(s=>s.flightNo+' '+s.seat).join(', ')):'')+
+    (p.baggageTag?' · Bag tag '+p.baggageTag:'')));
+  lines.push('Total: S$'+Number(b.totalSGD||0).toFixed(2));
+  if(b.milesEarned)lines.push('Loyalty miles earned: +'+b.milesEarned);
+  lines.push('','Changi Air is a fictional demo airline — no real ticket is issued. '+
+    (opts.paymentNote||'No real payment was taken.'));
+  const text=lines.filter(x=>x!=='').join('\n');
+  const html='<div style="font-family:system-ui,sans-serif;line-height:1.6"><h2>'+escHtml(subject)+'</h2>'+
+    lines.filter(Boolean).map(l=>'<p>'+escHtml(l)+'</p>').join('')+'</div>';
+  return {subject,text,html};}
+async function sendBookingEmail(opts){opts=opts||{};const env=opts.env||process.env;
+  const key=String(env.RESEND_API_KEY||'').trim();const from=String(env.EMAIL_FROM||'').trim();
+  const content=bookingEmailContent(opts);const to=(opts.booking||{}).email;
+  if(!key||!from)return {configured:false,queued:true,sent:false,subject:content.subject,
+    note:'queued — no mail provider configured (set RESEND_API_KEY + EMAIL_FROM; Resend free tier available)'};
+  if(!/.+@.+\..+/.test(to||''))return {configured:true,queued:true,sent:false,subject:content.subject,note:'queued — contact email invalid'};
+  try{const fetchImpl=opts.fetchImpl||fetch;
+    const r=await fetchImpl('https://api.resend.com/emails',{method:'POST',
+      headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
+      body:JSON.stringify({from,to:[to],subject:content.subject,html:content.html,text:content.text}),
+      signal:AbortSignal.timeout(15000)});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)return {configured:true,queued:true,sent:false,subject:content.subject,
+      note:'queued — Resend send failed: '+stripSecrets(j.message||j.name||('HTTP '+r.status),env)};
+    return {configured:true,queued:false,sent:true,subject:content.subject,providerId:j.id||null,
+      note:'Confirmation email sent via Resend.'};
+  }catch(e){return {configured:true,queued:true,sent:false,subject:content.subject,
+    note:'queued — Resend unreachable: '+stripSecrets(e.message,env)};}}
 
 /* ---------- DB ---------- */
 let pool=null,dbReady=null;
@@ -790,6 +898,18 @@ async function ensureDb(){
       await p.query(`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS gift_card_sgd NUMERIC DEFAULT 0`);
       await p.query(`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS group_discount_sgd NUMERIC DEFAULT 0`);
       await p.query(`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS carbon_kg INT DEFAULT 0`);
+      await p.query(`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS payment_status TEXT DEFAULT 'demo_paid'`);
+      await p.query(`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS payment_provider TEXT DEFAULT 'demo'`);
+      await p.query(`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS stripe_session_id TEXT`);
+      await p.query(`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS email_status TEXT`);
+      await p.query(`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS miles_awarded BOOLEAN`);
+      await p.query(`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS gift_refunded BOOLEAN DEFAULT FALSE`);
+      /* Legacy confirmed bookings already had miles awarded at booking time. */
+      await p.query(`UPDATE bookings SET miles_awarded=TRUE WHERE miles_awarded IS NULL AND status='confirmed'`);
+      await p.query(`CREATE TABLE IF NOT EXISTS email_queue(
+        id SERIAL PRIMARY KEY, booking_ref TEXT, to_email TEXT, subject TEXT,
+        status TEXT, detail TEXT, provider_id TEXT,
+        created_at TIMESTAMPTZ DEFAULT now(), sent_at TIMESTAMPTZ)`);
       await p.query(`CREATE TABLE IF NOT EXISTS upgrade_bids(
         id SERIAL PRIMARY KEY, booking_ref TEXT NOT NULL, email TEXT, amount_sgd NUMERIC NOT NULL,
         status TEXT DEFAULT 'pending', created_at TIMESTAMPTZ DEFAULT now(), decided_at TIMESTAMPTZ)`);
@@ -831,7 +951,7 @@ async function allFlights(p){
   return r.rows;
 }
 async function bookedSeats(p){
-  const r=await p.query(`SELECT ps.seats FROM passengers ps JOIN bookings b ON b.id=ps.booking_id WHERE b.status='confirmed'`);
+  const r=await p.query(`SELECT ps.seats FROM passengers ps JOIN bookings b ON b.id=ps.booking_id WHERE b.status IN('confirmed','pending_payment')`);
   const out=[];for(const row of r.rows){for(const s of (row.seats||[]))out.push(s);}
   return out;
 }
@@ -866,6 +986,7 @@ async function getBookingFull(p,ref){
     fareSGD:Number(bk.fare_sgd),taxesSGD:Number(bk.taxes_sgd),extrasSGD:Number(bk.extras_sgd),
     totalSGD:Number(bk.total_sgd),promo:bk.promo,milesUsed:bk.miles_used,milesEarned:bk.miles_earned,
     refundSGD:bk.refund_sgd==null?null:Number(bk.refund_sgd),createdAt:bk.created_at,addons:bk.addons||{},giftCardSGD:Number(bk.gift_card_sgd||0),groupDiscountSGD:Number(bk.group_discount_sgd||0),carbonKg:bk.carbon_kg||0,
+    paymentStatus:bk.payment_status||'demo_paid',paymentProvider:bk.payment_provider||'demo',emailStatus:bk.email_status||null,
     passengers:ps.rows.map(x=>({name:x.name,dob:x.dob,meal:x.meal,seats:x.seats,extraBag:x.extra_bag,
       lounge:x.lounge,baggageTag:x.baggage_tag})),demo:true};
 }
@@ -886,19 +1007,21 @@ async function searchFlights(p,legs,cls){
   });
 }
 async function analytics(p){
-  const tot=await p.query(`SELECT COUNT(*)::int AS bookings, COALESCE(SUM(total_sgd),0)::float AS revenue,
-    COUNT(*) FILTER (WHERE status='cancelled')::int AS cancelled FROM bookings`);
+  const tot=await p.query(`SELECT COUNT(*)::int AS bookings,
+    COALESCE(SUM(total_sgd) FILTER (WHERE status NOT IN('cancelled','pending_payment')),0)::float AS revenue,
+    COUNT(*) FILTER (WHERE status='cancelled')::int AS cancelled,
+    COUNT(*) FILTER (WHERE status='pending_payment')::int AS pending_payment FROM bookings`);
   const byRoute=await p.query(`SELECT (legs->0->>'origin')||'-'||(legs->0->>'dest') AS route,
-    COUNT(*)::int AS n, COALESCE(SUM(total_sgd),0)::float AS revenue FROM bookings GROUP BY 1 ORDER BY n DESC`);
+    COUNT(*)::int AS n, COALESCE(SUM(total_sgd) FILTER (WHERE status NOT IN('cancelled','pending_payment')),0)::float AS revenue FROM bookings GROUP BY 1 ORDER BY n DESC`);
   const byDay=await p.query(`SELECT to_char(created_at,'YYYY-MM-DD') AS day, COUNT(*)::int AS n,
-    COALESCE(SUM(total_sgd),0)::float AS revenue FROM bookings GROUP BY 1 ORDER BY 1 DESC LIMIT 14`);
+    COALESCE(SUM(total_sgd) FILTER (WHERE status NOT IN('cancelled','pending_payment')),0)::float AS revenue FROM bookings GROUP BY 1 ORDER BY 1 DESC LIMIT 14`);
   const pax=await p.query('SELECT COUNT(*)::int AS n FROM passengers');
   const flights=await p.query('SELECT COUNT(*)::int AS n FROM flights WHERE active=TRUE');
   const capacityPerDay=flights.rows[0].n*172;
   const extraCounts={};
   for(const [k,q] of [['upgradeBids','SELECT COUNT(*)::int AS n FROM upgrade_bids'],['giftCards','SELECT COUNT(*)::int AS n FROM gift_cards'],['priceAlerts','SELECT COUNT(*)::int AS n FROM price_alerts WHERE active=TRUE'],['supportThreads','SELECT COUNT(DISTINCT thread_id)::int AS n FROM support_messages'],['dutyFreeOrders','SELECT COUNT(*)::int AS n FROM duty_free_orders'],['loungeBookings','SELECT COUNT(*)::int AS n FROM lounge_bookings']]){
     try{extraCounts[k]=(await p.query(q)).rows[0].n;}catch(e){extraCounts[k]=0;}}
-  return {...extraCounts,bookings:tot.rows[0].bookings,revenueSGD:tot.rows[0].revenue,cancelled:tot.rows[0].cancelled,
+  return {...extraCounts,bookings:tot.rows[0].bookings,revenueSGD:tot.rows[0].revenue,cancelled:tot.rows[0].cancelled,pendingPayment:tot.rows[0].pending_payment||0,integrations:integrationsStatus(),
     passengers:pax.rows[0].n,flights:flights.rows[0].n,
     loadFactorPct:capacityPerDay?Math.min(100,Math.round(pax.rows[0].n/Math.max(1,capacityPerDay)*1000)/10):0,
     byRoute:byRoute.rows,byDay:byDay.rows.reverse(),demo:true};
@@ -908,4 +1031,5 @@ module.exports={AIRPORTS,ROUTE_DATA,PROMOS,RATES,MEALS,EXTRAS,GUIDE,SEED,HOTELS,
   seatFee,seatMap,enrichFlight,milesForLegs,tierFor,computeQuote,refundCalc,bookingRef,baggageTag,
   hashPassword,verifyPassword,newSessionToken,hashToken,isAdmin,redact,err,simulatedStatus,baggageTimeline,BAG_STEPS,
   dbConfigured,getPool,ensureDb,allFlights,bookedSeats,notify,logApi,sessionUser,publicUser,
-  getBookingFull,bookingMatchesName,lastNameOf,searchFlights,analytics,addMinutesToTime};
+  getBookingFull,bookingMatchesName,lastNameOf,searchFlights,analytics,addMinutesToTime,
+  integrationsStatus,createStripeCheckout,verifyStripeSession,sendBookingEmail,bookingEmailContent,safeOrigin,stripSecrets};
