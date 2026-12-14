@@ -1,0 +1,97 @@
+'use strict';
+/* Changi Air DEMO MCP endpoint (JSON-RPC). Demo data only; no secrets in responses. */
+const A=require('./_airline');
+
+const TOOLS=[
+  {name:'search_flights',description:'Search Changi Air demo flights for legs [{origin,dest,date}] and class economy|business.',
+   inputSchema:{type:'object',properties:{legs:{type:'array'},class:{type:'string'}},required:['legs']}},
+  {name:'get_flight_status',description:'Simulated flight status board for a date (YYYY-MM-DD, default today).',
+   inputSchema:{type:'object',properties:{date:{type:'string'}}}},
+  {name:'get_booking',description:'Get a demo booking by ref + last name.',
+   inputSchema:{type:'object',properties:{ref:{type:'string'},lastName:{type:'string'}},required:['ref','lastName']}},
+  {name:'list_bookings',description:'List demo bookings (admin password required via x-admin-password header or adminPassword arg).',
+   inputSchema:{type:'object',properties:{adminPassword:{type:'string'}}}},
+  {name:'get_airport_guide',description:'Changi terminals/Jewel general-info demo guide.',
+   inputSchema:{type:'object',properties:{}}},
+  {name:'get_analytics',description:'Demo analytics: bookings, revenue, load factor (admin required).',
+   inputSchema:{type:'object',properties:{adminPassword:{type:'string'}}}},
+  {name:'check_in',description:'Check in a demo booking by ref + last name; returns boarding passes.',
+   inputSchema:{type:'object',properties:{ref:{type:'string'},lastName:{type:'string'}},required:['ref','lastName']}},
+  {name:'get_loyalty',description:'Loyalty account by email (admin required). No password data returned.',
+   inputSchema:{type:'object',properties:{email:{type:'string'},adminPassword:{type:'string'}},required:['email']}}
+];
+function rpcError(res,id,code,message){
+  res.statusCode=200;res.setHeader('Content-Type','application/json');
+  res.end(JSON.stringify({jsonrpc:'2.0',id:id==null?null:id,error:{code,message}}));
+}
+function rpcOk(res,id,result){
+  res.statusCode=200;res.setHeader('Content-Type','application/json');
+  res.end(JSON.stringify({jsonrpc:'2.0',id:id==null?null:id,result}));
+}
+function textResult(obj){return{content:[{type:'text',text:JSON.stringify(A.redact(obj),null,2)}],structuredContent:A.redact(obj)};}
+async function readBody(req){
+  if(req.body&&typeof req.body==='object')return req.body;
+  let data='';for await(const c of req)data+=c;
+  return data?JSON.parse(data):{};
+}
+function adminOk(req,args){
+  const fake={headers:{'x-admin-password':(req.headers&&req.headers['x-admin-password'])||(args&&args.adminPassword)||''}};
+  return A.isAdmin(fake);
+}
+
+async function handle(req,res){
+  let msg={};
+  try{msg=await readBody(req);}catch(e){return rpcError(res,null,-32700,'Parse error');}
+  const id=msg.id;
+  if(msg.method==='tools/list')return rpcOk(res,id,{tools:TOOLS});
+  if(msg.method==='initialize')return rpcOk(res,id,{protocolVersion:'2024-11-05',
+    serverInfo:{name:'changi-air-demo',version:'1.0.0'},capabilities:{tools:{}}});
+  if(msg.method==='ping')return rpcOk(res,id,{});
+  if(msg.method!=='tools/call')return rpcError(res,id,-32601,'Method not found: '+msg.method);
+  const name=msg.params&&msg.params.name;const args=(msg.params&&msg.params.arguments)||{};
+  const tool=TOOLS.find(t=>t.name===name);
+  if(!tool)return rpcError(res,id,-32602,'Unknown tool: '+name);
+  for(const reqField of (tool.inputSchema.required||[])){
+    if(args[reqField]==null||args[reqField]==='')return rpcError(res,id,-32602,'Missing required argument: '+reqField);
+  }
+  const needsAdmin=['list_bookings','get_analytics','get_loyalty'].includes(name);
+  if(needsAdmin&&!adminOk(req,args))return rpcError(res,id,-32001,'Admin authentication required');
+  if(name==='get_airport_guide')return rpcOk(res,id,textResult({guide:A.GUIDE,demo:true}));
+  if(!A.dbConfigured())return rpcError(res,id,-32002,'Database not configured (DATABASE_URL unset)');
+  try{
+    const p=await A.ensureDb();
+    switch(name){
+      case 'search_flights':{
+        const results=await A.searchFlights(p,args.legs,args.class==='business'?'business':'economy');
+        return rpcOk(res,id,textResult({results,demo:true}));}
+      case 'get_flight_status':{
+        const date=A.validDate(args.date)?args.date:new Date().toISOString().slice(0,10);
+        const flights=await A.allFlights(p);
+        return rpcOk(res,id,textResult({date,flights:flights.map(f=>A.simulatedStatus(f,date)),simulated:true}));}
+      case 'get_booking':{
+        const booking=await A.getBookingFull(p,args.ref);
+        if(!booking||!A.bookingMatchesName(booking,args.lastName))return rpcError(res,id,-32602,'Booking not found for ref + last name');
+        return rpcOk(res,id,textResult({booking}));}
+      case 'list_bookings':{
+        const r=await p.query('SELECT ref FROM bookings ORDER BY created_at DESC LIMIT 100');
+        const bookings=[];for(const row of r.rows)bookings.push(await A.getBookingFull(p,row.ref));
+        return rpcOk(res,id,textResult({bookings}));}
+      case 'get_analytics':return rpcOk(res,id,textResult({analytics:await A.analytics(p)}));
+      case 'check_in':{
+        const booking=await A.getBookingFull(p,args.ref);
+        if(!booking||!A.bookingMatchesName(booking,args.lastName))return rpcError(res,id,-32602,'Booking not found for ref + last name');
+        if(booking.status==='cancelled')return rpcError(res,id,-32602,'Booking is cancelled');
+        await p.query('UPDATE bookings SET checked_in=TRUE WHERE ref=$1',[booking.ref]);
+        const updated=await A.getBookingFull(p,booking.ref);
+        return rpcOk(res,id,textResult({booking:updated,note:'Demo check-in; real window opens 48h before departure.'}));}
+      case 'get_loyalty':{
+        const r=await p.query('SELECT id,email,name,miles FROM users WHERE email=$1',[String(args.email).toLowerCase()]);
+        if(!r.rows[0])return rpcError(res,id,-32602,'No loyalty account for that email');
+        return rpcOk(res,id,textResult({user:A.publicUser(r.rows[0])}));}
+      default:return rpcError(res,id,-32602,'Unknown tool: '+name);
+    }
+  }catch(e){return rpcError(res,id,-32000,e.message||'Server error');}
+}
+module.exports=handle;
+module.exports.default=handle;
+module.exports.TOOLS=TOOLS;

@@ -1,0 +1,8 @@
+{
+  "name": "changi-air-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Changi Air — DEMO airline booking app (not affiliated with Changi Airport or Singapore Airlines). Demo payment and simulated statuses only.",
+  "engines": { "node": ">=18" },
+  "dependencies": { "pg": "^8.13.1" }
+}

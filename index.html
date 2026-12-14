@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Changi Air — DEMO Airline Booking</title>
+<meta name="description" content="Changi Air demo airline booking app. Not affiliated with Changi Airport or Singapore Airlines. Demo payment and simulated statuses only.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand" id="brandHome" role="button" tabindex="0">
+    <span class="brand-mark" aria-hidden="true">✈</span>
+    <span class="brand-text"><strong>Changi Air</strong><small data-i18n="demoAirline">DEMO airline</small></span>
+  </div>
+  <nav class="topnav" id="topNav" aria-label="Main"></nav>
+  <div class="top-actions">
+    <select id="currencySel" aria-label="Currency">
+      <option value="SGD">SGD</option><option value="USD">USD</option><option value="EUR">EUR</option>
+      <option value="GBP">GBP</option><option value="MMK">MMK</option><option value="JPY">JPY</option><option value="AUD">AUD</option>
+    </select>
+    <button id="langBtn" class="icon-btn" type="button">မြန်မာ</button>
+    <button id="darkBtn" class="icon-btn" type="button" aria-label="Dark mode">🌙</button>
+    <button id="notifBtn" class="icon-btn" type="button" aria-label="Notifications">🔔<span id="notifCount" class="badge hidden">0</span></button>
+    <button id="accountBtn" class="icon-btn" type="button" data-i18n="account">Account</button>
+  </div>
+</header>
+
+<div class="demo-banner" data-i18n="demoBanner">DEMO ONLY — Changi Air is a fictional demo airline, not affiliated with Changi Airport or Singapore Airlines. Demo payment, simulated flight statuses, demo exchange rates. No real tickets are issued.</div>
+<div id="offlineBanner" class="offline-banner hidden" data-i18n="offlineBanner">Offline demo mode: database not configured/reachable, so bundled demo data + this browser's local storage are used. Bookings are stored only on this device.</div>
+
+<main id="main">
+  <!-- SEARCH -->
+  <section id="view-search" class="view">
+    <div class="hero glass">
+      <h1 data-i18n="heroTitle">Fly the Jewel way — in demo</h1>
+      <p data-i18n="heroSub">Singapore hub to London, Yangon, Bangkok, Kuala Lumpur, Hong Kong, Tokyo, Sydney and Dubai. Demo fares in SGD.</p>
+      <div class="trip-tabs" role="tablist">
+        <button type="button" class="trip-tab active" data-trip="oneway" data-i18n="oneWay">One-way</button>
+        <button type="button" class="trip-tab" data-trip="roundtrip" data-i18n="roundTrip">Round-trip</button>
+        <button type="button" class="trip-tab" data-trip="multicity" data-i18n="multiCity">Multi-city</button>
+      </div>
+      <div id="legsBox"></div>
+      <button type="button" id="addLegBtn" class="btn ghost hidden" data-i18n="addLeg">+ Add leg</button>
+      <div class="search-row">
+        <label><span data-i18n="passengers">Passengers</span>
+          <select id="paxCount"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+        <label><span data-i18n="cabinClass">Class</span>
+          <select id="cabinClass"><option value="economy" data-i18n="economy">Economy</option><option value="business" data-i18n="business">Business</option></select></label>
+        <button type="button" id="searchBtn" class="btn primary big" data-i18n="searchFlights">Search flights</button>
+        <button type="button" id="calendarBtn" class="btn ghost" data-i18n="priceCalendar">Price calendar</button>
+      </div>
+      <p class="hint" data-i18n="promoHint">Demo promos: CHANGI10 = 10% off fare · JEWEL15 = 15% off · MILES2X = double miles</p>
+    </div>
+
+    <div id="calendarBox" class="card hidden">
+      <div class="card-head"><h2 data-i18n="priceCalendar">Price calendar</h2>
+        <input type="month" id="calMonth"><span id="calRoute" class="muted"></span></div>
+      <p class="hint" data-i18n="calendarHint">Cheapest demo fare per day. Tap a day to search it.</p>
+      <div id="calendarGrid" class="calendar-grid"></div>
+    </div>
+
+    <div id="resultsBox"></div>
+    <div id="flowBox"></div>
+  </section>
+
+  <!-- STATUS -->
+  <section id="view-status" class="view hidden">
+    <div class="card">
+      <div class="card-head"><h2 data-i18n="flightStatus">Flight status board</h2>
+        <span class="muted" data-i18n="simulatedNote">Simulated statuses — demo only</span>
+        <button type="button" id="statusRefresh" class="btn ghost" data-i18n="refresh">Refresh</button></div>
+      <p class="hint"><span data-i18n="autoRefresh">Auto-refreshes every 60 seconds.</span> <span id="statusUpdated"></span></p>
+      <div class="table-wrap"><table class="tbl"><thead><tr>
+        <th data-i18n="flight">Flight</th><th data-i18n="route">Route</th><th data-i18n="departure">Departure</th>
+        <th data-i18n="arrival">Arrival</th><th data-i18n="terminal">Terminal</th><th data-i18n="gate">Gate</th><th data-i18n="status">Status</th>
+      </tr></thead><tbody id="statusBody"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- MY TRIPS -->
+  <section id="view-trips" class="view hidden">
+    <div class="card">
+      <h2 data-i18n="myBookings">My bookings</h2>
+      <div class="form-grid">
+        <label><span data-i18n="bookingRef">Booking reference</span><input id="lookupRef" maxlength="6" placeholder="ABC123"></label>
+        <label><span data-i18n="lastName">Last name</span><input id="lookupLast" placeholder="Aung"></label>
+        <button type="button" id="lookupBtn" class="btn primary" data-i18n="findBooking">Find booking</button>
+      </div>
+      <div id="myBookingsBox"></div>
+      <div id="lookupResult"></div>
+    </div>
+  </section>
+
+  <!-- CHECK-IN -->
+  <section id="view-checkin" class="view hidden">
+    <div class="card">
+      <h2 data-i18n="onlineCheckin">Online check-in</h2>
+      <p class="hint" data-i18n="checkinWindow">Check-in normally opens 48 hours before departure. In this demo you may check in anytime.</p>
+      <div class="form-grid">
+        <label><span data-i18n="bookingRef">Booking reference</span><input id="ciRef" maxlength="6" placeholder="ABC123"></label>
+        <label><span data-i18n="lastName">Last name</span><input id="ciLast" placeholder="Aung"></label>
+        <button type="button" id="ciFindBtn" class="btn ghost" data-i18n="findBooking">Find booking</button>
+        <button type="button" id="ciBtn" class="btn primary" data-i18n="checkInNow">Check in now</button>
+      </div>
+      <div id="ciSeatBox"></div>
+      <div id="boardingBox"></div>
+    </div>
+  </section>
+
+  <!-- BAGGAGE -->
+  <section id="view-baggage" class="view hidden">
+    <div class="card">
+      <h2 data-i18n="baggageTracking">Baggage tracking</h2>
+      <p class="hint" data-i18n="baggageHint">Enter the tag number from your e-ticket (simulated timeline, demo).</p>
+      <div class="form-grid">
+        <label><span data-i18n="bagTag">Baggage tag</span><input id="bagTagInput" placeholder="CA123456"></label>
+        <button type="button" id="bagBtn" class="btn primary" data-i18n="track">Track</button>
+      </div>
+      <div id="bagResult"></div>
+    </div>
+  </section>
+
+  <!-- GUIDE -->
+  <section id="view-guide" class="view hidden">
+    <div class="card">
+      <h2 data-i18n="airportGuide">Airport guide — Changi &amp; Jewel</h2>
+      <p class="hint" data-i18n="guideHint">General information only (demo guide). Always check official airport sources before travel.</p>
+      <div id="guideGrid" class="guide-grid"></div>
+      <h3 data-i18n="currencyConverter">Currency converter (demo rates)</h3>
+      <div class="form-grid">
+        <label><span>SGD</span><input id="fxAmount" type="number" value="100" min="0"></label>
+        <label><span data-i18n="toCurrency">To</span>
+          <select id="fxTo"><option>USD</option><option>EUR</option><option>GBP</option><option>MMK</option><option>JPY</option><option>AUD</option></select></label>
+        <div id="fxResult" class="fx-result"></div>
+      </div>
+      <p class="hint" data-i18n="demoRates">Demo exchange rates — not live market rates.</p>
+    </div>
+  </section>
+
+  <!-- ACCOUNT -->
+  <section id="view-account" class="view hidden">
+    <div class="card" id="authCard">
+      <h2 data-i18n="loyaltyAccount">Loyalty account</h2>
+      <p class="hint" data-i18n="loyaltyHint">Earn miles on every demo booking (distance-based). 100 miles = S$1 off, up to 30% of fare. Silver at 15,000 miles, Gold at 50,000.</p>
+      <div class="form-grid">
+        <label><span data-i18n="fullName">Full name</span><input id="authName" autocomplete="name"></label>
+        <label><span data-i18n="email">Email</span><input id="authEmail" type="email" autocomplete="email"></label>
+        <label><span data-i18n="password">Password</span><input id="authPass" type="password" autocomplete="current-password"></label>
+      </div>
+      <div class="row-gap">
+        <button type="button" id="loginBtn" class="btn primary" data-i18n="login">Log in</button>
+        <button type="button" id="registerBtn" class="btn ghost" data-i18n="register">Register</button>
+        <button type="button" id="logoutBtn" class="btn ghost hidden" data-i18n="logout">Log out</button>
+      </div>
+      <div id="accountBox"></div>
+    </div>
+  </section>
+
+  <!-- REVIEWS -->
+  <section id="view-reviews" class="view hidden">
+    <div class="card">
+      <h2 data-i18n="reviews">Route reviews</h2>
+      <div class="form-grid">
+        <label><span data-i18n="route">Route</span><select id="reviewRoute"></select></label>
+        <label><span data-i18n="rating">Rating</span>
+          <select id="reviewRating"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
+        <label><span data-i18n="yourName">Your name</span><input id="reviewName"></label>
+        <label class="wide"><span data-i18n="comment">Comment</span><input id="reviewComment" maxlength="500"></label>
+        <button type="button" id="reviewAddBtn" class="btn primary" data-i18n="addReview">Add review</button>
+      </div>
+      <div id="reviewSummary" class="muted"></div>
+      <div id="reviewsBox"></div>
+    </div>
+  </section>
+
+  <!-- NOTIFICATIONS -->
+  <section id="view-notifications" class="view hidden">
+    <div class="card">
+      <div class="card-head"><h2 data-i18n="notifications">Notifications</h2>
+        <button type="button" id="notifReadBtn" class="btn ghost" data-i18n="markRead">Mark all read</button></div>
+      <p class="hint" data-i18n="notifHint">In-app only in this demo — no email/SMS is sent.</p>
+      <div id="notifBox"></div>
+    </div>
+  </section>
+
+  <!-- ADMIN -->
+  <section id="view-admin" class="view hidden">
+    <div class="card">
+      <h2 data-i18n="adminPanel">Admin panel</h2>
+      <div class="form-grid">
+        <label><span data-i18n="adminPassword">Admin password</span><input id="adminPass" type="password"></label>
+        <button type="button" id="adminLoadBtn" class="btn primary" data-i18n="loadAdmin">Load admin data</button>
+      </div>
+      <p class="hint" data-i18n="adminHint">Server checks the shared ADMIN_PASSWORD (fail-closed if unset). In offline demo mode use password: demo-admin</p>
+      <div id="adminBox"></div>
+    </div>
+  </section>
+
+  <!-- LOGS -->
+  <section id="view-logs" class="view hidden">
+    <div class="card">
+      <h2 data-i18n="apiLog">API JSON log</h2>
+      <div class="row-gap">
+        <button type="button" id="logTabFrontend" class="btn primary" data-i18n="frontendLog">Frontend</button>
+        <button type="button" id="logTabServer" class="btn ghost" data-i18n="serverLog">Server</button>
+        <select id="logFilter"><option value="all" data-i18n="all">All</option><option value="errors" data-i18n="errors">Errors</option><option value="ok">OK</option></select>
+        <input id="logSearch" data-i18n-ph="searchLogs" placeholder="Search logs…">
+        <button type="button" id="logExportBtn" class="btn ghost" data-i18n="export">Export</button>
+        <button type="button" id="logClearBtn" class="btn ghost" data-i18n="clear">Clear</button>
+      </div>
+      <p class="hint" data-i18n="logHint">Passwords, tokens, card numbers and CVV are redacted and never logged. Server log needs the admin password (Admin tab).</p>
+      <div id="logBox"></div>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav" id="bottomNav" aria-label="Mobile"></nav>
+<div id="toast" class="toast hidden" role="status"></div>
+
+<footer class="footer">
+  <p data-i18n="footerNote">Changi Air is a fictional demo. Not affiliated with Changi Airport Group or Singapore Airlines. Demo payment only — no real money, tickets, email or SMS. QR-like codes are decorative patterns, not scannable.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
