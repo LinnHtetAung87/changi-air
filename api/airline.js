@@ -71,6 +71,8 @@ async function handle(req,res){
     if(action==='visa'){payload={ok:true,visa:A.visaInfo(input.nationality,input.dest||input.destination)};return finish();}
     if(action==='packing_checklist'){payload={ok:true,checklist:A.packingChecklist(input)};return finish();}
     if(action==='baggage_allowance'){payload={ok:true,allowance:A.baggageAllowance(input)};return finish();}
+    if(action==='route_guide'){payload={ok:true,guide:A.routeGuide(input)};return finish();}
+    if(action==='miles_calculator'){payload={ok:true,miles:A.milesCalculator(input)};return finish();}
     if(action==='fare_rules'){payload={ok:true,rules:A.fareRules(input)};return finish();}
     if(action==='entertainment'){payload={ok:true,...A.entertainmentList(input.type,input.q)};return finish();}
     if(action==='weather'){payload={ok:true,weather:await A.weatherFor(input.dest||input.destination||'SIN')};return finish();}
@@ -675,6 +677,13 @@ async function handle(req,res){
         await p.query(`UPDATE flights SET status_override=$1,gate=COALESCE($2,gate),delay_min=$3 WHERE flight_no=$4`,
           [input.statusOverride||null,input.gate||null,input.delayMin==null?null:Number(input.delayMin),str(input.flightNo,10)]);
         payload={ok:true,flights:await A.allFlights(p)};break;}
+      case 'admin_export_csv':{
+        requireAdmin(req);
+        const r=await p.query(`SELECT ref,created_at,status,class,trip_type,legs,fare_sgd,taxes_sgd,
+          extras_sgd,total_sgd,promo,miles_earned,checked_in FROM bookings
+          ORDER BY created_at DESC LIMIT 500`);
+        payload={ok:true,demo:true,filename:'changi-air-bookings.csv',rows:r.rows.length,
+          csv:A.bookingsCsv(r.rows),note:'Admin export. Contact/passenger details are excluded.'};break;}
       case 'admin_analytics':{
         requireAdmin(req);payload={ok:true,analytics:await A.analytics(p)};break;}
       case 'retry_email_queue':{

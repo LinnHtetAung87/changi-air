@@ -1225,10 +1225,81 @@ function fareRules(input){
 }
 
 
+/* ===== Round-2 free features: route guide, miles calculator, CSV export =====
+   Seed/demo logic only — NO provider calls (AirLabs/Aviationstack/OpenSky
+   quotas untouched) and the live-map flight-number behaviour is unchanged. */
+function routeLegKm(origin,dest){
+  if(origin===dest)return null;
+  if(origin==='SIN'&&ROUTE_DATA[dest])return ROUTE_DATA[dest];
+  if(dest==='SIN'&&ROUTE_DATA[origin])return ROUTE_DATA[origin];
+  return null; // Changi Air demo network is SIN-hub only
+}
+function routeGuide(input){
+  input=input||{};
+  const origin=String(input.origin||'SIN').toUpperCase();
+  const dest=String(input.dest||input.destination||'LHR').toUpperCase();
+  if(!AIRPORTS[origin]||!AIRPORTS[dest])throw err('Unknown airport code (use SIN,LHR,RGN,BKK,KUL,HKG,NRT,SYD,DXB)',400);
+  const r=routeLegKm(origin,dest);
+  if(!r)throw err('Changi Air demo flies via SIN hub only — try '+origin+'→SIN or SIN→'+dest,400);
+  const flights=SEED.filter(f=>f.origin===origin&&f.dest===dest)
+    .map(f=>({flightNo:f.flight_no,depTime:f.dep_time,arrTime:f.arr_time,aircraft:f.aircraft,
+      terminal:f.terminal,baseEconSGD:f.base_econ,baseBizSGD:f.base_biz}));
+  const date=validDate(input.date)?input.date:new Date(Date.now()+14*864e5).toISOString().slice(0,10);
+  const seedFlights=SEED.filter(f=>f.origin===origin&&f.dest===dest);
+  const econ=seedFlights.map(f=>priceFor(f,date,'economy'));
+  const biz=seedFlights.map(f=>priceFor(f,date,'business'));
+  return {origin,dest,originCity:AIRPORTS[origin].city,destCity:AIRPORTS[dest].city,
+    distanceKm:r.km,durationMin:r.dur,
+    durationLabel:Math.floor(r.dur/60)+'h '+String(r.dur%60).padStart(2,'0')+'m',
+    flightsPerDay:flights.length,flights,
+    sampleDate:date,
+    demoFareRangeSGD:{economy:econ.length?[Math.min(...econ),Math.max(...econ)]:null,
+      business:biz.length?[Math.min(...biz),Math.max(...biz)]:null},
+    milesEconomy:milesForLegs([{distanceKm:r.km}],'economy'),
+    milesBusiness:milesForLegs([{distanceKm:r.km}],'business'),
+    demo:true,note:'DEMO route guide for the fictional Changi Air (SIN hub). Fares are demo sample-date prices, not real tickets.'};
+}
+function milesCalculator(input){
+  input=input||{};
+  const origin=String(input.origin||'SIN').toUpperCase();
+  const dest=String(input.dest||input.destination||'LHR').toUpperCase();
+  if(!AIRPORTS[origin]||!AIRPORTS[dest])throw err('Unknown airport code (use SIN,LHR,RGN,BKK,KUL,HKG,NRT,SYD,DXB)',400);
+  const r=routeLegKm(origin,dest);
+  if(!r)throw err('Changi Air demo flies via SIN hub only — try '+origin+'→SIN or SIN→'+dest,400);
+  const cls=input.class==='business'?'business':'economy';
+  const roundTrip=!!input.roundTrip;
+  const promo=String(input.promo||'').toUpperCase()==='MILES2X'?'MILES2X':null;
+  const legs=roundTrip?[{distanceKm:r.km},{distanceKm:r.km}]:[{distanceKm:r.km}];
+  const earned=milesForLegs(legs,cls,promo);
+  const currentMiles=Math.max(0,Math.min(10000000,parseInt(input.currentMiles,10)||0));
+  const after=currentMiles+earned;
+  const nextTier=after>=50000?null:(after>=15000?{tier:'Gold',at:50000,need:50000-after}:{tier:'Silver',at:15000,need:15000-after});
+  return {origin,dest,class:cls,roundTrip,promo,distanceKm:r.km*(roundTrip?2:1),
+    milesEarned:earned,valueSGD:Math.round(earned/100), // demo: 100 miles = S$1, up to 30% of fare
+    currentMiles,milesAfter:after,tierNow:tierFor(currentMiles),tierAfter:tierFor(after),nextTier,
+    demo:true,note:'DEMO miles: distance-based, business x1.5, MILES2X doubles. 100 miles = S$1 off up to 30% of fare (demo). Silver 15,000 / Gold 50,000.'};
+}
+function csvCell(v){const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+/* Admin CSV of bookings WITHOUT contact name/email/phone/passenger data. */
+function bookingsCsv(rows){
+  const head=['ref','created_at','status','class','trip_type','route','first_date','fare_sgd','taxes_sgd','extras_sgd','total_sgd','promo','miles_earned','checked_in'];
+  const lines=[head.join(',')];
+  for(const b of (rows||[])){
+    let legs=b.legs; if(typeof legs==='string'){try{legs=JSON.parse(legs);}catch(e){legs=[];}}
+    legs=Array.isArray(legs)?legs:[];
+    const route=legs.map(l=>(l.origin||'?')+'-'+(l.dest||'?')).join(' ');
+    lines.push([b.ref,b.created_at?new Date(b.created_at).toISOString():'',b.status||'',b.class||'',
+      b.trip_type||'',route,(legs[0]&&legs[0].date)||'',Number(b.fare_sgd)||0,Number(b.taxes_sgd)||0,
+      Number(b.extras_sgd)||0,Number(b.total_sgd)||0,b.promo||'',b.miles_earned||0,
+      b.checked_in?'yes':'no'].map(csvCell).join(','));}
+  return lines.join('\n')+'\n';
+}
+
 module.exports={AIRPORTS,ROUTE_DATA,PROMOS,RATES,MEALS,EXTRAS,GUIDE,SEED,HOTELS,CARS,INSURANCE,TRANSFERS,STOPOVERS,ENTERTAINMENT,NATIONALITIES,ADDON_PRICES,TRIP_SPOTS,TRIP_INTERESTS,tripPlan,packingChecklist,baggageAllowance,fareRules,DUTY_FREE,dutyFreeList,LOUNGES,crewRoster,maintenanceList,revenueManagement,visaInfo,entertainmentList,carbonForLegs,flightPosition,weatherFor,OPENSKY_BBOX,OPENSKY_TOKEN_URL,openskyAuthConfigured,_getOpenSkyAccessToken,parseOpenSkyStates,fetchOpenSkyLive,_resetOpenSkyCache,providerConfigured,notConfiguredPayload,parseAviationstack,parseAirLabs,fetchAviationstackLive,fetchAirLabsLive,AIRLABS_HUBS,fetchAirLabsWorldwide,_resetProviderCaches,giftCardCode,hashStr,validDate,priceFor,
   seatFee,seatMap,enrichFlight,milesForLegs,tierFor,computeQuote,refundCalc,bookingRef,baggageTag,
   hashPassword,verifyPassword,newSessionToken,hashToken,isAdmin,redact,err,simulatedStatus,baggageTimeline,BAG_STEPS,
   dbConfigured,getPool,ensureDb,allFlights,bookedSeats,notify,logApi,sessionUser,publicUser,
   getBookingFull,bookingMatchesName,lastNameOf,searchFlights,analytics,addMinutesToTime,
   integrationsStatus,createStripeCheckout,verifyStripeSession,verifyStripeWebhook,readRawBody,
-  sendEmail,sendBookingEmail,bookingEmailContent,retryEmailQueue,emailRetryLimit,safeOrigin,stripSecrets};
+  sendEmail,sendBookingEmail,bookingEmailContent,retryEmailQueue,emailRetryLimit,safeOrigin,stripSecrets,
+  routeGuide,milesCalculator,bookingsCsv};

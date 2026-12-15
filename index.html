@@ -137,6 +137,22 @@
         <div id="fxResult" class="fx-result"></div>
       </div>
       <p class="hint" data-i18n="demoRates">Demo exchange rates — not live market rates.</p>
+      <h3>🗺️ <span data-i18n="routeGuide">Route guide (demo, via SIN hub)</span></h3>
+      <div class="form-grid">
+        <label><span data-i18n="fromAirport">From</span><select id="rgOrigin"><option>SIN</option><option>LHR</option><option>RGN</option><option>BKK</option><option>KUL</option><option>HKG</option><option>NRT</option><option>SYD</option><option>DXB</option></select></label>
+        <label><span data-i18n="toAirport">To</span><select id="rgDest"><option>SIN</option><option>LHR</option><option selected>RGN</option><option>BKK</option><option>KUL</option><option>HKG</option><option>NRT</option><option>SYD</option><option>DXB</option></select></label>
+        <button type="button" id="rgBtn" class="btn primary" data-i18n="showRouteGuide">Show route guide</button>
+      </div>
+      <div id="rgResult" class="hint"></div>
+      <h3>⭐ <span data-i18n="milesCalc">Miles calculator (demo)</span></h3>
+      <div class="form-grid">
+        <label><span data-i18n="cabinClass">Class</span><select id="mcClass"><option value="economy" data-i18n="economy">Economy</option><option value="business" data-i18n="business">Business</option></select></label>
+        <label><span data-i18n="currentMiles">Current miles</span><input id="mcCurrent" type="number" min="0" value="0"></label>
+        <label><span data-i18n="roundTrip">Round-trip</span><input id="mcRound" type="checkbox"></label>
+        <label><span>MILES2X</span><input id="mcPromo" type="checkbox"></label>
+        <button type="button" id="mcBtn" class="btn primary" data-i18n="calculateMiles">Calculate miles</button>
+      </div>
+      <div id="mcResult" class="hint"></div>
     </div>
   </section>
 
@@ -195,6 +211,7 @@
         <button type="button" id="adminLoadBtn" class="btn primary" data-i18n="loadAdmin">Load admin data</button>
       </div>
       <p class="hint" data-i18n="adminHint">Server checks the shared ADMIN_PASSWORD (fail-closed if unset). In offline demo mode use password: demo-admin</p>
+      <div class="row-gap"><button type="button" id="exportCsvBtn" class="btn ghost">⬇️ <span data-i18n="exportCsv">Export bookings CSV (admin, no passenger details)</span></button></div>
       <div id="adminBox"></div>
     </div>
   </section>

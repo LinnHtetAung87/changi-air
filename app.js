@@ -102,7 +102,8 @@ integrations:'Integrations',configured:'Configured',notConfigured:'Not configure
 paymentLabel:'Payment',emailLabel:'Email',emailQueueLabel:'Email queue',
 myDutyFreeOrders:'My duty-free orders',myLoungeBookings:'My lounge bookings',
 packingChecklist:'Packing checklist (demo)',purpose:'Purpose',leisure:'Leisure',businessTrip:'Business trip',familyTrip:'Family trip',makeChecklist:'Make checklist',
-baggageAllowance:'Baggage allowance (demo)',fareRules:'Fare rules & refunds (demo)',tier:'Loyalty tier',extraBagsCount:'Extra bags (25kg each)',checkAllowance:'Check allowance',viewFareRules:'View fare rules'},
+baggageAllowance:'Baggage allowance (demo)',fareRules:'Fare rules & refunds (demo)',tier:'Loyalty tier',extraBagsCount:'Extra bags (25kg each)',checkAllowance:'Check allowance',viewFareRules:'View fare rules',
+routeGuide:'Route guide (demo, via SIN hub)',fromAirport:'From',toAirport:'To',showRouteGuide:'Show route guide',milesCalc:'Miles calculator (demo)',currentMiles:'Current miles',calculateMiles:'Calculate miles',exportCsv:'Export bookings CSV (admin, no passenger details)',flightsPerDay:'flights/day',demoFareRange:'demo fare range',milesEarnedLabel:'miles earned'},
 my:{demoAirline:'DEMO လေကြောင်းလိုင်း',account:'အကောင့်',
 demoBanner:'DEMO သာဖြစ်သည် — Changi Air သည် စိတ်ကူးယဉ် demo လေကြောင်းလိုင်းဖြစ်ပြီး Changi Airport သို့မဟုတ် Singapore Airlines နှင့် မသက်ဆိုင်ပါ။ Demo ကတ် ငွေပေးချေမှု သို့မဟုတ် သတ်မှတ်ထားလျှင် Stripe TEST checkout၊ သရုပ်ပြ flight status များ၊ demo ငွေလဲနှုန်းများ။ လက်မှတ်အစစ်၊ ငွေအစစ် မရှိပါ။',
 offlineBanner:'Offline demo mode: database မသတ်မှတ်ထားပါ/မရပါ၊ ထို့ကြောင့် ပါဝင်သော demo data နှင့် ဤ browser ၏ local storage ကို သုံးပါသည်။ Booking များကို ဤစက်တွင်သာ သိမ်းပါသည်။',
@@ -198,7 +199,8 @@ integrations:'Integrations',configured:'ချိတ်ပြီး',notConfigur
 paymentLabel:'ငွေပေးချေမှု',emailLabel:'Email',emailQueueLabel:'Email queue',
 myDutyFreeOrders:'ကျွန်ုပ်၏ duty-free order များ',myLoungeBookings:'ကျွန်ုပ်၏ lounge booking များ',
 packingChecklist:'ပစ္စည်းထုပ်ပိုးရန် စာရင်း (demo)',purpose:'ရည်ရွယ်ချက်',leisure:'အပန်းဖြေ',businessTrip:'အလုပ်ခရီး',familyTrip:'မိသားစုခရီး',makeChecklist:'စာရင်း လုပ်ရန်',
-baggageAllowance:'အိတ်အလေးချိန် ခွင့်ပြုချက် (demo)',fareRules:'Fare စည်းမျဉ်း နှင့် ပြန်အမ်းငွေ (demo)',tier:'Loyalty အဆင့်',extraBagsCount:'အပိုအိတ် (တစ်လုံး 25kg)',checkAllowance:'ခွင့်ပြုချက် စစ်ရန်',viewFareRules:'Fare စည်းမျဉ်း ကြည့်ရန်'},
+baggageAllowance:'အိတ်အလေးချိန် ခွင့်ပြုချက် (demo)',fareRules:'Fare စည်းမျဉ်း နှင့် ပြန်အမ်းငွေ (demo)',tier:'Loyalty အဆင့်',extraBagsCount:'အပိုအိတ် (တစ်လုံး 25kg)',checkAllowance:'ခွင့်ပြုချက် စစ်ရန်',viewFareRules:'Fare စည်းမျဉ်း ကြည့်ရန်',
+routeGuide:'လမ်းကြောင်း လမ်းညွှန် (demo, SIN hub မှတစ်ဆင့်)',fromAirport:'မှ',toAirport:'သို့',showRouteGuide:'လမ်းညွှန် ပြရန်',milesCalc:'Miles တွက်ချက်မှု (demo)',currentMiles:'လက်ရှိ miles',calculateMiles:'Miles တွက်ရန်',exportCsv:'Bookings CSV ထုတ်ရန် (admin, ခရီးသည်အချက်အလက် မပါ)',flightsPerDay:'တစ်နေ့ flight',demoFareRange:'demo ဈေးနှုန်း အပိုင်းအခြား',milesEarnedLabel:'ရရှိသော miles'},
 };
 
 /* ================= Demo data (mirrors api/_airline.js for offline fallback) ================= */
@@ -761,6 +763,42 @@ async function localApi(action,input){
         {when:'Under 24h before departure',refundPctOfFareAndTaxes:biz?40:10,extras:'non-refundable'},
         {when:'After departure / no-show',refundPctOfFareAndTaxes:0,extras:'non-refundable'}],
         note:'DEMO fare rules (offline). No real tickets, no real refunds.'}};}
+    case 'route_guide':case 'miles_calculator':{
+      const origin=String(input.origin||'SIN').toUpperCase(),dest=String(input.dest||'RGN').toUpperCase();
+      const fs=flights.filter(f=>f.active!==false&&f.origin===origin&&f.dest===dest);
+      if(!AIRPORTS[origin]||!AIRPORTS[dest]||!fs.length)
+        throw errWith('Changi Air demo flies via SIN hub only — try '+origin+'→SIN or SIN→'+dest,400);
+      const km=Number(fs[0].distance_km),dur=Number(fs[0].duration_min);
+      if(action==='miles_calculator'){
+        const cls=input.class==='business'?'business':'economy';
+        const legs=input.roundTrip?2:1;
+        let earned=Math.round(km*legs*(cls==='business'?1.5:1));
+        if(String(input.promo||'').toUpperCase()==='MILES2X')earned*=2;
+        const cur=Math.max(0,parseInt(input.currentMiles,10)||0),after=cur+earned;
+        const tier=m=>m>=50000?'Gold':m>=15000?'Silver':'Member';
+        return{ok:true,miles:{origin,dest,class:cls,roundTrip:!!input.roundTrip,distanceKm:km*legs,
+          milesEarned:earned,valueSGD:Math.round(earned/100),currentMiles:cur,milesAfter:after,
+          tierNow:tier(cur),tierAfter:tier(after),demo:true,
+          note:'DEMO miles (offline). 100 miles = S$1 off up to 30% of fare. Silver 15,000 / Gold 50,000.'}};}
+      const date=new Date(Date.now()+14*864e5).toISOString().slice(0,10);
+      const econ=fs.map(f=>priceFor(f,date,'economy')),biz=fs.map(f=>priceFor(f,date,'business'));
+      return{ok:true,guide:{origin,dest,originCity:AIRPORTS[origin],destCity:AIRPORTS[dest],
+        distanceKm:km,durationMin:dur,durationLabel:Math.floor(dur/60)+'h '+String(dur%60).padStart(2,'0')+'m',
+        flightsPerDay:fs.length,flights:fs.map(f=>({flightNo:f.flight_no,depTime:f.dep_time,arrTime:f.arr_time,aircraft:f.aircraft})),
+        sampleDate:date,demoFareRangeSGD:{economy:[Math.min(...econ),Math.max(...econ)],business:[Math.min(...biz),Math.max(...biz)]},
+        milesEconomy:km,milesBusiness:Math.round(km*1.5),demo:true,
+        note:'DEMO route guide (offline) for the fictional Changi Air (SIN hub).'}};}
+    case 'admin_export_csv':{
+      if(state.adminPass!=='demo-admin')throw errWith('Admin authentication required (offline demo: demo-admin)',401);
+      const cell=v=>{const x=String(v??'');return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x;};
+      const rows=localBookings();
+      const csv=['ref,created_at,status,class,trip_type,route,first_date,fare_sgd,taxes_sgd,extras_sgd,total_sgd,promo,miles_earned,checked_in']
+        .concat(rows.map(b=>[b.ref,b.createdAt||'',b.status||'',b.class||'',b.tripType||'',
+          (b.legs||[]).map(l=>l.origin+'-'+l.dest).join(' '),(b.legs&&b.legs[0]&&b.legs[0].date)||'',
+          b.fareSGD||0,b.taxesSGD||0,b.extrasSGD||0,b.totalSGD||0,b.promo||'',b.milesEarned||0,
+          b.checkedIn?'yes':'no'].map(cell).join(','))).join('\n')+'\n';
+      return{ok:true,demo:true,filename:'changi-air-bookings.csv',rows:rows.length,csv,
+        note:'Admin export (offline). Contact/passenger details are excluded.'};}
     case 'live_aviationstack':case 'live_airlabs':throw errWith('Live provider data needs the online server (offline demo mode).',502);
     case 'live_opensky':throw errWith('OpenSky live data needs the online server (offline demo mode).',502);
     case 'carbon':return{ok:true,carbon:carbonLocal((input.legs||[]).map(l=>{const f=flights.find(x=>x.flight_no===l.flightNo);
@@ -2738,8 +2776,43 @@ function init(){
       catch(e){toast(e.message);}
     }
   });
+  /* Round-2: route guide + miles calculator + admin CSV export (demo, free) */
+  const rgBtn=$('rgBtn');
+  if(rgBtn)rgBtn.addEventListener('click',async()=>{
+    const box=$('rgResult');
+    try{const res=await api('route_guide',{body:{origin:$('rgOrigin').value,dest:$('rgDest').value}});
+      const g=res.guide;
+      box.textContent='✈ '+g.origin+' '+g.originCity+' → '+g.dest+' '+g.destCity+' · '
+        +g.distanceKm.toLocaleString()+' km · '+g.durationLabel+' · '+g.flightsPerDay+' '+t('flightsPerDay')
+        +' ('+g.flights.map(f=>f.flightNo+' '+f.depTime).join(', ')+') · '+t('demoFareRange')+' '
+        +g.sampleDate+': Economy S$'+g.demoFareRangeSGD.economy.join('–')+', Business S$'+g.demoFareRangeSGD.business.join('–')
+        +' · '+g.milesEconomy.toLocaleString()+'/'+g.milesBusiness.toLocaleString()+' miles · demo';
+    }catch(e){box.textContent='⛔ '+e.message;}
+  });
+  const mcBtn=$('mcBtn');
+  if(mcBtn)mcBtn.addEventListener('click',async()=>{
+    const box=$('mcResult');
+    try{const res=await api('miles_calculator',{body:{origin:$('rgOrigin').value,dest:$('rgDest').value,
+        class:$('mcClass').value,roundTrip:$('mcRound').checked,
+        promo:$('mcPromo').checked?'MILES2X':null,currentMiles:Number($('mcCurrent').value)||0}});
+      const m=res.miles;
+      box.textContent='⭐ '+m.origin+'→'+m.dest+(m.roundTrip?' ↩':'')+' '+m.class+' · '
+        +m.milesEarned.toLocaleString()+' '+t('milesEarnedLabel')+' (≈S$'+m.valueSGD+') · '
+        +m.currentMiles.toLocaleString()+' → '+m.milesAfter.toLocaleString()+' ('+m.tierNow+' → '+m.tierAfter+') · demo';
+    }catch(e){box.textContent='⛔ '+e.message;}
+  });
+  const csvBtn=$('exportCsvBtn');
+  if(csvBtn)csvBtn.addEventListener('click',async()=>{
+    state.adminPass=$('adminPass').value;
+    try{const res=await api('admin_export_csv',{body:{},admin:true});
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(new Blob([res.csv],{type:'text/csv'}));
+      a.download=res.filename||'changi-air-bookings.csv';a.click();
+      URL.revokeObjectURL(a.href);toast('⬇️ CSV '+(res.rows||0));
+    }catch(e){toast('⛔ '+e.message);}
+  });
   showView('search');
-  /* Detect DB configuration; fall back to offline demo data when unset/unreachable. */
+  /* Detect DB configuration  /* Detect DB configuration; fall back to offline demo data when unset/unreachable. */
   api('status').then(res=>{state.aviationstackConfigured=!!res.aviationstackConfigured;state.airlabsConfigured=!!res.airlabsConfigured;
       if(res.integrations)state.integrations=res.integrations;
       setOffline(!res.configured);refreshMe();loadNotifications(true);handleStripeReturn();})

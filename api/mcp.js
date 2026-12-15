@@ -41,6 +41,9 @@ const TOOLS=[
    inputSchema:{type:'object',properties:{dest:{type:'string'},days:{type:'number'},purpose:{type:'string'}},required:['dest']}},
   {name:'get_baggage_allowance',description:'DEMO baggage allowance by class economy|business, tier member|silver|gold, optional extraBags count.',
    inputSchema:{type:'object',properties:{class:{type:'string'},tier:{type:'string'},extraBags:{type:'number'}}}},
+  {name:'get_route_guide',description:'DEMO route guide via SIN hub: distance, duration, flights/day, sample-date demo fare range, miles. Seed data only, no provider call.',inputSchema:{type:'object',properties:{origin:{type:'string'},dest:{type:'string'},date:{type:'string'}},required:['dest']}},
+  {name:'get_miles_calculator',description:'DEMO miles calculator via SIN hub: miles earned (business x1.5, MILES2X doubles, roundTrip), S$ value, tier progress from currentMiles.',inputSchema:{type:'object',properties:{origin:{type:'string'},dest:{type:'string'},class:{type:'string'},roundTrip:{type:'boolean'},promo:{type:'string'},currentMiles:{type:'number'}},required:['dest']}},
+  {name:'export_bookings_csv',description:'Export demo bookings as CSV (admin required). Contact/passenger details excluded.',inputSchema:{type:'object',properties:{adminPassword:{type:'string'}}}},
   {name:'get_fare_rules',description:'DEMO fare rules + refund table by class economy|business (matches in-app refund calculator).',
    inputSchema:{type:'object',properties:{class:{type:'string'}}}},
 ];
@@ -78,7 +81,7 @@ async function handle(req,res){
   for(const reqField of (tool.inputSchema.required||[])){
     if(args[reqField]==null||args[reqField]==='')return rpcError(res,id,-32602,'Missing required argument: '+reqField);
   }
-  const needsAdmin=['list_bookings','get_analytics','get_loyalty'].includes(name);
+  const needsAdmin=['list_bookings','get_analytics','get_loyalty','export_bookings_csv'].includes(name);
   if(needsAdmin&&!adminOk(req,args))return rpcError(res,id,-32001,'Admin authentication required');
   if(name==='get_integrations')return rpcOk(res,id,textResult({integrations:A.integrationsStatus(),demo:true,
     note:'Booleans only — Stripe/Resend keys are never returned. Stripe is test mode when stripeTestMode is true; email sends only when emailConfigured is true, otherwise confirmation email is queued.'}));
@@ -88,6 +91,10 @@ async function handle(req,res){
   if(name==='get_packing_checklist'){try{return rpcOk(res,id,textResult({checklist:A.packingChecklist(args)}));}
     catch(e){return rpcError(res,id,-32602,e.message);}}
   if(name==='get_baggage_allowance')return rpcOk(res,id,textResult({allowance:A.baggageAllowance(args)}));
+  if(name==='get_route_guide'){try{return rpcOk(res,id,textResult({guide:A.routeGuide(args)}));}
+    catch(e){return rpcError(res,id,-32602,e.message);}}
+  if(name==='get_miles_calculator'){try{return rpcOk(res,id,textResult({miles:A.milesCalculator(args)}));}
+    catch(e){return rpcError(res,id,-32602,e.message);}}
   if(name==='get_fare_rules')return rpcOk(res,id,textResult({rules:A.fareRules(args)}));
   if(name==='get_entertainment')return rpcOk(res,id,textResult(A.entertainmentList(args.type,args.q)));
   if(name==='get_trip_plan'){try{return rpcOk(res,id,textResult({plan:A.tripPlan(args)}));}
@@ -122,6 +129,12 @@ async function handle(req,res){
         const bookings=[];for(const row of r.rows)bookings.push(await A.getBookingFull(p,row.ref));
         return rpcOk(res,id,textResult({bookings}));}
       case 'get_analytics':return rpcOk(res,id,textResult({analytics:await A.analytics(p)}));
+      case 'export_bookings_csv':{
+        const r=await p.query(`SELECT ref,created_at,status,class,trip_type,legs,fare_sgd,taxes_sgd,
+          extras_sgd,total_sgd,promo,miles_earned,checked_in FROM bookings
+          ORDER BY created_at DESC LIMIT 500`);
+        return rpcOk(res,id,textResult({filename:'changi-air-bookings.csv',rows:r.rows.length,
+          csv:A.bookingsCsv(r.rows),note:'Contact/passenger details excluded.'}));}
       case 'check_in':{
         const booking=await A.getBookingFull(p,args.ref);
         if(!booking||!A.bookingMatchesName(booking,args.lastName))return rpcError(res,id,-32602,'Booking not found for ref + last name');
