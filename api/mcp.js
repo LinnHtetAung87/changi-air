@@ -46,6 +46,12 @@ const TOOLS=[
   {name:'export_bookings_csv',description:'Export demo bookings as CSV (admin required). Contact/passenger details excluded.',inputSchema:{type:'object',properties:{adminPassword:{type:'string'}}}},
   {name:'get_fare_rules',description:'DEMO fare rules + refund table by class economy|business (matches in-app refund calculator).',
    inputSchema:{type:'object',properties:{class:{type:'string'}}}},
+  {name:'get_seat_recommendation',description:'DEMO seat-zone recommendation by preference window|aisle|legroom|quiet|family, class and flightHours. No provider call.',
+   inputSchema:{type:'object',properties:{preference:{type:'string'},class:{type:'string'},flightHours:{type:'number'}}}},
+  {name:'get_connection_risk',description:'DEMO connection risk from layoverMins, sameTerminal, checkedBag, international. No provider call.',
+   inputSchema:{type:'object',properties:{layoverMins:{type:'number'},sameTerminal:{type:'boolean'},checkedBag:{type:'boolean'},international:{type:'boolean'}}}},
+  {name:'set_flight_status',description:'Set/clear a demo flight status override + gate/delay (admin required). statusOverride: On time|Boarding|Delayed|Departed|Arrived|Cancelled or empty to clear.',
+   inputSchema:{type:'object',properties:{flightNo:{type:'string'},statusOverride:{type:'string'},gate:{type:'string'},delayMin:{type:'number'},adminPassword:{type:'string'}},required:['flightNo']}},
 ];
 function rpcError(res,id,code,message){
   res.statusCode=200;res.setHeader('Content-Type','application/json');
@@ -81,7 +87,7 @@ async function handle(req,res){
   for(const reqField of (tool.inputSchema.required||[])){
     if(args[reqField]==null||args[reqField]==='')return rpcError(res,id,-32602,'Missing required argument: '+reqField);
   }
-  const needsAdmin=['list_bookings','get_analytics','get_loyalty','export_bookings_csv'].includes(name);
+  const needsAdmin=['list_bookings','get_analytics','get_loyalty','export_bookings_csv','set_flight_status'].includes(name);
   if(needsAdmin&&!adminOk(req,args))return rpcError(res,id,-32001,'Admin authentication required');
   if(name==='get_integrations')return rpcOk(res,id,textResult({integrations:A.integrationsStatus(),demo:true,
     note:'Booleans only — Stripe/Resend keys are never returned. Stripe is test mode when stripeTestMode is true; email sends only when emailConfigured is true, otherwise confirmation email is queued.'}));
@@ -96,6 +102,8 @@ async function handle(req,res){
   if(name==='get_miles_calculator'){try{return rpcOk(res,id,textResult({miles:A.milesCalculator(args)}));}
     catch(e){return rpcError(res,id,-32602,e.message);}}
   if(name==='get_fare_rules')return rpcOk(res,id,textResult({rules:A.fareRules(args)}));
+  if(name==='get_seat_recommendation')return rpcOk(res,id,textResult({recommendation:A.seatRecommendation(args)}));
+  if(name==='get_connection_risk')return rpcOk(res,id,textResult({connection:A.connectionRisk(args)}));
   if(name==='get_entertainment')return rpcOk(res,id,textResult(A.entertainmentList(args.type,args.q)));
   if(name==='get_trip_plan'){try{return rpcOk(res,id,textResult({plan:A.tripPlan(args)}));}
     catch(e){return rpcError(res,id,-32602,e.message);}}
@@ -143,6 +151,13 @@ async function handle(req,res){
         await p.query('UPDATE bookings SET checked_in=TRUE WHERE ref=$1',[booking.ref]);
         const updated=await A.getBookingFull(p,booking.ref);
         return rpcOk(res,id,textResult({booking:updated,note:'Demo check-in; real window opens 48h before departure.'}));}
+      case 'set_flight_status':{
+        const o=A.flightStatusOverride(args);
+        const upd=await p.query(`UPDATE flights SET status_override=$1,gate=COALESCE($2,gate),delay_min=$3 WHERE flight_no=$4 RETURNING flight_no`,
+          [o.statusOverride,o.gate,o.delayMin,o.flightNo]);
+        if(!upd.rows.length)return rpcError(res,id,-32602,'Flight not found: '+o.flightNo);
+        const flights=await A.allFlights(p);
+        return rpcOk(res,id,textResult({updated:flights.find(f=>f.flight_no===o.flightNo)||null,demo:true}));}
       case 'get_loyalty':{
         const r=await p.query('SELECT id,email,name,miles FROM users WHERE email=$1',[String(args.email).toLowerCase()]);
         if(!r.rows[0])return rpcError(res,id,-32602,'No loyalty account for that email');

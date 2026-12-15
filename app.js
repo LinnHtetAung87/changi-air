@@ -103,7 +103,11 @@ paymentLabel:'Payment',emailLabel:'Email',emailQueueLabel:'Email queue',
 myDutyFreeOrders:'My duty-free orders',myLoungeBookings:'My lounge bookings',
 packingChecklist:'Packing checklist (demo)',purpose:'Purpose',leisure:'Leisure',businessTrip:'Business trip',familyTrip:'Family trip',makeChecklist:'Make checklist',
 baggageAllowance:'Baggage allowance (demo)',fareRules:'Fare rules & refunds (demo)',tier:'Loyalty tier',extraBagsCount:'Extra bags (25kg each)',checkAllowance:'Check allowance',viewFareRules:'View fare rules',
-routeGuide:'Route guide (demo, via SIN hub)',fromAirport:'From',toAirport:'To',showRouteGuide:'Show route guide',milesCalc:'Miles calculator (demo)',currentMiles:'Current miles',calculateMiles:'Calculate miles',exportCsv:'Export bookings CSV (admin, no passenger details)',flightsPerDay:'flights/day',demoFareRange:'demo fare range',milesEarnedLabel:'miles earned'},
+routeGuide:'Route guide (demo, via SIN hub)',fromAirport:'From',toAirport:'To',showRouteGuide:'Show route guide',milesCalc:'Miles calculator (demo)',currentMiles:'Current miles',calculateMiles:'Calculate miles',exportCsv:'Export bookings CSV (admin, no passenger details)',flightsPerDay:'flights/day',demoFareRange:'demo fare range',milesEarnedLabel:'miles earned',
+seatRecommend:'Seat recommendation (demo)',seatPreference:'Preference',flightHours:'Flight hours',recommendSeat:'Recommend seat',
+connectionRisk:'Connection risk (demo)',layoverMins:'Layover minutes',sameTerminal:'Same terminal',checkedBag:'Checked bag',
+international:'International',checkConnection:'Check connection',flightStatusAdmin:'Set flight status (admin, demo)',
+delayMins:'Delay minutes',saveFlightStatus:'Save flight status'},
 my:{demoAirline:'DEMO လေကြောင်းလိုင်း',account:'အကောင့်',
 demoBanner:'DEMO သာဖြစ်သည် — Changi Air သည် စိတ်ကူးယဉ် demo လေကြောင်းလိုင်းဖြစ်ပြီး Changi Airport သို့မဟုတ် Singapore Airlines နှင့် မသက်ဆိုင်ပါ။ Demo ကတ် ငွေပေးချေမှု သို့မဟုတ် သတ်မှတ်ထားလျှင် Stripe TEST checkout၊ သရုပ်ပြ flight status များ၊ demo ငွေလဲနှုန်းများ။ လက်မှတ်အစစ်၊ ငွေအစစ် မရှိပါ။',
 offlineBanner:'Offline demo mode: database မသတ်မှတ်ထားပါ/မရပါ၊ ထို့ကြောင့် ပါဝင်သော demo data နှင့် ဤ browser ၏ local storage ကို သုံးပါသည်။ Booking များကို ဤစက်တွင်သာ သိမ်းပါသည်။',
@@ -200,7 +204,11 @@ paymentLabel:'ငွေပေးချေမှု',emailLabel:'Email',emailQueu
 myDutyFreeOrders:'ကျွန်ုပ်၏ duty-free order များ',myLoungeBookings:'ကျွန်ုပ်၏ lounge booking များ',
 packingChecklist:'ပစ္စည်းထုပ်ပိုးရန် စာရင်း (demo)',purpose:'ရည်ရွယ်ချက်',leisure:'အပန်းဖြေ',businessTrip:'အလုပ်ခရီး',familyTrip:'မိသားစုခရီး',makeChecklist:'စာရင်း လုပ်ရန်',
 baggageAllowance:'အိတ်အလေးချိန် ခွင့်ပြုချက် (demo)',fareRules:'Fare စည်းမျဉ်း နှင့် ပြန်အမ်းငွေ (demo)',tier:'Loyalty အဆင့်',extraBagsCount:'အပိုအိတ် (တစ်လုံး 25kg)',checkAllowance:'ခွင့်ပြုချက် စစ်ရန်',viewFareRules:'Fare စည်းမျဉ်း ကြည့်ရန်',
-routeGuide:'လမ်းကြောင်း လမ်းညွှန် (demo, SIN hub မှတစ်ဆင့်)',fromAirport:'မှ',toAirport:'သို့',showRouteGuide:'လမ်းညွှန် ပြရန်',milesCalc:'Miles တွက်ချက်မှု (demo)',currentMiles:'လက်ရှိ miles',calculateMiles:'Miles တွက်ရန်',exportCsv:'Bookings CSV ထုတ်ရန် (admin, ခရီးသည်အချက်အလက် မပါ)',flightsPerDay:'တစ်နေ့ flight',demoFareRange:'demo ဈေးနှုန်း အပိုင်းအခြား',milesEarnedLabel:'ရရှိသော miles'},
+routeGuide:'လမ်းကြောင်း လမ်းညွှန် (demo, SIN hub မှတစ်ဆင့်)',fromAirport:'မှ',toAirport:'သို့',showRouteGuide:'လမ်းညွှန် ပြရန်',milesCalc:'Miles တွက်ချက်မှု (demo)',currentMiles:'လက်ရှိ miles',calculateMiles:'Miles တွက်ရန်',exportCsv:'Bookings CSV ထုတ်ရန် (admin, ခရီးသည်အချက်အလက် မပါ)',flightsPerDay:'တစ်နေ့ flight',demoFareRange:'demo ဈေးနှုန်း အပိုင်းအခြား',milesEarnedLabel:'ရရှိသော miles',
+seatRecommend:'ထိုင်ခုံ အကြံပြုချက် (demo)',seatPreference:'နှစ်သက်မှု',flightHours:'ပျံသန်းချိန် နာရီ',recommendSeat:'ထိုင်ခုံ အကြံပြုရန်',
+connectionRisk:'Connection အန္တရာယ် (demo)',layoverMins:'စောင့်ရချိန် မိနစ်',sameTerminal:'Terminal တူသည်',checkedBag:'Checked bag ပါသည်',
+international:'နိုင်ငံတကာ',checkConnection:'Connection စစ်ရန်',flightStatusAdmin:'Flight အခြေအနေ သတ်မှတ်ရန် (admin, demo)',
+delayMins:'နောက်ကျချိန် မိနစ်',saveFlightStatus:'Flight အခြေအနေ သိမ်းရန်'},
 };
 
 /* ================= Demo data (mirrors api/_airline.js for offline fallback) ================= */
@@ -756,6 +764,16 @@ async function localApi(action,input){
       return{ok:true,allowance:{class:biz?'business':'economy',tier:input.tier||'member',checkedPieces:pieces,kgPerPiece:kg,
         tierBonusKg,totalCheckedKg:pieces*kg+tierBonusKg+extraBags*25,cabinKg:biz?10:7,cabinPieces:biz?2:1,
         extraBags,extraBagsCostSGD:extraBags*35,demo:true,note:'DEMO baggage allowance (offline). Extra bag +25kg = S$35 (demo).'}};}
+    case 'seat_recommendation':{const zones={window:'Forward window (rows 8-14, A/K)',aisle:'Mid-cabin aisle (rows 15-24, C/D/G/H)',legroom:'Exit-row / extra-legroom (demo fee in economy)',quiet:'Forward cabin, away from galley/toilets (rows 8-12)',family:'Rear centre block near toilets (rows 30-36)'};
+      const pref=zones[input.preference]?input.preference:'window';
+      return{ok:true,recommendation:{preference:pref,recommendedZone:zones[pref],demo:true,
+        note:'DEMO seat guidance (offline) — not a real seat map or reservation.'}};}
+    case 'connection_risk':{const layover=Math.max(0,Math.min(1440,parseInt(input.layoverMins,10)||90));
+      const minRecommended=45+(input.sameTerminal===false?30:0)+(input.checkedBag?15:0)+(input.international?30:0);
+      const buffer=layover-minRecommended;
+      return{ok:true,connection:{layoverMins:layover,minRecommendedMins:minRecommended,bufferMins:buffer,
+        level:buffer<0?'high risk':buffer<30?'tight':buffer<90?'comfortable':'relaxed',demo:true,
+        note:'DEMO connection guidance (offline) — check official minimum connect times.'}};}
     case 'fare_rules':{const biz=input.class==='business';
       return{ok:true,rules:{class:biz?'business':'economy',demo:true,changeFeeSGD:biz?0:50,
         refundTable:[{when:'More than 72h before departure',refundPctOfFareAndTaxes:biz?90:70,extras:'fully refunded'},
@@ -1410,7 +1428,37 @@ async function handleStripeReturn(){
     store.set('ca_pending_payment',null);
     state.booking=res.booking;
     if(res.booking&&res.booking.email){state.lastEmail=res.booking.email;store.set('ca_last_email',state.lastEmail);}
-    showView('search');
+    /* Round-3: seat recommendation + connection risk + admin flight status (demo/free, no provider calls) */
+  const srBtn=$('srBtn');
+  if(srBtn)srBtn.addEventListener('click',async()=>{
+    try{const res=await api('seat_recommendation',{body:{preference:$('srPref').value,
+        flightHours:Number($('srHours').value)||4}});
+      const r=res.recommendation;
+      $('srResult').textContent='💺 '+r.recommendedZone+(r.why?' — '+r.why:'')+' · demo';
+    }catch(e){$('srResult').textContent='⛔ '+e.message;}
+  });
+  const crBtn=$('crBtn');
+  if(crBtn)crBtn.addEventListener('click',async()=>{
+    try{const res=await api('connection_risk',{body:{layoverMins:Number($('crMins').value)||90,
+        sameTerminal:$('crSame').checked,checkedBag:$('crBag').checked,international:$('crIntl').checked}});
+      const c=res.connection;
+      $('crResult').textContent='🔀 '+c.level+' · '+c.layoverMins+' min (min '+c.minRecommendedMins
+        +', buffer '+c.bufferMins+')'+(c.advice?' — '+c.advice:'')+' · demo';
+    }catch(e){$('crResult').textContent='⛔ '+e.message;}
+  });
+  const fsBtn=$('fsBtn');
+  if(fsBtn)fsBtn.addEventListener('click',async()=>{
+    state.adminPass=$('adminPass').value;
+    try{const res=await api('admin_flight_status',{admin:true,body:{
+        flightNo:$('fsFlightNo').value.trim(),statusOverride:$('fsStatus').value||null,
+        gate:$('fsGate').value.trim()||null,
+        delayMin:$('fsDelay').value===''?null:Number($('fsDelay').value)}});
+      const u=res.updated||{};
+      $('fsResult').textContent='✅ '+(u.flight_no||$('fsFlightNo').value)+' · '
+        +(u.status_override||'override cleared')+' · gate '+(u.gate||'—')+' · demo';
+    }catch(e){$('fsResult').textContent='⛔ '+e.message;}
+  });
+  showView('search');
     renderTicket(res.booking,$('flowBox'),res.email);
     toast(res.cancelled?t('paymentCancelledNote')
       :res.paid?t('paymentSuccess')+' · '+ref:t('paymentPendingNote'));

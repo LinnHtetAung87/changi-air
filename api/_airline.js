@@ -1295,6 +1295,55 @@ function bookingsCsv(rows){
   return lines.join('\n')+'\n';
 }
 
+/* Round-3 free features: seat recommendation + connection risk + validated
+   admin flight-status override (demo/pure; NO provider/AirLabs calls). */
+function seatRecommendation(input){
+  input=input||{};
+  const pref=['window','aisle','legroom','quiet','family'].includes(input.preference)?input.preference:'window';
+  const cls=input.class==='business'?'business':'economy';
+  const hours=Math.max(0.5,Math.min(20,Number(input.flightHours)||4));
+  const zones={window:{zone:'Forward window (rows 8-14, A/K)',why:'Views + wall to lean on for sleep; forward cabin is quieter.'},
+    aisle:{zone:'Mid-cabin aisle (rows 15-24, C/D/G/H)',why:'Easy to stand and stretch without climbing over anyone.'},
+    legroom:{zone:'Exit-row / extra-legroom (demo fee in economy)',why:'Most knee room; exit rows need able-bodied passengers, no bags on floor.'},
+    quiet:{zone:'Forward cabin, away from galley/toilets (rows 8-12)',why:'Furthest from galley noise and toilet queues.'},
+    family:{zone:'Rear centre block near toilets (rows 30-36)',why:'Sit together, toilets close for children; board early in this demo.'}};
+  const z=zones[pref];
+  return {preference:pref,class:cls,flightHours:hours,recommendedZone:z.zone,why:z.why,
+    feeNote:cls==='business'?'Seat selection included (demo).':'Extra-legroom seats charged in economy (demo); standard seats per fare rules.',
+    longHaulTip:hours>=6?'Long flight: aisle or extra-legroom helps you move every 1-2 hours.':'Short flight: any standard seat is fine.',
+    demo:true,note:'DEMO seat guidance for the fictional Changi Air cabin — not a real seat map or reservation.'};
+}
+function connectionRisk(input){
+  input=input||{};
+  const layover=Math.max(0,Math.min(1440,parseInt(input.layoverMins,10)||90));
+  const sameTerminal=input.sameTerminal!==false, checkedBag=!!input.checkedBag,
+    international=!!input.international;
+  const minRecommended=45+(sameTerminal?0:30)+(checkedBag?15:0)+(international?30:0);
+  const buffer=layover-minRecommended;
+  const level=buffer<0?'high risk':buffer<30?'tight':buffer<90?'comfortable':'relaxed';
+  return {layoverMins:layover,sameTerminal,checkedBag,international,minRecommendedMins:minRecommended,
+    bufferMins:buffer,level,demo:true,
+    advice:buffer<0?'Below the demo minimum — pick a later onward flight.'
+      :buffer<30?'Doable if the first flight is on time; go straight to the next gate.'
+      :'Enough buffer for a coffee; still check the departure board.',
+    note:'DEMO connection guidance only — real minimum connect times depend on the airport/airline; check official sources.'};
+}
+function flightStatusOverride(input){
+  input=input||{};
+  const flightNo=String(input.flightNo||'').trim().toUpperCase().slice(0,10);
+  if(!/^[A-Z0-9]{3,10}$/.test(flightNo))throw err('flightNo required e.g. CA106',400);
+  const allowed=['On time','Boarding','Delayed','Departed','Arrived','Cancelled'];
+  let statusOverride=input.statusOverride==null||input.statusOverride===''?null:String(input.statusOverride);
+  if(statusOverride&&!allowed.includes(statusOverride))
+    throw err('statusOverride must be one of '+allowed.join(', ')+' or empty to clear',400);
+  const gate=input.gate?String(input.gate).trim().toUpperCase().slice(0,10):null;
+  if(gate&&!/^[A-Z0-9-]{1,10}$/.test(gate))throw err('gate must be letters/numbers e.g. A12',400);
+  const delayMin=input.delayMin==null||input.delayMin===''?null:Number(input.delayMin);
+  if(delayMin!=null&&(!Number.isFinite(delayMin)||delayMin<0||delayMin>1440))
+    throw err('delayMin must be 0-1440',400);
+  return {flightNo,statusOverride,gate,delayMin};
+}
+
 module.exports={AIRPORTS,ROUTE_DATA,PROMOS,RATES,MEALS,EXTRAS,GUIDE,SEED,HOTELS,CARS,INSURANCE,TRANSFERS,STOPOVERS,ENTERTAINMENT,NATIONALITIES,ADDON_PRICES,TRIP_SPOTS,TRIP_INTERESTS,tripPlan,packingChecklist,baggageAllowance,fareRules,DUTY_FREE,dutyFreeList,LOUNGES,crewRoster,maintenanceList,revenueManagement,visaInfo,entertainmentList,carbonForLegs,flightPosition,weatherFor,OPENSKY_BBOX,OPENSKY_TOKEN_URL,openskyAuthConfigured,_getOpenSkyAccessToken,parseOpenSkyStates,fetchOpenSkyLive,_resetOpenSkyCache,providerConfigured,notConfiguredPayload,parseAviationstack,parseAirLabs,fetchAviationstackLive,fetchAirLabsLive,AIRLABS_HUBS,fetchAirLabsWorldwide,_resetProviderCaches,giftCardCode,hashStr,validDate,priceFor,
   seatFee,seatMap,enrichFlight,milesForLegs,tierFor,computeQuote,refundCalc,bookingRef,baggageTag,
   hashPassword,verifyPassword,newSessionToken,hashToken,isAdmin,redact,err,simulatedStatus,baggageTimeline,BAG_STEPS,
@@ -1302,4 +1351,4 @@ module.exports={AIRPORTS,ROUTE_DATA,PROMOS,RATES,MEALS,EXTRAS,GUIDE,SEED,HOTELS,
   getBookingFull,bookingMatchesName,lastNameOf,searchFlights,analytics,addMinutesToTime,
   integrationsStatus,createStripeCheckout,verifyStripeSession,verifyStripeWebhook,readRawBody,
   sendEmail,sendBookingEmail,bookingEmailContent,retryEmailQueue,emailRetryLimit,safeOrigin,stripSecrets,
-  routeGuide,milesCalculator,bookingsCsv};
+  routeGuide,milesCalculator,bookingsCsv,seatRecommendation,connectionRisk,flightStatusOverride};

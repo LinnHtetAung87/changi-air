@@ -74,6 +74,8 @@ async function handle(req,res){
     if(action==='route_guide'){payload={ok:true,guide:A.routeGuide(input)};return finish();}
     if(action==='miles_calculator'){payload={ok:true,miles:A.milesCalculator(input)};return finish();}
     if(action==='fare_rules'){payload={ok:true,rules:A.fareRules(input)};return finish();}
+    if(action==='seat_recommendation'){payload={ok:true,recommendation:A.seatRecommendation(input)};return finish();}
+    if(action==='connection_risk'){payload={ok:true,connection:A.connectionRisk(input)};return finish();}
     if(action==='entertainment'){payload={ok:true,...A.entertainmentList(input.type,input.q)};return finish();}
     if(action==='weather'){payload={ok:true,weather:await A.weatherFor(input.dest||input.destination||'SIN')};return finish();}
     if(action==='live_map'){
@@ -674,9 +676,12 @@ async function handle(req,res){
         payload={ok:true,booking:await A.getBookingFull(p,input.ref)};break;}
       case 'admin_flight_status':{
         requireAdmin(req);
-        await p.query(`UPDATE flights SET status_override=$1,gate=COALESCE($2,gate),delay_min=$3 WHERE flight_no=$4`,
-          [input.statusOverride||null,input.gate||null,input.delayMin==null?null:Number(input.delayMin),str(input.flightNo,10)]);
-        payload={ok:true,flights:await A.allFlights(p)};break;}
+        const o=A.flightStatusOverride(input);
+        const upd=await p.query(`UPDATE flights SET status_override=$1,gate=COALESCE($2,gate),delay_min=$3 WHERE flight_no=$4 RETURNING flight_no`,
+          [o.statusOverride,o.gate,o.delayMin,o.flightNo]);
+        if(!upd.rows.length)throw A.err('Flight not found: '+o.flightNo,404);
+        const flights=await A.allFlights(p);
+        payload={ok:true,updated:flights.find(f=>f.flight_no===o.flightNo)||null,flights};break;}
       case 'admin_export_csv':{
         requireAdmin(req);
         const r=await p.query(`SELECT ref,created_at,status,class,trip_type,legs,fare_sgd,taxes_sgd,
