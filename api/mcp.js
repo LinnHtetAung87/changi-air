@@ -36,7 +36,13 @@ const TOOLS=[
   {name:'get_live_airlabs',description:'Real worldwide flights from 10 major hubs (SIN,LHR,DXB,NRT,SYD,LAX,JFK,FRA,HKG,BKK, merged/deduped, cap 500; or by flightNo e.g. SQ322) via AirLabs. Needs AIRLABS_API_KEY env (free key: 1,000 req/month); returns configured:false + signup hint when missing. Cached 1h.',
    inputSchema:{type:'object',properties:{flightNo:{type:'string'}}}},
   {name:'get_integrations',description:'Stripe TEST checkout + Resend email integration status as configured booleans only (stripeConfigured, stripeTestMode, resendConfigured, emailFromConfigured, emailConfigured). No keys or secrets are returned.',
-   inputSchema:{type:'object',properties:{}}}
+   inputSchema:{type:'object',properties:{}}},
+  {name:'get_packing_checklist',description:'DEMO packing checklist by destination code, days 1-30, purpose leisure|business|family. General guidance only.',
+   inputSchema:{type:'object',properties:{dest:{type:'string'},days:{type:'number'},purpose:{type:'string'}},required:['dest']}},
+  {name:'get_baggage_allowance',description:'DEMO baggage allowance by class economy|business, tier member|silver|gold, optional extraBags count.',
+   inputSchema:{type:'object',properties:{class:{type:'string'},tier:{type:'string'},extraBags:{type:'number'}}}},
+  {name:'get_fare_rules',description:'DEMO fare rules + refund table by class economy|business (matches in-app refund calculator).',
+   inputSchema:{type:'object',properties:{class:{type:'string'}}}},
 ];
 function rpcError(res,id,code,message){
   res.statusCode=200;res.setHeader('Content-Type','application/json');
@@ -63,7 +69,7 @@ async function handle(req,res){
   const id=msg.id;
   if(msg.method==='tools/list')return rpcOk(res,id,{tools:TOOLS});
   if(msg.method==='initialize')return rpcOk(res,id,{protocolVersion:'2024-11-05',
-    serverInfo:{name:'changi-air-demo',version:'1.5.0'},capabilities:{tools:{}}});
+    serverInfo:{name:'changi-air-demo',version:'1.6.0'},capabilities:{tools:{}}});
   if(msg.method==='ping')return rpcOk(res,id,{});
   if(msg.method!=='tools/call')return rpcError(res,id,-32601,'Method not found: '+msg.method);
   const name=msg.params&&msg.params.name;const args=(msg.params&&msg.params.arguments)||{};
@@ -79,6 +85,10 @@ async function handle(req,res){
   if(name==='get_airport_guide')return rpcOk(res,id,textResult({guide:A.GUIDE,demo:true}));
   if(name==='get_visa_info'){try{return rpcOk(res,id,textResult({visa:A.visaInfo(args.nationality,args.dest)}));}
     catch(e){return rpcError(res,id,-32602,e.message);}}
+  if(name==='get_packing_checklist'){try{return rpcOk(res,id,textResult({checklist:A.packingChecklist(args)}));}
+    catch(e){return rpcError(res,id,-32602,e.message);}}
+  if(name==='get_baggage_allowance')return rpcOk(res,id,textResult({allowance:A.baggageAllowance(args)}));
+  if(name==='get_fare_rules')return rpcOk(res,id,textResult({rules:A.fareRules(args)}));
   if(name==='get_entertainment')return rpcOk(res,id,textResult(A.entertainmentList(args.type,args.q)));
   if(name==='get_trip_plan'){try{return rpcOk(res,id,textResult({plan:A.tripPlan(args)}));}
     catch(e){return rpcError(res,id,-32602,e.message);}}

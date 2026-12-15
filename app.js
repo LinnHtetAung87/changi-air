@@ -100,7 +100,9 @@ emailQueuedNote:'Confirmation email queued — no mail provider configured yet (
 emailAfterPaymentNote:'Confirmation email sends after Stripe payment completes.',
 integrations:'Integrations',configured:'Configured',notConfigured:'Not configured',testMode:'test mode',
 paymentLabel:'Payment',emailLabel:'Email',emailQueueLabel:'Email queue',
-myDutyFreeOrders:'My duty-free orders',myLoungeBookings:'My lounge bookings',},
+myDutyFreeOrders:'My duty-free orders',myLoungeBookings:'My lounge bookings',
+packingChecklist:'Packing checklist (demo)',purpose:'Purpose',leisure:'Leisure',businessTrip:'Business trip',familyTrip:'Family trip',makeChecklist:'Make checklist',
+baggageAllowance:'Baggage allowance (demo)',fareRules:'Fare rules & refunds (demo)',tier:'Loyalty tier',extraBagsCount:'Extra bags (25kg each)',checkAllowance:'Check allowance',viewFareRules:'View fare rules'},
 my:{demoAirline:'DEMO လေကြောင်းလိုင်း',account:'အကောင့်',
 demoBanner:'DEMO သာဖြစ်သည် — Changi Air သည် စိတ်ကူးယဉ် demo လေကြောင်းလိုင်းဖြစ်ပြီး Changi Airport သို့မဟုတ် Singapore Airlines နှင့် မသက်ဆိုင်ပါ။ Demo ကတ် ငွေပေးချေမှု သို့မဟုတ် သတ်မှတ်ထားလျှင် Stripe TEST checkout၊ သရုပ်ပြ flight status များ၊ demo ငွေလဲနှုန်းများ။ လက်မှတ်အစစ်၊ ငွေအစစ် မရှိပါ။',
 offlineBanner:'Offline demo mode: database မသတ်မှတ်ထားပါ/မရပါ၊ ထို့ကြောင့် ပါဝင်သော demo data နှင့် ဤ browser ၏ local storage ကို သုံးပါသည်။ Booking များကို ဤစက်တွင်သာ သိမ်းပါသည်။',
@@ -194,7 +196,9 @@ emailQueuedNote:'အတည်ပြု email ကို queue ထဲ သိမ်
 emailAfterPaymentNote:'Stripe ငွေပေးချေမှု ပြီးဆုံးပြီးနောက် အတည်ပြု email ပို့ပါမည်။',
 integrations:'Integrations',configured:'ချိတ်ပြီး',notConfigured:'မချိတ်ရသေး',testMode:'test mode',
 paymentLabel:'ငွေပေးချေမှု',emailLabel:'Email',emailQueueLabel:'Email queue',
-myDutyFreeOrders:'ကျွန်ုပ်၏ duty-free order များ',myLoungeBookings:'ကျွန်ုပ်၏ lounge booking များ',}
+myDutyFreeOrders:'ကျွန်ုပ်၏ duty-free order များ',myLoungeBookings:'ကျွန်ုပ်၏ lounge booking များ',
+packingChecklist:'ပစ္စည်းထုပ်ပိုးရန် စာရင်း (demo)',purpose:'ရည်ရွယ်ချက်',leisure:'အပန်းဖြေ',businessTrip:'အလုပ်ခရီး',familyTrip:'မိသားစုခရီး',makeChecklist:'စာရင်း လုပ်ရန်',
+baggageAllowance:'အိတ်အလေးချိန် ခွင့်ပြုချက် (demo)',fareRules:'Fare စည်းမျဉ်း နှင့် ပြန်အမ်းငွေ (demo)',tier:'Loyalty အဆင့်',extraBagsCount:'အပိုအိတ် (တစ်လုံး 25kg)',checkAllowance:'ခွင့်ပြုချက် စစ်ရန်',viewFareRules:'Fare စည်းမျဉ်း ကြည့်ရန်'},
 };
 
 /* ================= Demo data (mirrors api/_airline.js for offline fallback) ================= */
@@ -736,6 +740,27 @@ async function localApi(action,input){
             progressPct:Math.round(progress*100),altitudeFt:progress>0&&progress<1?35000:0,
             speedKmh:progress>0&&progress<1?850:0,simulated:true};});
       return{ok:true,date,flights:list,simulated:true,demo:true};}
+    case 'packing_checklist':{const dest=String(input.dest||'SIN').toUpperCase();
+      const days=Math.max(1,Math.min(30,Number(input.days)||3));
+      return{ok:true,checklist:{dest,city:AIRPORTS[dest]||dest,days,purpose:input.purpose||'leisure',demo:true,
+        sections:[{title:'Documents',items:['Passport (6+ months validity — check official rules)','Booking reference / e-ticket','Visa / entry approval if required','Travel insurance details']},
+        {title:'Clothing ('+days+' days)',items:[Math.min(days,7)+' days of clothes','Rain jacket / umbrella','Comfortable walking shoes','Sleepwear']},
+        {title:'Cabin bag',items:['Phone + charger + power bank (cabin only)','Medicines','Change of clothes','Liquids 100ml or less']}],
+        note:'DEMO packing checklist (offline) — general guidance only.'}};}
+    case 'baggage_allowance':{const biz=input.class==='business';
+      const tierBonusKg=input.tier==='gold'?10:input.tier==='silver'?5:0;
+      const extraBags=Math.max(0,Math.min(5,Number(input.extraBags)||0));
+      const pieces=biz?2:1,kg=biz?32:25;
+      return{ok:true,allowance:{class:biz?'business':'economy',tier:input.tier||'member',checkedPieces:pieces,kgPerPiece:kg,
+        tierBonusKg,totalCheckedKg:pieces*kg+tierBonusKg+extraBags*25,cabinKg:biz?10:7,cabinPieces:biz?2:1,
+        extraBags,extraBagsCostSGD:extraBags*35,demo:true,note:'DEMO baggage allowance (offline). Extra bag +25kg = S$35 (demo).'}};}
+    case 'fare_rules':{const biz=input.class==='business';
+      return{ok:true,rules:{class:biz?'business':'economy',demo:true,changeFeeSGD:biz?0:50,
+        refundTable:[{when:'More than 72h before departure',refundPctOfFareAndTaxes:biz?90:70,extras:'fully refunded'},
+        {when:'24-72h before departure',refundPctOfFareAndTaxes:biz?70:40,extras:'fully refunded'},
+        {when:'Under 24h before departure',refundPctOfFareAndTaxes:biz?40:10,extras:'non-refundable'},
+        {when:'After departure / no-show',refundPctOfFareAndTaxes:0,extras:'non-refundable'}],
+        note:'DEMO fare rules (offline). No real tickets, no real refunds.'}};}
     case 'live_aviationstack':case 'live_airlabs':throw errWith('Live provider data needs the online server (offline demo mode).',502);
     case 'live_opensky':throw errWith('OpenSky live data needs the online server (offline demo mode).',502);
     case 'carbon':return{ok:true,carbon:carbonLocal((input.legs||[]).map(l=>{const f=flights.find(x=>x.flight_no===l.flightNo);
@@ -2599,6 +2624,44 @@ async function renderExtras(){
   simRow.append(btn('▶ '+t('simStart'),'btn primary',()=>{startSim();simCanvas.focus();}),
     holdBtn('⬆','up'),holdBtn('⬇','down'));
   simCard.append(h('p','hint',t('simHint')),simCanvas,simRow,simOut);
+  /* Packing checklist + baggage allowance + fare rules (demo, pure) */
+  const packCard=extraCard('🧳 '+t('packingChecklist'));
+  const packDest=selectEl(airportOptions(),'LHR');
+  const packDays=inputEl('number','5');packDays.min='1';packDays.max='30';
+  const packPurpose=selectEl([{value:'leisure',label:t('leisure')},{value:'business',label:t('businessTrip')},{value:'family',label:t('familyTrip')}],'leisure');
+  const packOut=h('div');const packGrid=h('div','form-grid');
+  packGrid.append(field(t('to'),packDest),field(t('tripDays'),packDays),field(t('purpose'),packPurpose));
+  packCard.append(packGrid,btn(t('makeChecklist'),'btn primary',async()=>{
+    try{const r=await api('packing_checklist',{body:{dest:packDest.value,days:Number(packDays.value)||3,purpose:packPurpose.value}});
+      const c=r.checklist;packOut.replaceChildren(h('p',null,c.city+' ('+c.dest+') · '+c.days+' '+t('days')+' · '+c.purpose+(c.climate?' · '+c.climate:'')));
+      (c.sections||[]).forEach(sec=>{packOut.append(h('h4',null,sec.title));
+        const ul=h('ul');(sec.items||[]).forEach(it=>{const li=h('li');const cb=inputEl('checkbox');li.append(cb,' '+it);ul.append(li);});packOut.append(ul);});
+      packOut.append(h('p','hint',c.note));
+    }catch(e){toast(e.message);}}),packOut);
+  box.append(packCard);
+
+  const bagCard=extraCard('🎒 '+t('baggageAllowance')+' · '+t('fareRules'));
+  const bagClass=selectEl([{value:'economy',label:t('economy')},{value:'business',label:t('business')}],'economy');
+  const bagTier=selectEl([{value:'member',label:'Member'},{value:'silver',label:'Silver'},{value:'gold',label:'Gold'}],'member');
+  const bagExtra=inputEl('number','0');bagExtra.min='0';bagExtra.max='5';
+  const bagOut=h('div');const bagGrid=h('div','form-grid');
+  bagGrid.append(field(t('cabinClass'),bagClass),field(t('tier'),bagTier),field(t('extraBagsCount'),bagExtra));
+  const bagRow=h('div','row-gap');
+  bagRow.append(btn(t('checkAllowance'),'btn primary',async()=>{
+    try{const r=await api('baggage_allowance',{body:{class:bagClass.value,tier:bagTier.value,extraBags:Number(bagExtra.value)||0}});
+      const a=r.allowance;bagOut.replaceChildren(
+        h('p',null,a.class+' · '+a.checkedPieces+' × '+a.kgPerPiece+'kg'+(a.tierBonusKg?' + '+a.tierBonusKg+'kg tier bonus':'')+' = '+a.totalCheckedKg+'kg checked · cabin '+a.cabinKg+'kg × '+a.cabinPieces),
+        h('p','muted',(a.extraBags?'Extra bags: '+a.extraBags+' · S$'+a.extraBagsCostSGD+' (demo) · ':'')+a.note));
+    }catch(e){toast(e.message);}}),
+    btn(t('viewFareRules'),'btn ghost',async()=>{
+    try{const r=await api('fare_rules',{body:{class:bagClass.value}});const ru=r.rules;
+      bagOut.replaceChildren(h('p',null,ru.class+' · '+t('fareRules')+' · change fee S$'+ru.changeFeeSGD+' (demo)'));
+      (ru.refundTable||[]).forEach(x=>bagOut.append(h('p','muted',x.when+': '+x.refundPctOfFareAndTaxes+'% · extras '+x.extras)));
+      bagOut.append(h('p','hint',ru.note));
+    }catch(e){toast(e.message);}}));
+  bagCard.append(bagGrid,bagRow,bagOut);
+  box.append(bagCard);
+
   box.append(simCard);drawSim();
 }
 

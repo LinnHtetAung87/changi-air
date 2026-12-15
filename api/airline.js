@@ -69,6 +69,9 @@ async function handle(req,res){
     if(action==='duty_free'){payload={ok:true,...A.dutyFreeList(input.category,input.q)};return finish();}
     if(action==='lounges'){payload={ok:true,lounges:A.LOUNGES,demo:true,note:'Demo lounge catalogue — standalone booking is demo only.'};return finish();}
     if(action==='visa'){payload={ok:true,visa:A.visaInfo(input.nationality,input.dest||input.destination)};return finish();}
+    if(action==='packing_checklist'){payload={ok:true,checklist:A.packingChecklist(input)};return finish();}
+    if(action==='baggage_allowance'){payload={ok:true,allowance:A.baggageAllowance(input)};return finish();}
+    if(action==='fare_rules'){payload={ok:true,rules:A.fareRules(input)};return finish();}
     if(action==='entertainment'){payload={ok:true,...A.entertainmentList(input.type,input.q)};return finish();}
     if(action==='weather'){payload={ok:true,weather:await A.weatherFor(input.dest||input.destination||'SIN')};return finish();}
     if(action==='live_map'){

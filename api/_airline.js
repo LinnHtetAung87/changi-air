@@ -1176,7 +1176,56 @@ async function analytics(p){
     byRoute:byRoute.rows,byDay:byDay.rows.reverse(),demo:true};
 }
 
-module.exports={AIRPORTS,ROUTE_DATA,PROMOS,RATES,MEALS,EXTRAS,GUIDE,SEED,HOTELS,CARS,INSURANCE,TRANSFERS,STOPOVERS,ENTERTAINMENT,NATIONALITIES,ADDON_PRICES,TRIP_SPOTS,TRIP_INTERESTS,tripPlan,DUTY_FREE,dutyFreeList,LOUNGES,crewRoster,maintenanceList,revenueManagement,visaInfo,entertainmentList,carbonForLegs,flightPosition,weatherFor,OPENSKY_BBOX,OPENSKY_TOKEN_URL,openskyAuthConfigured,_getOpenSkyAccessToken,parseOpenSkyStates,fetchOpenSkyLive,_resetOpenSkyCache,providerConfigured,notConfiguredPayload,parseAviationstack,parseAirLabs,fetchAviationstackLive,fetchAirLabsLive,AIRLABS_HUBS,fetchAirLabsWorldwide,_resetProviderCaches,giftCardCode,hashStr,validDate,priceFor,
+/* ===== Packing checklist / baggage allowance / fare rules (all DEMO, pure) ===== */
+const PACKING_CLIMATE={SIN:'tropical',RGN:'tropical',BKK:'tropical',KUL:'tropical',HKG:'subtropical',DXB:'desert',SYD:'temperate',NRT:'temperate',LHR:'cool'};
+function packingChecklist(input){
+  input=input||{};const dest=String(input.dest||input.destination||'SIN').toUpperCase();
+  if(!AIRPORTS[dest])throw err('Unknown destination code',400);
+  const days=Math.max(1,Math.min(30,Number(input.days)||3));
+  const purpose=['leisure','business','family'].includes(String(input.purpose||'').toLowerCase())?String(input.purpose).toLowerCase():'leisure';
+  const climate=PACKING_CLIMATE[dest]||'temperate';
+  const clothing={tropical:['Light breathable clothes','Rain jacket / umbrella','Sun hat + sunscreen','Sandals + walking shoes'],
+    subtropical:['Light layers','Rain jacket / umbrella','Comfortable walking shoes'],
+    desert:['Light modest clothing','Sun hat + sunscreen + sunglasses','Light jacket for air-conditioning'],
+    temperate:['Layers (t-shirts + light jacket)','Comfortable walking shoes','Compact umbrella'],
+    cool:['Warm coat + layers','Waterproof shoes','Compact umbrella','Scarf / gloves in winter']}[climate];
+  const sections=[
+    {title:'Documents',items:['Passport (6+ months validity — check official rules)','Booking reference / e-ticket','Visa / entry approval if required (demo checker is not advice)','Travel insurance details','Payment card + some local cash']},
+    {title:'Clothing ('+climate+', '+days+' days)',items:clothing.concat([Math.min(days,7)+' days of clothes (laundry after that)','Sleepwear','Underwear + socks x'+Math.min(days+1,8)])},
+    {title:'Cabin bag',items:['Phone + charger + power bank (cabin only)','Headphones','Medicines in original packaging','Change of clothes','Liquids 100ml or less in a clear bag','Snacks + empty water bottle']},
+    {title:'Before you leave',items:['Online check-in (demo: anytime; real window 48h)','Weigh bags against your allowance','Check passport/visa validity on official sources','Tell your bank you are travelling']}];
+  if(purpose==='business')sections.splice(2,0,{title:'Business',items:['Laptop + charger + adapter','Formal outfit + shoes','Business cards / documents']});
+  if(purpose==='family')sections.splice(2,0,{title:'Family / kids',items:['Kids snacks + entertainment','Spare clothes for kids (cabin)','Child documents / consent letters if needed','Pushchair / carrier if needed']});
+  return {dest,city:AIRPORTS[dest].city,country:AIRPORTS[dest].country,days,purpose,climate,sections,demo:true,
+    note:'DEMO packing checklist — general guidance only. Check official entry, visa and baggage rules before travel.'};
+}
+function baggageAllowance(input){
+  input=input||{};const cls=input.class==='business'?'business':'economy';
+  const tier=['silver','gold'].includes(String(input.tier||'').toLowerCase())?String(input.tier).toLowerCase():'member';
+  const base=cls==='business'?{pieces:2,kgPerPiece:32,cabinKg:10}:{pieces:1,kgPerPiece:25,cabinKg:7};
+  const tierBonusKg=tier==='gold'?10:tier==='silver'?5:0;
+  const extraBags=Math.max(0,Math.min(5,Number(input.extraBags)||0));
+  return {class:cls,tier,checkedPieces:base.pieces,kgPerPiece:base.kgPerPiece,tierBonusKg,
+    totalCheckedKg:base.pieces*base.kgPerPiece+tierBonusKg+extraBags*25,
+    cabinKg:base.cabinKg,cabinPieces:cls==='business'?2:1,personalItem:true,
+    extraBagKg:25,extraBagPriceSGD:EXTRAS.extraBag,extraBags,
+    extraBagsCostSGD:extraBags*EXTRAS.extraBag,demo:true,
+    note:'DEMO baggage allowance for the fictional Changi Air. Extra bag +25kg = S$'+EXTRAS.extraBag+' (demo). Real airlines differ — check your ticket.'};
+}
+function fareRules(input){
+  input=input||{};const cls=input.class==='business'?'business':'economy';const biz=cls==='business';
+  return {class:cls,demo:true,
+    refundTable:[{when:'More than 72h before departure',refundPctOfFareAndTaxes:biz?90:70,extras:'fully refunded'},
+      {when:'24-72h before departure',refundPctOfFareAndTaxes:biz?70:40,extras:'fully refunded'},
+      {when:'Under 24h before departure',refundPctOfFareAndTaxes:biz?40:10,extras:'non-refundable'},
+      {when:'After departure / no-show',refundPctOfFareAndTaxes:0,extras:'non-refundable'}],
+    changeFeeSGD:biz?0:50,seatSelection:biz?'included':'extra-legroom seats charged (demo)',
+    loungeAccess:biz?'included (demo)':'paid add-on (demo)',milesEarning:biz?'distance-based, higher rate':'distance-based',
+    note:'DEMO fare rules matching the in-app refund calculator. No real tickets, no real refunds.'};
+}
+
+
+module.exports={AIRPORTS,ROUTE_DATA,PROMOS,RATES,MEALS,EXTRAS,GUIDE,SEED,HOTELS,CARS,INSURANCE,TRANSFERS,STOPOVERS,ENTERTAINMENT,NATIONALITIES,ADDON_PRICES,TRIP_SPOTS,TRIP_INTERESTS,tripPlan,packingChecklist,baggageAllowance,fareRules,DUTY_FREE,dutyFreeList,LOUNGES,crewRoster,maintenanceList,revenueManagement,visaInfo,entertainmentList,carbonForLegs,flightPosition,weatherFor,OPENSKY_BBOX,OPENSKY_TOKEN_URL,openskyAuthConfigured,_getOpenSkyAccessToken,parseOpenSkyStates,fetchOpenSkyLive,_resetOpenSkyCache,providerConfigured,notConfiguredPayload,parseAviationstack,parseAirLabs,fetchAviationstackLive,fetchAirLabsLive,AIRLABS_HUBS,fetchAirLabsWorldwide,_resetProviderCaches,giftCardCode,hashStr,validDate,priceFor,
   seatFee,seatMap,enrichFlight,milesForLegs,tierFor,computeQuote,refundCalc,bookingRef,baggageTag,
   hashPassword,verifyPassword,newSessionToken,hashToken,isAdmin,redact,err,simulatedStatus,baggageTimeline,BAG_STEPS,
   dbConfigured,getPool,ensureDb,allFlights,bookedSeats,notify,logApi,sessionUser,publicUser,
