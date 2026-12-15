@@ -50,6 +50,12 @@ const TOOLS=[
    inputSchema:{type:'object',properties:{preference:{type:'string'},class:{type:'string'},flightHours:{type:'number'}}}},
   {name:'get_connection_risk',description:'DEMO connection risk from layoverMins, sameTerminal, checkedBag, international. No provider call.',
    inputSchema:{type:'object',properties:{layoverMins:{type:'number'},sameTerminal:{type:'boolean'},checkedBag:{type:'boolean'},international:{type:'boolean'}}}},
+  {name:'get_jet_lag_planner',description:'DEMO jet-lag planner: time-zone shift, direction, estimated adjustment days and tips between demo airports. Standard-time offsets, no provider call.',
+   inputSchema:{type:'object',properties:{origin:{type:'string'},dest:{type:'string'},arrivalHour:{type:'number'}},required:['dest']}},
+  {name:'get_travel_budget',description:'DEMO travel-budget estimate (SGD/day breakdown + total) by destination, days 1-30, style backpacker|comfort|luxury, travellers. Excludes flights, no provider call.',
+   inputSchema:{type:'object',properties:{dest:{type:'string'},days:{type:'number'},style:{type:'string'},travellers:{type:'number'}},required:['dest']}},
+  {name:'get_departure_timeline',description:'DEMO departure timeline via SIN hub: arrive-airport, bag-drop, boarding, gate-close, departure and local arrival times for a date + depTime HH:MM. No provider call.',
+   inputSchema:{type:'object',properties:{origin:{type:'string'},dest:{type:'string'},date:{type:'string'},depTime:{type:'string'}},required:['dest']}},
   {name:'set_flight_status',description:'Set/clear a demo flight status override + gate/delay (admin required). statusOverride: On time|Boarding|Delayed|Departed|Arrived|Cancelled or empty to clear.',
    inputSchema:{type:'object',properties:{flightNo:{type:'string'},statusOverride:{type:'string'},gate:{type:'string'},delayMin:{type:'number'},adminPassword:{type:'string'}},required:['flightNo']}},
 ];
@@ -78,7 +84,7 @@ async function handle(req,res){
   const id=msg.id;
   if(msg.method==='tools/list')return rpcOk(res,id,{tools:TOOLS});
   if(msg.method==='initialize')return rpcOk(res,id,{protocolVersion:'2024-11-05',
-    serverInfo:{name:'changi-air-demo',version:'1.6.0'},capabilities:{tools:{}}});
+    serverInfo:{name:'changi-air-demo',version:'1.7.0'},capabilities:{tools:{}}});
   if(msg.method==='ping')return rpcOk(res,id,{});
   if(msg.method!=='tools/call')return rpcError(res,id,-32601,'Method not found: '+msg.method);
   const name=msg.params&&msg.params.name;const args=(msg.params&&msg.params.arguments)||{};
@@ -104,6 +110,12 @@ async function handle(req,res){
   if(name==='get_fare_rules')return rpcOk(res,id,textResult({rules:A.fareRules(args)}));
   if(name==='get_seat_recommendation')return rpcOk(res,id,textResult({recommendation:A.seatRecommendation(args)}));
   if(name==='get_connection_risk')return rpcOk(res,id,textResult({connection:A.connectionRisk(args)}));
+  if(name==='get_jet_lag_planner'){try{return rpcOk(res,id,textResult({plan:A.jetLagPlanner(args)}));}
+    catch(e){return rpcError(res,id,-32602,e.message);}}
+  if(name==='get_travel_budget'){try{return rpcOk(res,id,textResult({budget:A.travelBudget(args)}));}
+    catch(e){return rpcError(res,id,-32602,e.message);}}
+  if(name==='get_departure_timeline'){try{return rpcOk(res,id,textResult({timeline:A.departureTimeline(args)}));}
+    catch(e){return rpcError(res,id,-32602,e.message);}}
   if(name==='get_entertainment')return rpcOk(res,id,textResult(A.entertainmentList(args.type,args.q)));
   if(name==='get_trip_plan'){try{return rpcOk(res,id,textResult({plan:A.tripPlan(args)}));}
     catch(e){return rpcError(res,id,-32602,e.message);}}

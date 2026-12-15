@@ -107,7 +107,7 @@ routeGuide:'Route guide (demo, via SIN hub)',fromAirport:'From',toAirport:'To',s
 seatRecommend:'Seat recommendation (demo)',seatPreference:'Preference',flightHours:'Flight hours',recommendSeat:'Recommend seat',
 connectionRisk:'Connection risk (demo)',layoverMins:'Layover minutes',sameTerminal:'Same terminal',checkedBag:'Checked bag',
 international:'International',checkConnection:'Check connection',flightStatusAdmin:'Set flight status (admin, demo)',
-delayMins:'Delay minutes',saveFlightStatus:'Save flight status'},
+delayMins:'Delay minutes',saveFlightStatus:'Save flight status',jetLag:'Jet-lag planner (demo)',arrivalHour:'Arrival hour (local)',planJetLag:'Plan jet lag',travelBudget:'Travel budget estimator (demo)',travelStyle:'Style',estimateBudget:'Estimate budget',departureTimeline:'Departure timeline (demo)',showTimeline:'Show timeline'},
 my:{demoAirline:'DEMO လေကြောင်းလိုင်း',account:'အကောင့်',
 demoBanner:'DEMO သာဖြစ်သည် — Changi Air သည် စိတ်ကူးယဉ် demo လေကြောင်းလိုင်းဖြစ်ပြီး Changi Airport သို့မဟုတ် Singapore Airlines နှင့် မသက်ဆိုင်ပါ။ Demo ကတ် ငွေပေးချေမှု သို့မဟုတ် သတ်မှတ်ထားလျှင် Stripe TEST checkout၊ သရုပ်ပြ flight status များ၊ demo ငွေလဲနှုန်းများ။ လက်မှတ်အစစ်၊ ငွေအစစ် မရှိပါ။',
 offlineBanner:'Offline demo mode: database မသတ်မှတ်ထားပါ/မရပါ၊ ထို့ကြောင့် ပါဝင်သော demo data နှင့် ဤ browser ၏ local storage ကို သုံးပါသည်။ Booking များကို ဤစက်တွင်သာ သိမ်းပါသည်။',
@@ -208,7 +208,7 @@ routeGuide:'လမ်းကြောင်း လမ်းညွှန် (demo,
 seatRecommend:'ထိုင်ခုံ အကြံပြုချက် (demo)',seatPreference:'နှစ်သက်မှု',flightHours:'ပျံသန်းချိန် နာရီ',recommendSeat:'ထိုင်ခုံ အကြံပြုရန်',
 connectionRisk:'Connection အန္တရာယ် (demo)',layoverMins:'စောင့်ရချိန် မိနစ်',sameTerminal:'Terminal တူသည်',checkedBag:'Checked bag ပါသည်',
 international:'နိုင်ငံတကာ',checkConnection:'Connection စစ်ရန်',flightStatusAdmin:'Flight အခြေအနေ သတ်မှတ်ရန် (admin, demo)',
-delayMins:'နောက်ကျချိန် မိနစ်',saveFlightStatus:'Flight အခြေအနေ သိမ်းရန်'},
+delayMins:'နောက်ကျချိန် မိနစ်',saveFlightStatus:'Flight အခြေအနေ သိမ်းရန်',jetLag:'Jet-lag စီစဉ်မှု (demo)',arrivalHour:'ရောက်ရှိချိန် နာရီ (ဒေသ)',planJetLag:'Jet lag စီစဉ်ရန်',travelBudget:'ခရီးဘတ်ဂျက် ခန့်မှန်းမှု (demo)',travelStyle:'ပုံစံ',estimateBudget:'ဘတ်ဂျက် ခန့်မှန်းရန်',departureTimeline:'ထွက်ခွာချိန် အချိန်ဇယား (demo)',showTimeline:'အချိန်ဇယား ပြရန်'},
 };
 
 /* ================= Demo data (mirrors api/_airline.js for offline fallback) ================= */
@@ -774,6 +774,35 @@ async function localApi(action,input){
       return{ok:true,connection:{layoverMins:layover,minRecommendedMins:minRecommended,bufferMins:buffer,
         level:buffer<0?'high risk':buffer<30?'tight':buffer<90?'comfortable':'relaxed',demo:true,
         note:'DEMO connection guidance (offline) — check official minimum connect times.'}};}
+    case 'jet_lag_planner':{const TZ={SIN:8,LHR:0,RGN:6.5,BKK:7,KUL:8,HKG:8,NRT:9,SYD:10,DXB:4};
+      const origin=String(input.origin||'SIN').toUpperCase(),dest=String(input.dest||'LHR').toUpperCase();
+      if(TZ[origin]==null||TZ[dest]==null)throw errWith('Unknown airport code',400);
+      let shift=TZ[dest]-TZ[origin];if(shift>12)shift-=24;if(shift<-12)shift+=24;
+      return{ok:true,plan:{origin,dest,tzShiftHours:shift,direction:shift>0?'eastbound':shift<0?'westbound':'same time zone',
+        estimatedAdjustmentDays:shift===0?0:Math.ceil(Math.abs(shift)/(shift>0?0.75:1)),
+        tips:['Shift sleep toward destination time before departure.','Daylight + water on arrival day; avoid alcohol as a sleep aid.'],
+        demo:true,note:'DEMO jet-lag guide (offline, standard-time offsets). General guidance only.'}};}
+    case 'travel_budget':{const B={SIN:[180,60,15,40],LHR:[230,85,25,55],RGN:[70,25,10,20],BKK:[90,35,12,30],KUL:[85,32,12,28],HKG:[200,70,18,45],NRT:[190,75,22,50],SYD:[210,80,24,52],DXB:[220,85,25,60]};
+      const dest=String(input.dest||'RGN').toUpperCase();if(!B[dest])throw errWith('Unknown airport code',400);
+      const days=Math.max(1,Math.min(30,parseInt(input.days,10)||3)),travellers=Math.max(1,Math.min(10,parseInt(input.travellers,10)||1));
+      const style=['backpacker','comfort','luxury'].includes(input.style)?input.style:'comfort';
+      const mult={backpacker:0.55,comfort:1,luxury:1.9}[style],rooms=Math.ceil(travellers/2),b=B[dest];
+      const perDay={hotel:Math.round(b[0]*mult*rooms),food:Math.round(b[1]*mult*travellers),transport:Math.round(b[2]*mult*travellers),activities:Math.round(b[3]*mult*travellers)};
+      const perDayTotalSGD=perDay.hotel+perDay.food+perDay.transport+perDay.activities;
+      const contingencySGD=Math.round(perDayTotalSGD*days*0.1),totalSGD=perDayTotalSGD*days+contingencySGD;
+      return{ok:true,budget:{dest,city:AIRPORTS[dest]||dest,days,travellers,style,perDaySGD:perDay,perDayTotalSGD,contingencySGD,totalSGD,perPersonSGD:Math.round(totalSGD/travellers),demo:true,note:'DEMO budget (offline), excludes flights.'}};}
+    case 'departure_timeline':{const TZ={SIN:8,LHR:0,RGN:6.5,BKK:7,KUL:8,HKG:8,NRT:9,SYD:10,DXB:4};
+      const origin=String(input.origin||'SIN').toUpperCase(),dest=String(input.dest||'RGN').toUpperCase();
+      const f=flights.find(x=>x.active!==false&&x.origin===origin&&x.dest===dest);
+      if(!f)throw errWith('Changi Air demo flies via SIN hub only — try '+origin+'→SIN or SIN→'+dest,400);
+      const depTime=/^\d{2}:\d{2}$/.test(input.depTime||'')?input.depTime:'09:00';
+      const depMin=Number(depTime.slice(0,2))*60+Number(depTime.slice(3,5));
+      const fmt=m=>{const x=((m%1440)+1440)%1440;return pad(Math.floor(x/60))+':'+pad(x%60);};
+      const arr=depMin+Number(f.duration_min)+(TZ[dest]-TZ[origin])*60;
+      const step=(label,mins)=>({label,time:fmt(mins),dayOffset:Math.floor(mins/1440)});
+      return{ok:true,timeline:{origin,dest,date:input.date||null,depTimeLocal:depTime,arrivalTimeLocal:fmt(arr),arrivalDayOffset:Math.floor(arr/1440),
+        steps:[step('Arrive at airport',depMin-180),step('Check-in / bag drop closes',depMin-60),step('Boarding starts',depMin-45),step('Gate closes',depMin-15),step('Departure',depMin),step('Arrival',arr)],
+        demo:true,note:'DEMO timeline (offline). Follow your real ticket.'}};}
     case 'fare_rules':{const biz=input.class==='business';
       return{ok:true,rules:{class:biz?'business':'economy',demo:true,changeFeeSGD:biz?0:50,
         refundTable:[{when:'More than 72h before departure',refundPctOfFareAndTaxes:biz?90:70,extras:'fully refunded'},
@@ -2858,6 +2887,25 @@ function init(){
       a.download=res.filename||'changi-air-bookings.csv';a.click();
       URL.revokeObjectURL(a.href);toast('⬇️ CSV '+(res.rows||0));
     }catch(e){toast('⛔ '+e.message);}
+  });
+  /* Round-4: jet-lag planner + travel budget + departure timeline (demo/free) */
+  const jlBtn=$('jlBtn');
+  if(jlBtn)jlBtn.addEventListener('click',async()=>{
+    try{const res=await api('jet_lag_planner',{body:{origin:$('jlOrigin').value,dest:$('jlDest').value,arrivalHour:Number($('jlHour').value)}});
+      const j=res.plan;$('jlResult').textContent='🌙 '+j.origin+'→'+j.dest+' · '+(j.tzShiftHours>0?'+':'')+j.tzShiftHours+'h · '+j.direction+' · ~'+j.estimatedAdjustmentDays+' day(s) to adjust · '+j.tips.join(' ')+' · demo';
+    }catch(e){$('jlResult').textContent='⛔ '+e.message;}
+  });
+  const tbBtn=$('tbBtn');
+  if(tbBtn)tbBtn.addEventListener('click',async()=>{
+    try{const res=await api('travel_budget',{body:{dest:$('tbDest').value,days:Number($('tbDays').value),style:$('tbStyle').value,travellers:Number($('tbTrav').value)}});
+      const b=res.budget;$('tbResult').textContent='💰 '+b.dest+' '+b.days+'d · '+b.style+' · S$'+b.perDayTotalSGD+'/day (hotel S$'+b.perDaySGD.hotel+', food S$'+b.perDaySGD.food+', transport S$'+b.perDaySGD.transport+', activities S$'+b.perDaySGD.activities+') · total S$'+b.totalSGD+' (S$'+b.perPersonSGD+'/person, excl. flights) · demo';
+    }catch(e){$('tbResult').textContent='⛔ '+e.message;}
+  });
+  const dtBtn=$('dtBtn');
+  if(dtBtn)dtBtn.addEventListener('click',async()=>{
+    try{const res=await api('departure_timeline',{body:{origin:$('dtOrigin').value,dest:$('dtDest').value,date:$('dtDate').value||undefined,depTime:$('dtTime').value||'09:00'}});
+      const tl=res.timeline;$('dtResult').textContent='⏰ '+tl.steps.map(s=>s.label+' '+s.time+(s.dayOffset?s.dayOffset>0?' (+'+s.dayOffset+'d)':' ('+s.dayOffset+'d)':'')).join(' → ')+' · demo';
+    }catch(e){$('dtResult').textContent='⛔ '+e.message;}
   });
   showView('search');
   /* Detect DB configuration  /* Detect DB configuration; fall back to offline demo data when unset/unreachable. */

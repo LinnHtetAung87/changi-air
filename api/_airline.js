@@ -1344,6 +1344,71 @@ function flightStatusOverride(input){
   return {flightNo,statusOverride,gate,delayMin};
 }
 
+/* Round-4 free features: jet-lag planner, travel budget, departure timeline.
+   Pure demo compute on seed data — NO provider calls (AirLabs/Aviationstack/
+   OpenSky quotas untouched), live-map flight-number behaviour unchanged. */
+const TZ_OFFSET_H={SIN:8,LHR:0,RGN:6.5,BKK:7,KUL:8,HKG:8,NRT:9,SYD:10,DXB:4};
+function airportCode(v,fb){const c=String(v||fb||'SIN').toUpperCase();
+  if(!AIRPORTS[c])throw err('Unknown airport code (use SIN,LHR,RGN,BKK,KUL,HKG,NRT,SYD,DXB)',400);return c;}
+function jetLagPlanner(input){
+  input=input||{};const origin=airportCode(input.origin,'SIN'),dest=airportCode(input.dest||input.destination,'LHR');
+  let shift=TZ_OFFSET_H[dest]-TZ_OFFSET_H[origin];
+  if(shift>12)shift-=24;if(shift<-12)shift+=24;
+  const abs=Math.abs(shift),direction=shift>0?'eastbound':shift<0?'westbound':'same time zone';
+  const adjustDays=abs===0?0:Math.ceil(abs/(shift>0?0.75:1)); // rule of thumb: east adjusts slower
+  const arrivalHour=Math.max(0,Math.min(23,parseInt(input.arrivalHour,10)||14));
+  const tips=abs<2?['Time-zone shift is small — keep your normal sleep time.']
+    :['Shift sleep 1 hour per day toward destination time for '+Math.min(3,Math.ceil(abs))+' days before departure.',
+      shift>0?'Eastbound: get bright morning light at the destination, avoid late caffeine.':'Westbound: get late-afternoon light at the destination, stay up until local bedtime.',
+      arrivalHour<12?'Morning arrival: nap at most 30 min, then daylight + a walk.':'Stay awake until at least 21:00 local on arrival day.',
+      'Drink water on the flight; avoid alcohol as a sleep aid.'];
+  return {origin,dest,originCity:AIRPORTS[origin].city,destCity:AIRPORTS[dest].city,
+    tzShiftHours:shift,direction,estimatedAdjustmentDays:adjustDays,arrivalHourLocal:arrivalHour,tips,demo:true,
+    note:'DEMO jet-lag guide using standard-time offsets (daylight saving not modelled, e.g. London/Sydney). General guidance only, not medical advice.'};
+}
+const BUDGET_DAILY_SGD={SIN:{hotel:180,food:60,transport:15,activities:40},LHR:{hotel:230,food:85,transport:25,activities:55},
+  RGN:{hotel:70,food:25,transport:10,activities:20},BKK:{hotel:90,food:35,transport:12,activities:30},
+  KUL:{hotel:85,food:32,transport:12,activities:28},HKG:{hotel:200,food:70,transport:18,activities:45},
+  NRT:{hotel:190,food:75,transport:22,activities:50},SYD:{hotel:210,food:80,transport:24,activities:52},
+  DXB:{hotel:220,food:85,transport:25,activities:60}};
+function travelBudget(input){
+  input=input||{};const dest=airportCode(input.dest||input.destination,'RGN');
+  const days=Math.max(1,Math.min(30,parseInt(input.days,10)||3));
+  const travellers=Math.max(1,Math.min(10,parseInt(input.travellers,10)||1));
+  const style=['backpacker','comfort','luxury'].includes(input.style)?input.style:'comfort';
+  const mult={backpacker:0.55,comfort:1,luxury:1.9}[style];
+  const base=BUDGET_DAILY_SGD[dest],rooms=Math.ceil(travellers/2);
+  const perDay={hotel:Math.round(base.hotel*mult*rooms),food:Math.round(base.food*mult*travellers),
+    transport:Math.round(base.transport*mult*travellers),activities:Math.round(base.activities*mult*travellers)};
+  const perDayTotal=perDay.hotel+perDay.food+perDay.transport+perDay.activities;
+  const contingency=Math.round(perDayTotal*days*0.1);
+  return {dest,city:AIRPORTS[dest].city,days,travellers,rooms,style,perDaySGD:perDay,perDayTotalSGD:perDayTotal,
+    subtotalSGD:perDayTotal*days,contingencySGD:contingency,totalSGD:perDayTotal*days+contingency,
+    perPersonSGD:Math.round((perDayTotal*days+contingency)/travellers),demo:true,
+    note:'DEMO travel-budget estimate in SGD (hotel per room, other items per person, +10% contingency). Excludes flights. Real prices vary — not a quote.'};
+}
+function departureTimeline(input){
+  input=input||{};const origin=airportCode(input.origin,'SIN'),dest=airportCode(input.dest||input.destination,'RGN');
+  const r=routeLegKm(origin,dest);
+  if(!r)throw err('Changi Air demo flies via SIN hub only — try '+origin+'→SIN or SIN→'+dest,400);
+  const date=validDate(input.date)?input.date:new Date(Date.now()+7*864e5).toISOString().slice(0,10);
+  const depTime=/^\d{2}:\d{2}$/.test(input.depTime||'')?input.depTime:'09:00';
+  const [dh,dm]=depTime.split(':').map(Number);
+  const depMin=dh*60+dm, fmt=m=>{const x=((m%1440)+1440)%1440;return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0');};
+  const dayOff=m=>Math.floor(m/1440);
+  const arrLocalMin=depMin+r.dur+(TZ_OFFSET_H[dest]-TZ_OFFSET_H[origin])*60;
+  const step=(label,mins,note)=>({label,time:fmt(mins),dayOffset:dayOff(mins),note});
+  return {origin,dest,date,depTimeLocal:depTime,durationMin:r.dur,distanceKm:r.km,
+    arrivalTimeLocal:fmt(arrLocalMin),arrivalDayOffset:dayOff(arrLocalMin),
+    steps:[step('Arrive at airport',depMin-180,'Demo: 3h before an international departure.'),
+      step('Check-in / bag drop closes',depMin-60,'Demo cutoff — real cutoffs vary by airline/airport.'),
+      step('Boarding starts',depMin-45,'Be at the gate before this.'),
+      step('Gate closes',depMin-15,'Demo cutoff.'),
+      step('Departure',depMin,origin+' local time.'),
+      step('Arrival',arrLocalMin,dest+' local time (standard-time offsets; daylight saving not modelled).')],
+    demo:true,note:'DEMO departure timeline for the fictional Changi Air. Always follow your real ticket and airport screens.'};
+}
+
 module.exports={AIRPORTS,ROUTE_DATA,PROMOS,RATES,MEALS,EXTRAS,GUIDE,SEED,HOTELS,CARS,INSURANCE,TRANSFERS,STOPOVERS,ENTERTAINMENT,NATIONALITIES,ADDON_PRICES,TRIP_SPOTS,TRIP_INTERESTS,tripPlan,packingChecklist,baggageAllowance,fareRules,DUTY_FREE,dutyFreeList,LOUNGES,crewRoster,maintenanceList,revenueManagement,visaInfo,entertainmentList,carbonForLegs,flightPosition,weatherFor,OPENSKY_BBOX,OPENSKY_TOKEN_URL,openskyAuthConfigured,_getOpenSkyAccessToken,parseOpenSkyStates,fetchOpenSkyLive,_resetOpenSkyCache,providerConfigured,notConfiguredPayload,parseAviationstack,parseAirLabs,fetchAviationstackLive,fetchAirLabsLive,AIRLABS_HUBS,fetchAirLabsWorldwide,_resetProviderCaches,giftCardCode,hashStr,validDate,priceFor,
   seatFee,seatMap,enrichFlight,milesForLegs,tierFor,computeQuote,refundCalc,bookingRef,baggageTag,
   hashPassword,verifyPassword,newSessionToken,hashToken,isAdmin,redact,err,simulatedStatus,baggageTimeline,BAG_STEPS,
@@ -1351,4 +1416,4 @@ module.exports={AIRPORTS,ROUTE_DATA,PROMOS,RATES,MEALS,EXTRAS,GUIDE,SEED,HOTELS,
   getBookingFull,bookingMatchesName,lastNameOf,searchFlights,analytics,addMinutesToTime,
   integrationsStatus,createStripeCheckout,verifyStripeSession,verifyStripeWebhook,readRawBody,
   sendEmail,sendBookingEmail,bookingEmailContent,retryEmailQueue,emailRetryLimit,safeOrigin,stripSecrets,
-  routeGuide,milesCalculator,bookingsCsv,seatRecommendation,connectionRisk,flightStatusOverride};
+  routeGuide,milesCalculator,bookingsCsv,seatRecommendation,connectionRisk,flightStatusOverride,jetLagPlanner,travelBudget,departureTimeline};

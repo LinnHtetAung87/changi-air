@@ -170,6 +170,32 @@
         <button type="button" id="crBtn" class="btn primary" data-i18n="checkConnection">Check connection</button>
       </div>
       <div id="crResult" class="hint"></div>
+      <h3>🌙 <span data-i18n="jetLag">Jet-lag planner (demo)</span></h3>
+      <div class="form-grid">
+        <label><span data-i18n="fromAirport">From</span><select id="jlOrigin"><option>SIN</option><option>LHR</option><option>RGN</option><option>BKK</option><option>KUL</option><option>HKG</option><option>NRT</option><option>SYD</option><option>DXB</option></select></label>
+        <label><span data-i18n="toAirport">To</span><select id="jlDest"><option>SIN</option><option selected>LHR</option><option>RGN</option><option>BKK</option><option>KUL</option><option>HKG</option><option>NRT</option><option>SYD</option><option>DXB</option></select></label>
+        <label><span data-i18n="arrivalHour">Arrival hour (local)</span><input id="jlHour" type="number" min="0" max="23" value="14"></label>
+        <button type="button" id="jlBtn" class="btn primary" data-i18n="planJetLag">Plan jet lag</button>
+      </div>
+      <div id="jlResult" class="hint"></div>
+      <h3>💰 <span data-i18n="travelBudget">Travel budget estimator (demo)</span></h3>
+      <div class="form-grid">
+        <label><span data-i18n="toAirport">To</span><select id="tbDest"><option>SIN</option><option>LHR</option><option selected>RGN</option><option>BKK</option><option>KUL</option><option>HKG</option><option>NRT</option><option>SYD</option><option>DXB</option></select></label>
+        <label><span data-i18n="tripDays">Days</span><input id="tbDays" type="number" min="1" max="30" value="3"></label>
+        <label><span data-i18n="travelStyle">Style</span><select id="tbStyle"><option value="backpacker">Backpacker</option><option value="comfort" selected>Comfort</option><option value="luxury">Luxury</option></select></label>
+        <label><span data-i18n="passengers">Passengers</span><input id="tbTrav" type="number" min="1" max="10" value="2"></label>
+        <button type="button" id="tbBtn" class="btn primary" data-i18n="estimateBudget">Estimate budget</button>
+      </div>
+      <div id="tbResult" class="hint"></div>
+      <h3>⏰ <span data-i18n="departureTimeline">Departure timeline (demo)</span></h3>
+      <div class="form-grid">
+        <label><span data-i18n="fromAirport">From</span><select id="dtOrigin"><option>SIN</option><option>LHR</option><option>RGN</option><option>BKK</option><option>KUL</option><option>HKG</option><option>NRT</option><option>SYD</option><option>DXB</option></select></label>
+        <label><span data-i18n="toAirport">To</span><select id="dtDest"><option>SIN</option><option>LHR</option><option selected>RGN</option><option>BKK</option><option>KUL</option><option>HKG</option><option>NRT</option><option>SYD</option><option>DXB</option></select></label>
+        <label><span data-i18n="date">Date</span><input id="dtDate" type="date"></label>
+        <label><span data-i18n="departure">Departure</span><input id="dtTime" type="time" value="09:00"></label>
+        <button type="button" id="dtBtn" class="btn primary" data-i18n="showTimeline">Show timeline</button>
+      </div>
+      <div id="dtResult" class="hint"></div>
     </div>
   </section>
 

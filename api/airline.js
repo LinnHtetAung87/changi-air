@@ -76,6 +76,9 @@ async function handle(req,res){
     if(action==='fare_rules'){payload={ok:true,rules:A.fareRules(input)};return finish();}
     if(action==='seat_recommendation'){payload={ok:true,recommendation:A.seatRecommendation(input)};return finish();}
     if(action==='connection_risk'){payload={ok:true,connection:A.connectionRisk(input)};return finish();}
+    if(action==='jet_lag_planner'){payload={ok:true,plan:A.jetLagPlanner(input)};return finish();}
+    if(action==='travel_budget'){payload={ok:true,budget:A.travelBudget(input)};return finish();}
+    if(action==='departure_timeline'){payload={ok:true,timeline:A.departureTimeline(input)};return finish();}
     if(action==='entertainment'){payload={ok:true,...A.entertainmentList(input.type,input.q)};return finish();}
     if(action==='weather'){payload={ok:true,weather:await A.weatherFor(input.dest||input.destination||'SIN')};return finish();}
     if(action==='live_map'){
